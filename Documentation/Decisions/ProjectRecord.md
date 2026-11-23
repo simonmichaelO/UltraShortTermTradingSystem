@@ -3,12 +3,12 @@
 | Field | Current value |
 |---|---|
 | Date | 17 November 2026 |
-| Stage | Early web build: Local Workspace v0.7 passed sandbox loopback checks; Windows acceptance pending. Operator confirmed v0.6 Sample History selection in Arena and persistence across a Windows restart. Stage 1 broker evidence and Stage 6 gates remain open. |
+| Stage | Stage 1 in progress. Operator reported Standard demo read-only login, MT5 build 6316, MetaEditor, eight first-pass specifications, and Calendar visibility. Exact execution behavior, full specs, quote and session checks, and broker permissions remain open. Offline synthetic symbol/sizing checks passed; no Stage 1 or Stage 6 sign-off. |
 | Starter version | `stage1-v0.1` (documentation and non-executable scaffold) |
-| EA, API and dashboard versions | EA: not started. Opt-in `web-local-workspace-v0.7`; separate dashboard `web-sample-v0.4`, `web-auth-lab-v0.3.2`, offline storage `web-storage-lab-v0.5`, and Sample History `web-sample-history-v0.6`. All use synthetic data only. |
-| Source control | Operator reported the private GitHub source backup restored `d55f065` and nine tags into a clean Windows clone. Workspace `main` now has v0.7; a verified bundle is the Windows handoff. The v0.7 update has not been pushed. No workspace remote. |
+| EA, API and dashboard versions | No runnable EA. Test-only `offline-symbol-sizing-v0.1`; opt-in `web-local-workspace-v0.7`; separate dashboard `web-sample-v0.4`, `web-auth-lab-v0.3.2`, offline storage `web-storage-lab-v0.5`, and Sample History `web-sample-history-v0.6`. All use synthetic data only. |
+| Source control | Operator reported the private GitHub backup restored `d55f065` and nine tags into a clean Windows clone, and later pushed `1aba03f` and `web-local-workspace-v0.7`. The new offline test source is prepared locally, not pushed. No workspace remote. |
 | Requirements | [Master specification](../MasterSpecification.md), preserved separately from provisional design choices |
-| Current practical task | Use the [Windows run card](../Installation/LocalWorkspaceWindows.md) in the existing `Tickframe` clone. Check both saved rows without reseeding, then update the existing private source backup. No hosting purchase or broker setup. |
+| Current practical task | Use the [offline test report](../Testing/OfflineSymbolSizingChecks.md). Separately confirm the Standard demo symbol and execution mode with the broker, and resume timestamp checks only with fresh quotes. No orders, automatic broker collection or hosting purchase. |
 
 ## Decisions and scope
 
@@ -31,6 +31,11 @@
 | D-015 | Approved, implemented | Show saved examples in a separate read-only Sample History service. Serve only a dedicated SQLite copy matched to the bundled synthetic examples; no fixture fallback, database downloads, writers, or production identities. |
 | D-016 | User reaffirmed | Keep a private GitHub copy of clean source and release history. Test at lowest cost: current Arena preview for browser feedback, existing PC for durable SQLite testing, free disposable remote demo only if needed. Do not buy hosting or expose private data. |
 | D-017 | Approved, sandbox verified | Offer one opt-in localhost workspace with separate **Sample History** and **Trade history**. Reuse the two already saved examples, no seed or write route. Preserve the standalone builds and keep MT5 disconnected. |
+| D-018 | Approved offline only, tested | Build synthetic tests for exact profile-scoped symbol mappings and lot sizes at the 10%/40%/70% limits while fresh quotes and broker terms remain pending. Do not reuse actual demo properties as executable defaults or add a native order path. |
+
+## Offline symbol and lot-size checks · v0.1
+
+The [test report](../Testing/OfflineSymbolSizingChecks.md) records 23 Python tests and 11 golden boundary vectors. One canonical symbol can map to different, explicit exact names in two synthetic accounts; missing/ambiguous names or execution labels are rejected. The harness validates a floored candidate only with hypothetical costs for that exact size and refuses even the minimum if a modeled cap is exceeded. It is not an EA, broker-domain probe, or replacement for native regression tests. The Standard demo display observed by the operator is separate, remains provisional, and is not input to this suite.
 
 ## Local Workspace · v0.7
 
@@ -126,6 +131,6 @@ The setup guide leads into the checklist. The checklist obtains the account evid
 
 ## Next and independent review
 
-The next operator check is v0.7 on the existing Windows clone, with both rows and original save times still visible after a restart. Keep the private source backup separate from the data. Stage 6 remains open: secure operational identity/config storage, recovery, permissions and independent deployment review require later work. No broker data or engine command path is enabled. Stage 1 can resume separately with Standard demo setup, symbol/account/clock/calendar inventory and permission checks.
+The v0.7 Windows build, browser view and service restart were reported; unchanged save time and both rows after restart were not separately confirmed. Source/tag push succeeded on the operator’s report. Keep the private source backup separate from the data. Continue broker work only at the approved manual or offline scopes. Stage 6 remains open: secure operational identity/config storage, recovery, permissions and independent deployment review require later work. No broker data or engine command path is enabled. Stage 1 can resume separately with Standard demo setup, symbol/account/clock/calendar inventory and permission checks.
 
 Retain `UltraShortTermTradingSystem-WebSampleHistory-0.6.zip` and the prior clean archives and Git tags. For independent review, share the tracked `Frontend/` and `Backend/` files (including dependency manifests, tests, assets and READMEs) plus `Documentation/` and root repository files, or the portable Git bundle. Ignore `dist/`, `.venv/`, `node_modules/`, and generated test output. No native trading source exists yet. Do not share credentials, personal or broker data, private support correspondence, or runtime database contents. The archive is not evidence of an independent review.

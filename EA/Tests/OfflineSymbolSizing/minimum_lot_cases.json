@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "provenance": "synthetic_test_vectors",
+  "currency": "USD",
+  "equity_minor": 1000,
+  "candidate_e6": 10000,
+  "cases": [
+    {"name":"loss below $1", "loss_minor":99, "existing_risk_minor":0, "projected_margin_minor":100, "reasons":[]},
+    {"name":"loss at $1", "loss_minor":100, "existing_risk_minor":0, "projected_margin_minor":100, "reasons":[]},
+    {"name":"loss above $1", "loss_minor":101, "existing_risk_minor":0, "projected_margin_minor":100, "reasons":["per_position_limit"]},
+    {"name":"combined loss below $4", "loss_minor":100, "existing_risk_minor":299, "projected_margin_minor":100, "reasons":[]},
+    {"name":"combined loss at $4", "loss_minor":100, "existing_risk_minor":300, "projected_margin_minor":100, "reasons":[]},
+    {"name":"combined loss above $4", "loss_minor":100, "existing_risk_minor":301, "projected_margin_minor":100, "reasons":["aggregate_risk_limit"]},
+    {"name":"projected total margin below $7", "loss_minor":50, "existing_risk_minor":0, "projected_margin_minor":699, "reasons":[]},
+    {"name":"projected total margin at $7", "loss_minor":50, "existing_risk_minor":0, "projected_margin_minor":700, "reasons":[]},
+    {"name":"projected total margin above $7", "loss_minor":50, "existing_risk_minor":0, "projected_margin_minor":701, "reasons":["projected_margin_limit"]},
+    {"name":"all three caps at equality", "loss_minor":100, "existing_risk_minor":300, "projected_margin_minor":700, "reasons":[]},
+    {"name":"all three caps exceeded", "loss_minor":101, "existing_risk_minor":300, "projected_margin_minor":701, "reasons":["per_position_limit", "aggregate_risk_limit", "projected_margin_limit"]}
+  ]
+}

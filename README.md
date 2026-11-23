@@ -1,15 +1,16 @@
 # Ultra-short-term MT5 trading system
 
-**Current milestone: Local Workspace v0.7 · verified in sandbox, Windows check pending**
+**Current milestone: Offline symbol and lot-size checks v0.1 · test fixtures only**
 
 Tickframe is the planned web console for the native MT5 trading engine. The local workspace now puts the dashboard and **Sample History** on one loopback address. It reads the two already saved synthetic account snapshots without reseeding; **Trade history** is still a separate simulated closed-trade ledger. None of the previews connects to an EA, MT5 or an order path.
 
 ## Start here
 
-1. On the same Windows PC that ran v0.6, use the [Local Workspace run card](Documentation/Installation/LocalWorkspaceWindows.md) to upgrade the existing `Tickframe` clone. See the [v0.7 checks](Documentation/Testing/LocalWorkspaceChecks.md) for expected results and boundaries.
-2. For browser feedback in Arena, the [v0.4 dashboard](Frontend/README.md), [standalone Sample History](Documentation/Testing/SampleHistoryChecks.md), and [Access Lab](Documentation/UserGuide/AccessLab.md) remain separate. The Access Lab checks sign-in with disposable test identities only; it does not authenticate the dashboard.
-3. The [private GitHub backup and local testing plan](Documentation/Installation/HostingAndGitHub.md) separates the source restore, which the operator verified at the v0.6 checkpoint, from the local SQLite file. No paid hosting is needed. The [v0.5 SQLite lab](Documentation/Testing/SQLiteStorageChecks.md) verifies sample backup and restore separately.
-4. When ready to begin the broker track, use the [Windows setup guide](Documentation/Installation/WindowsSetup.md) to connect a Standard MT5 **demo** without placing an order. The [Stage 1 checklist](Documentation/Testing/DevelopmentChecklist.md) and [feasibility report](Documentation/FeasibilityReport.md) still apply. None of the web previews clears a trading gate.
+1. Run the [offline symbol and lot-size checks](Documentation/Testing/OfflineSymbolSizingChecks.md) using synthetic data, without MT5. The Windows demo login, MetaEditor, first-pass symbol specs and Calendar display were reported separately; broker readiness is still open.
+2. On the same Windows PC that ran v0.6, use the [Local Workspace run card](Documentation/Installation/LocalWorkspaceWindows.md) to upgrade the existing `Tickframe` clone. See the [v0.7 checks](Documentation/Testing/LocalWorkspaceChecks.md) for expected results and boundaries.
+3. For browser feedback in Arena, the [v0.4 dashboard](Frontend/README.md), [standalone Sample History](Documentation/Testing/SampleHistoryChecks.md), and [Access Lab](Documentation/UserGuide/AccessLab.md) remain separate. The Access Lab checks sign-in with disposable test identities only; it does not authenticate the dashboard.
+4. The [private GitHub backup and local testing plan](Documentation/Installation/HostingAndGitHub.md) separates the source restore, which the operator verified at the v0.6 checkpoint, from the local SQLite file. No paid hosting is needed. The [v0.5 SQLite lab](Documentation/Testing/SQLiteStorageChecks.md) verifies sample backup and restore separately.
+5. See the [Stage 1 checklist](Documentation/Testing/DevelopmentChecklist.md) and [feasibility report](Documentation/FeasibilityReport.md) for remaining broker gates. The [Windows setup guide](Documentation/Installation/WindowsSetup.md) remains the demo-only setup reference. No web preview or offline test clears a trading gate.
 
 ## Project reference
 

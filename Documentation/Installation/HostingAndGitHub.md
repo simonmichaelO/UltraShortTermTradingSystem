@@ -14,9 +14,11 @@ A private source repository does **not** make a deployed website private. Never 
 
 The operator reported the repository is **Private**, pushed `main` and nine release tags from Windows, and restored `d55f065` and the nine tags into a clean `$HOME\Tickframe-restore` clone. This verified the v0.6 **source** backup. The v0.6 SQLite test separately passed on the working PC. No remote is configured in this workspace; no new hosting has been deployed or purchased.
 
-Keep the v0.6 ZIP as a recovery copy. The new **WebLocalWorkspace 0.7** ZIP and its Git bundle include clean tracked source and the milestone history, including `web-local-workspace-v0.7`. The v0.7 release is prepared locally; its Windows check and GitHub backup are pending. The packages exclude `.venv`, `node_modules`, generated builds, `LocalData`, SQLite files, credentials and backups.
+Keep the v0.6 ZIP as a recovery copy. The new **WebLocalWorkspace 0.7** ZIP and its Git bundle include clean tracked source and the milestone history, including `web-local-workspace-v0.7`. The operator reported building and starting v0.7 on Windows and pushing `1aba03f` and `web-local-workspace-v0.7` to the existing private origin. The SQLite save-time comparison after restart was not separately reported. The [offline test slice](../Testing/OfflineSymbolSizingChecks.md) is a new source-only checkpoint; its backup is separate. The packages exclude `.venv`, `node_modules`, generated builds, `LocalData`, SQLite files, credentials and backups.
 
 ## Update the existing private source backup after the local check
+
+Keep these as the v0.7 transfer instructions; the reported push does not need to be repeated.
 
 1. Complete the [v0.7 Windows check](LocalWorkspaceWindows.md) in `$HOME\Tickframe`. Keep `LocalData` and database backups out of Git; do not create another repo or copy the database into the clone's tracked paths.
 2. On the Windows PC, verify the repository still shows **Private** in your own browser and your local working copy is clean at `web-local-workspace-v0.7`. Check `git remote -v` locally against that exact private URL. Never paste an authentication URL, token, recovery code or password into chat.
