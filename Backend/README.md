@@ -1,5 +1,7 @@
 # Tickframe read-only preview API
 
+**Offline Replay v0.8** is an independent application (`app.offline_replay:from_environment` on loopback, `app.offline_replay:arena_preview` for stateless review). It uses generated tapes and a new `LocalData/OfflineReplay/replay-runs.sqlite3` archive created only on Save. See the [replay API and verification](../Documentation/Testing/OfflineReplayChecks.md#api-storage-and-test-boundaries) and [Windows run card](../Documentation/Installation/OfflineReplayWindows.md).
+
 **Local Workspace v0.7** uses the status and sample-delivery routes below alongside the same validated [Sample History](../Documentation/Testing/SampleHistoryChecks.md) GET. The opt-in `app.local_workspace:from_environment` factory serves the separate local UI on loopback only and never seeds or migrates a database. See the [Windows run card](../Documentation/Installation/LocalWorkspaceWindows.md). The rest of this guide describes the unchanged standalone v0.4 dashboard service.
 
 This guide covers the regular v0.4 sample dashboard. For passwords and authenticator codes with disposable test identities, use the [separate Access Lab](AuthLab.md). For the offline SQLite exercise, see the [storage verification report](../Documentation/Testing/SQLiteStorageChecks.md); this API does not read or write its database. The separate [Sample History service](../Documentation/Testing/SampleHistoryChecks.md) reads a verified copy, not a production store.

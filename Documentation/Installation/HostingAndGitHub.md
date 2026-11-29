@@ -10,6 +10,10 @@
 
 A private source repository does **not** make a deployed website private. Never publish broker records, passwords, SQLite backups, Access Lab identities or trading controls. GitHub Free supports private repositories. [1](https://docs.github.com/en/get-started/learning-about-github/githubs-plans) GitHub Pages serves static sites, not FastAPI with SQLite; do not make the repo public to try it. [2](https://docs.github.com/en/pages/getting-started-with-github-pages/creating-a-github-pages-site) A hosted web service is not a Windows/MT5 terminal.
 
+## Current release: Offline Replay v0.8
+
+The [Windows run card](OfflineReplayWindows.md) defines the isolated local run, restart check and the [exact bundle and push sequence](OfflineReplayWindows.md#for-the-private-source-backup-after-the-local-check). The portal preview has no save/list API, and the PC uses a new replay store rather than the old Sample History file. The release ZIP and bundle are source-only. The v0.8 checkpoint was verified in the sandbox; it is not yet reported on Windows or GitHub. After the local check, fast-forward or clone using the bundle and push to the same private origin, without recreating the repo, forcing history, or including runtime files.
+
 ## Verified source checkpoint
 
 The operator reported the repository is **Private**, pushed `main` and nine release tags from Windows, and restored `d55f065` and the nine tags into a clean `$HOME\Tickframe-restore` clone. This verified the v0.6 **source** backup. The v0.6 SQLite test separately passed on the working PC. No remote is configured in this workspace; no new hosting has been deployed or purchased.

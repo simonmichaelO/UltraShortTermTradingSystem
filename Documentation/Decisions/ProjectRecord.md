@@ -2,13 +2,12 @@
 
 | Field | Current value |
 |---|---|
-| Date | 17 November 2026 |
-| Stage | Stage 1 in progress. Operator reported Standard demo read-only login, MT5 build 6316, MetaEditor, eight first-pass specifications, and Calendar visibility. Exact execution behavior, full specs, quote and session checks, and broker permissions remain open. Offline synthetic symbol/sizing checks passed; no Stage 1 or Stage 6 sign-off. |
+| Stage | Stage 1 in progress. Operator reported Standard demo read-only login, MT5 build 6316, MetaEditor, eight first-pass specifications, and Calendar visibility. Exact execution behavior, full specs, quote and session checks, and broker permissions remain open. Offline Replay v0.8 and synthetic symbol/sizing checks passed in Arena; no Stage 1 or Stage 6 sign-off. |
 | Starter version | `stage1-v0.1` (documentation and non-executable scaffold) |
-| EA, API and dashboard versions | No runnable EA. Test-only `offline-symbol-sizing-v0.1`; opt-in `web-local-workspace-v0.7`; separate dashboard `web-sample-v0.4`, `web-auth-lab-v0.3.2`, offline storage `web-storage-lab-v0.5`, and Sample History `web-sample-history-v0.6`. All use synthetic data only. |
-| Source control | Operator reported the private GitHub backup restored `d55f065` and nine tags into a clean Windows clone, and later pushed `1aba03f` and `web-local-workspace-v0.7`. The new offline test source is prepared locally, not pushed. No workspace remote. |
+| EA, API and dashboard versions | No runnable EA. `offline-replay-v0.8` and `offline-symbol-sizing-v0.1` (synthetic only); opt-in `web-local-workspace-v0.7`; separate dashboard `web-sample-v0.4`, `web-auth-lab-v0.3.2`, offline storage `web-storage-lab-v0.5`, and Sample History `web-sample-history-v0.6`. All use synthetic data only. |
+| Source control | Operator reported the private GitHub backup restored `d55f065` and nine tags into a clean Windows clone, and later pushed `1aba03f` and `web-local-workspace-v0.7`. Offline Replay v0.8 and the offline-sizing tag are in the source handoff. No new push is verified; no workspace remote. |
 | Requirements | [Master specification](../MasterSpecification.md), preserved separately from provisional design choices |
-| Current practical task | Use the [offline test report](../Testing/OfflineSymbolSizingChecks.md). Separately confirm the Standard demo symbol and execution mode with the broker, and resume timestamp checks only with fresh quotes. No orders, automatic broker collection or hosting purchase. |
+| Current practical task | Use the [Offline Replay Windows run card](../Installation/OfflineReplayWindows.md) on the new PC when available. Windows and private GitHub confirmation are separate. Broker permissions and fresh quotes remain open. No orders, automatic broker collection or hosting purchase. |
 
 ## Decisions and scope
 
@@ -32,6 +31,11 @@
 | D-016 | User reaffirmed | Keep a private GitHub copy of clean source and release history. Test at lowest cost: current Arena preview for browser feedback, existing PC for durable SQLite testing, free disposable remote demo only if needed. Do not buy hosting or expose private data. |
 | D-017 | Approved, sandbox verified | Offer one opt-in localhost workspace with separate **Sample History** and **Trade history**. Reuse the two already saved examples, no seed or write route. Preserve the standalone builds and keep MT5 disconnected. |
 | D-018 | Approved offline only, tested | Build synthetic tests for exact profile-scoped symbol mappings and lot sizes at the 10%/40%/70% limits while fresh quotes and broker terms remain pending. Do not reuse actual demo properties as executable defaults or add a native order path. |
+| D-019 | Offline development only, sandbox verified | Run seeded synthetic replay on the laptop/PC before any data feed is available. Keep the one-position baseline, stop and risk model in a separate offline package; use a dedicated loopback-only archive. The hosted preview has no archive access. Preserve the EA's exclusive trading ownership, user risk settings and all broker gates. Verify development before the private source update. |
+
+## Offline Replay · v0.8
+
+The [verification report](../Testing/OfflineReplayChecks.md) records the model, generated scenarios, guard tests and the two-run Uvicorn restart/backup check. The browser inspects the actual calculation, with visible gaps and explained sizing/spread decisions. Local mode saves only explicitly requested deterministic runs to a dedicated archive; Arena mode is stateless. The [Windows guide](../Installation/OfflineReplayWindows.md) covers setup, first run, restore and the private GitHub update. Existing Sample History and its timestamps are unchanged. This milestone intentionally leaves broker execution, account mode, true tick validation and persisted native trading protection unimplemented.
 
 ## Offline symbol and lot-size checks · v0.1
 

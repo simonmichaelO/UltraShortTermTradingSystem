@@ -15,7 +15,10 @@
     "build:history": "vite build --config SampleHistory/vite.config.js",
     "test:history-browser": "playwright test --config playwright.history.config.js",
     "build:local": "vite build --config LocalWorkspace/vite.config.js",
-    "test:local-browser": "playwright test --config playwright.local.config.js"
+    "test:local-browser": "playwright test --config playwright.local.config.js",
+    "build:replay": "vite build --config OfflineReplay/vite.config.js",
+    "test:replay": "node --test OfflineReplay/tests/*.test.js",
+    "test:replay-browser": "playwright test --config playwright.replay.config.js"
   },
   "dependencies": {
     "lucide-react": "1.76.0",

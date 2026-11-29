@@ -2,6 +2,9 @@
 
 **Status:** design only. See the [master specification](../MasterSpecification.md) for requirements and the [project record](../Decisions/ProjectRecord.md) for decisions, status and approvals. A [web preview](../../Frontend/README.md) uses prewritten fixtures and [read-only web status and sample-delivery APIs](../../Backend/README.md). The separate [Access Lab](../../Backend/AuthLab.md) tests password hashing, TOTP and sessions using synthetic, temporary identities only. A [separate local SQLite exercise](../Testing/SQLiteStorageChecks.md) saves only synthetic snapshots and has no web endpoint; the [Sample History preview](../Testing/SampleHistoryChecks.md) serves an independently verified copy read-only. The opt-in [Local Workspace](../Testing/LocalWorkspaceChecks.md) serves the dashboard and the same read API on one loopback origin. It reuses the existing synthetic DB; it does not replace the standalone previews. No production user store, EA, broker data, operational database or command protocol is implemented.
 
+
+**Implemented offline slice:** [Offline Replay v0.8](../Testing/OfflineReplayChecks.md) computes reproducible synthetic results in `Backend/app/replay/`, outside all MT5 pathways. It has one open position per run and a bounded local-only SQLite archive. The separate stateless Arena profile has no storage route. That offline qualification is not the native EA architecture described below.
+
 ## Ownership of decisions
 
 | Component | Owns | Does not own |

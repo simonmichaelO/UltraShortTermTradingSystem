@@ -15,6 +15,8 @@
 
 The operator reported eight first-pass specifications and Calendar visibility. Full specification and execution-mode verification, fresh quote times, broker clock, session checks and calendar freshness are not complete. Private notes are not included here. Treat a missing supported symbol or unverified account capability as a blocker for the affected path. If broker permission blocks a native probe, continue **offline only** by explicit exception; do not mark on-broker feasibility passed. Stage 1 requires evidence, not a real-money trade. If no quotes arrive outside market hours, don't infer instrument availability or calendar health from that interval.
 
+**Separate offline checkpoint:** [Offline Replay v0.8](OfflineReplayChecks.md) is a runnable one-position reference simulation with generated inputs and a local archive. The synthetic tape, costs and latches are test evidence only; they do not satisfy native EA, broker, data access, execution, account protection, security, demo or live acceptance.
+
 ## Staged implementation and gates
 
 | Stage | Deliver | What must pass before relying on it |
