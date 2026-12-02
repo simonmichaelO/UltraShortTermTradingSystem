@@ -2,12 +2,12 @@
 
 | Field | Current value |
 |---|---|
-| Stage | Stage 1 in progress. Operator reported Standard demo read-only login, MT5 build 6316, MetaEditor, eight first-pass specifications, and Calendar visibility. Exact execution behavior, full specs, quote and session checks, and broker permissions remain open. Offline Replay v0.8 and synthetic symbol/sizing checks passed in Arena; no Stage 1 or Stage 6 sign-off. |
+| Stage | Stage 1 in progress. Operator reported a read-only Standard demo login, MT5 build 6316, MetaEditor, eight partial specifications and Calendar visibility. Account permissions, exact specs, fresh quotes, server clock/sessions and calendar freshness remain open. Offline Replay v0.8 save/restart/restore are operator-confirmed on Windows, separate from the Arena tests; the Windows Wide spread case is unconfirmed. No Stage 1 or Stage 6 sign-off. |
 | Starter version | `stage1-v0.1` (documentation and non-executable scaffold) |
 | EA, API and dashboard versions | No runnable EA. `offline-replay-v0.8` and `offline-symbol-sizing-v0.1` (synthetic only); opt-in `web-local-workspace-v0.7`; separate dashboard `web-sample-v0.4`, `web-auth-lab-v0.3.2`, offline storage `web-storage-lab-v0.5`, and Sample History `web-sample-history-v0.6`. All use synthetic data only. |
-| Source control | Operator reported the private GitHub backup restored `d55f065` and nine tags into a clean Windows clone, and later pushed `1aba03f` and `web-local-workspace-v0.7`. Offline Replay v0.8 and the offline-sizing tag are in the source handoff. No new push is verified; no workspace remote. |
+| Source control | Earlier Windows restore (`d55f065`, nine tags) and v0.7 push (`1aba03f`) were operator-reported. The v0.8 fast-forward completed; the last ref audit matched GitHub `main` and `offline-replay-v0.8` to `2ff16c5` and `offline-symbol-sizing-v0.1` to `32cdb4c`. GitHub was publicly readable at that audit, contrary to the private-source requirement; return it to Private before proprietary additions. No visibility change or workspace remote. The HP replay test used the ZIP, not a Git checkout. |
 | Requirements | [Master specification](../MasterSpecification.md), preserved separately from provisional design choices |
-| Current practical task | Use the [Offline Replay Windows run card](../Installation/OfflineReplayWindows.md) on the new PC when available. Windows and private GitHub confirmation are separate. Broker permissions and fresh quotes remain open. No orders, automatic broker collection or hosting purchase. |
+| Current practical task | Resume the manual [Stage 1 checklist](../Testing/DevelopmentChecklist.md), starting with written account and workflow clarification for the Standard MT5 demo. Keep the eight rows partial. Offline Replay is synthetic and loopback only. No orders, automatic broker collection or hosting purchase. |
 
 ## Decisions and scope
 
@@ -36,6 +36,26 @@
 ## Offline Replay · v0.8
 
 The [verification report](../Testing/OfflineReplayChecks.md) records the model, generated scenarios, guard tests and the two-run Uvicorn restart/backup check. The browser inspects the actual calculation, with visible gaps and explained sizing/spread decisions. Local mode saves only explicitly requested deterministic runs to a dedicated archive; Arena mode is stateless. The [Windows guide](../Installation/OfflineReplayWindows.md) covers setup, first run, restore and the private GitHub update. Existing Sample History and its timestamps are unchanged. This milestone intentionally leaves broker execution, account mode, true tick validation and persisted native trading protection unimplemented.
+
+### Windows operator verification
+
+The HP run used a separate extraction of `UltraShortTermTradingSystem-OfflineReplay-0.8.zip` (release commit `2ff16c5946b5aee30b4c21a2ea528953644f2086`). Windows `Get-FileHash -Algorithm SHA256` matched `b12c9aece1e6fd65333825cd9ba1ee3b12f247e5e75b328b9e999a39522e643d` before extraction. These are operator observations and supplied PowerShell output, not a second Arena test or a Windows Git checkout verification.
+
+- **Host:** `winver` showed Windows 11, version 22H2, build `22621.4317`; edition not reported. [Microsoft release history](https://learn.microsoft.com/en-us/windows/release-health/windows11-release-information) identifies KB5044285. The 22H2 servicing periods for [Home/Pro](https://learn.microsoft.com/en-us/lifecycle/products/windows-11-home-and-pro) and [Enterprise/Education](https://learn.microsoft.com/en-us/lifecycle/products/windows-11-enterprise-and-education) have ended. Use this host for temporary offline checks only, not continuous trading. Earlier Windows 10/MT5 observations are separate; the replay does not explain static quotes or validate the PC/broker clock.
+- **Tools and setup:** `py` was initially not recognized. PowerShell found no Python Install Manager MSIX for the account, and opening the MSIX produced “cannot open app packages.” The official standalone x64 installer succeeded: `py -3.13 --version` → `Python 3.13.17`. It is the last 3.13 release with a Windows installer, not the latest 3.13 security source release. After the Node.js LTS MSI, `node --version; npm.cmd --version` → `v24.22.3` / `11.19.1`. The operator reported completing `Setup-Tickframe-Replay.cmd` and opening the replay via `Start-Tickframe-Replay.cmd` at `http://127.0.0.1:5184/`. Git and VS Code were not needed for this run.
+
+All replay results below are synthetic EURUSD at seed 42 and $1,000 starting equity, not performance or broker evidence.
+
+| Check | Windows operator result |
+|---|---|
+| Mixed session | Matched $1,116.58 ending equity, 10 closed trades, 5.48% modeled max drawdown, and +$116.58 net after $38.46 modeled fees. |
+| Wide spread | Not confirmed on the HP. The Arena result (0 closed, 32 spread rejections) is a reference only for Windows. |
+| Feed gap | Confirmed 337 observed of 360 scheduled seconds, 23 missing, and no quote/equity mark at the selected second in the gap. |
+| Explicit save and duplicate | First save reported “Run saved to SQLite on this PC.” Duplicate kept one Feed gap row and `2026-12-02 · 16:39:08 UTC` as displayed by the PC, separate from the fixed synthetic tape start. |
+| Restart | After stopping and starting the service without setup or reseeding, one Feed gap run reopened with the same settings, $1,110.30 ending equity and the original saved time. |
+| Closed-file backup and restore | With the app stopped, the original and dated backup had the same SHA-256. The original was moved to a separate preservation folder and the verified copy restored without overwrite. The restored file also matched `4e8614f86cf1e281d68b51c196b5bdbaccf7e3613afeb548bd5f102856ed906d` before reopening. After launch, the one Feed gap row reopened with the same settings, $1,110.30 ending equity and original saved time. |
+
+No MT5 link, orders, broker data or funds were used. The archive and its backup stay on the PC and out of source control. This confirms only the reported local replay checks; no native, broker, production dashboard or deployment gate is passed.
 
 ## Offline symbol and lot-size checks · v0.1
 
@@ -129,12 +149,12 @@ The setup guide leads into the checklist. The checklist obtains the account evid
 ## Evidence and open issues
 
 - **Repository checks (workspace):** validated the 25 master requirement sections, eight blank canonical inventory rows, 15 relative Markdown links/anchors, staged whitespace, and exclusion of sample private/generated paths. The release process also checks archive integrity and clones the Git bundle as a clean checkout. These are packaging checks, not MT5 tests.
-- **Not run:** Windows installation, MetaEditor compilation, broker sign-in, hedging flag read, symbol snapshots, calendar freshness, EA tests, backtests, account benchmarks or independent review. Web tests cover status, sample delivery and display, isolated test-only authentication, the local synthetic store’s save/reopen/restore paths, and the separate read-only history view. No independent production security review has run.
-- **Stage 1 blockers:** user demo login/MetaEditor, exact account capabilities and costs, clock/calendar, applicable broker permission and Windows Git. No live account or deposit needed to resolve these.
+- **Not run:** Native MetaEditor compilation, verified hedging/FIFO flags, full account-specific symbol verification, calendar freshness, native EA tests, broker backtests, account benchmarks or independent review. Windows GUI checks and the earlier read-only demo/MetaEditor observations are operator-reported; they are not Arena tests. No independent production security review has run.
+- **Stage 1 blockers:** all eight account-specific rows remain partial; fresh quotes, server time/session/calendar and exact capabilities/costs are unverified. The reported Netting label would not meet the separate opposite-position requirement. The Exness (SC) Ltd identification relayed by the operator does not settle account rules or authorize automated access. The focused written follow-up has not been reported sent. No live account or deposit is needed.
 - **Later approval:** exact emergency actions (including unprotected manual positions), cash-flow/missing-midnight handling and any material changes to trading behavior before orders. Other unknowns include retention footprint, execution and signal thresholds, data quality, and whether any broker/account/instrument combination supports viable net performance at $10.
 
 ## Next and independent review
 
-The v0.7 Windows build, browser view and service restart were reported; unchanged save time and both rows after restart were not separately confirmed. Source/tag push succeeded on the operator’s report. Keep the private source backup separate from the data. Continue broker work only at the approved manual or offline scopes. Stage 6 remains open: secure operational identity/config storage, recovery, permissions and independent deployment review require later work. No broker data or engine command path is enabled. Stage 1 can resume separately with Standard demo setup, symbol/account/clock/calendar inventory and permission checks.
+The v0.7 Windows build, browser view and service restart were reported; unchanged save time and both rows after restart were not separately confirmed for v0.7. The v0.8 Windows replay evidence above is separate. Keep private source backup separate from runtime data. Resume Stage 1 at the written broker clarification and remaining manual symbol/account/clock/calendar checks. No native probe, collector or order-capable activity until applicable permissions and safety gates are satisfied. Stage 6 remains open: secure identities/config storage, recovery, permissions and independent deployment review require later work. No broker data or engine command path is enabled.
 
 Retain `UltraShortTermTradingSystem-WebSampleHistory-0.6.zip` and the prior clean archives and Git tags. For independent review, share the tracked `Frontend/` and `Backend/` files (including dependency manifests, tests, assets and READMEs) plus `Documentation/` and root repository files, or the portable Git bundle. Ignore `dist/`, `.venv/`, `node_modules/`, and generated test output. No native trading source exists yet. Do not share credentials, personal or broker data, private support correspondence, or runtime database contents. The archive is not evidence of an independent review.

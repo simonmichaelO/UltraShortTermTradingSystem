@@ -43,7 +43,7 @@ The local SQLite file is in a distinct `LocalData/OfflineReplay` folder, schema 
 | Engine | Golden runs, all eight instruments, side-correct prices and cost arithmetic, no look-ahead on future quote changes, gap at a stop, latched shock/target, low-equity rejections, and invalid tape/input checks. Additional sweep exercised 480 seed/symbol/scenario/equity combinations. |
 | New UI | **4 Node and 9 Chromium tests passed**. Includes default, same-seed rerun, price/equity and playback controls, missing quote inspection, explained rejections, invalid input/API recovery, explicit save and reopen, no archive routes in preview mode, and widths 320–1440 px. |
 | Existing Sample History | Still served on 5178; both existing rows and save times were retained, SQLite SHA-256 `90c305de2517cc196c90104ffe13cfd5ed15f08dc5670c63e865f0b233b4d9ea` unchanged. No restart, migration or reseed. |
-| Windows & hosted acceptance | Windows double-click and new-device run are not yet operator-verified. Arena mode was exercised in Chromium and via preview-shaped Host requests to the origin. Raw proxy access or a separate operator browser click is not claimed as a test. |
+| Windows & hosted acceptance | See [Windows operator verification](../Decisions/ProjectRecord.md#windows-operator-verification) for the later local run, archive checks and outstanding Windows Wide spread confirmation. Arena mode was exercised in Chromium and via preview-shaped Host requests to the origin. Raw proxy access or a separate hosted operator browser click is not claimed as a test. |
 
 ## Reproduce tests
 
