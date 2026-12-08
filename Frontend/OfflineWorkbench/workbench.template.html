@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>Tickframe — Offline Workbench</title>
+  <style>__WORKBENCH_CSS__</style>
+</head>
+<body>
+  <svg class="svg-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="icon-logo" viewBox="0 0 24 24"><path d="M3 13h4l3-7 4 13 3-9h4"/></symbol>
+    <symbol id="icon-home" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.2"/><rect x="14" y="3" width="7" height="7" rx="1.2"/><rect x="3" y="14" width="7" height="7" rx="1.2"/><rect x="14" y="14" width="7" height="7" rx="1.2"/></symbol>
+    <symbol id="icon-chart" viewBox="0 0 24 24"><path d="M4 4v16h16M7 15l5-5 4 2 4-6"/></symbol>
+    <symbol id="icon-shield" viewBox="0 0 24 24"><path d="M12 22s7-3.5 7-10V5l-7-3-7 3v7c0 6.5 7 10 7 10Z"/><path d="m9 12 2 2 4-4"/></symbol>
+    <symbol id="icon-list" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></symbol>
+    <symbol id="icon-lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 1 1 8 0v3m-4 5v2"/></symbol>
+    <symbol id="icon-arrow" viewBox="0 0 24 24"><path d="M4 12h15m-6-6 6 6-6 6"/></symbol>
+    <symbol id="icon-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+    <symbol id="icon-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.8"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="icon-stack" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5M3 16l9 5 9-5"/></symbol>
+    <symbol id="icon-gauge" viewBox="0 0 24 24"><path d="M4 18a9 9 0 1 1 16 0H4Zm8-4 3-4"/></symbol>
+    <symbol id="icon-link" viewBox="0 0 24 24"><path d="m10 13 4-4m-6 8-1 1a4 4 0 0 1-5-5l4-4m10-2 1-1a4 4 0 0 1 5 5l-4 4M4 4l16 16"/></symbol>
+  </svg>
+
+  <div class="layout">
+    <aside class="rail" aria-label="Workbench navigation">
+      <div class="brand"><span class="brandmark"><svg class="icon" aria-hidden="true"><use href="#icon-logo"></use></svg></span><div><strong>tickframe<span>.</span></strong><small>OFFLINE WORKBENCH</small></div></div>
+      <nav aria-label="Views">
+        <p class="rail-label">Workspace</p>
+        <button type="button" class="nav-item" data-nav="home" aria-current="page"><svg class="icon" aria-hidden="true"><use href="#icon-home"></use></svg><span>Overview</span></button>
+        <button type="button" class="nav-item" data-nav="replay"><svg class="icon" aria-hidden="true"><use href="#icon-chart"></use></svg><span>Market replay</span></button>
+        <button type="button" class="nav-item" data-nav="risk"><svg class="icon" aria-hidden="true"><use href="#icon-shield"></use></svg><span>Risk &amp; recovery</span></button>
+        <button type="button" class="nav-item" data-nav="readiness"><svg class="icon" aria-hidden="true"><use href="#icon-list"></use></svg><span>Readiness</span></button>
+      </nav>
+      <div class="rail-bottom"><span class="rail-lock"><svg class="icon" aria-hidden="true"><use href="#icon-lock"></use></svg></span><div><strong>Order sending disabled</strong><small>No terminal connected</small></div></div>
+    </aside>
+    <div class="workspace">
+      <header class="topbar"><p class="crumb"><span>Workspace</span><span aria-hidden="true">/</span> <strong id="crumb-current">Overview</strong></p><span class="badge badge-violet"><span class="dot"></span> SYNTHETIC DATA</span></header>
+      <noscript><p class="noscript">This is a read-only offline file. Enable JavaScript in your viewer to explore the synthetic results. No connection to MT5 is needed.</p></noscript>
+      <main class="wrap" id="main">
+        <section data-view="home" aria-labelledby="home-title">
+          <div class="hero">
+            <div class="hero-art" aria-hidden="true"><svg viewBox="0 0 390 250" fill="none" preserveAspectRatio="xMidYMid slice"><defs><pattern id="hero-grid" width="22" height="22" patternUnits="userSpaceOnUse"><path d="M22 0H0v22" stroke="#a899ff" stroke-opacity=".16"/></pattern><linearGradient id="hero-trace" x2="0" y2="1"><stop stop-color="#a99aff" stop-opacity=".26"/><stop offset="1" stop-color="#a99aff" stop-opacity="0"/></linearGradient></defs><rect x="0" y="0" width="390" height="250" fill="url(#hero-grid)"/><path d="M0 220 30 205 56 211 78 164 103 180 126 136 157 154 184 131 211 160 234 98 261 111 284 71 316 90 352 42 389 50V250H0Z" fill="url(#hero-trace)"/><path d="M0 220 30 205 56 211 78 164 103 180 126 136 157 154 184 131 211 160 234 98 261 111 284 71 316 90 352 42 389 50" stroke="#9d8ef5" stroke-width="2.6"/><path d="M0 233 51 227 86 214 130 224 177 191 218 198 260 183 300 202 352 171 389 177" stroke="#78dfbd" stroke-opacity=".48" stroke-width="1.4" stroke-dasharray="4 7"/><circle cx="352" cy="42" r="10" fill="#b4a6ff" fill-opacity=".22"/><circle cx="352" cy="42" r="4" fill="#d6cbff"/></svg></div>
+            <div class="hero-content">
+              <p class="eyebrow hero-eyebrow"><span class="dot"></span> TICKFRAME SYSTEM LAB</p>
+              <h1 id="home-title" tabindex="-1">Offline Workbench</h1>
+              <p>Replay synthetic markets, follow exposure across a restart, and see what still needs real-world verification.</p>
+              <div class="actions"><button type="button" class="btn btn-accent" data-go="replay">Explore market replay <svg class="icon" aria-hidden="true"><use href="#icon-arrow"></use></svg></button><button type="button" class="btn btn-glass" data-go="readiness">View readiness</button></div>
+            </div>
+          </div>
+
+          <div class="section-bar"><div><p class="eyebrow">REFERENCE RUN</p><h2>Paper session at a glance</h2></div><span class="badge badge-neutral session-badge">EURUSD <span aria-hidden="true">·</span> MIXED SESSION <span aria-hidden="true">·</span> SEED 42</span></div>
+          <div class="stat-grid" id="home-stats" aria-label="Paper reference metrics"></div>
+
+          <div class="split home-grid">
+            <article class="panel chart-panel">
+              <header class="panel-head"><div><p class="eyebrow">PAPER EQUITY</p><h3>Six-minute replay</h3></div><span class="badge badge-neutral"><span class="dot violet"></span> 0 s delays</span></header>
+              <div id="home-chart" class="chart" aria-label="Equity chart"></div>
+              <footer class="panel-foot"><span>Generated bid/ask · costs included</span><button type="button" class="text-btn" data-go="replay">Compare scenarios <svg class="icon" aria-hidden="true"><use href="#icon-arrow"></use></svg></button></footer>
+            </article>
+            <article class="panel evidence-panel">
+              <header class="panel-head"><div><p class="eyebrow">BUILD STATUS</p><h3>What’s verified?</h3></div><span class="shield-tile"><svg class="icon" aria-hidden="true"><use href="#icon-shield"></use></svg></span></header>
+              <ul class="evidence-list">
+                <li><div><strong>Paper replay</strong><small>128 fixed combinations</small></div><span class="badge badge-success">Tested offline</span></li>
+                <li><div><strong>Exposure recovery</strong><small>Partial close + other positions</small></div><span class="badge badge-success">Tested offline</span></li>
+                <li><div><strong>Stage 1 demo evidence</strong><small>Permissions and specs incomplete</small></div><span class="badge badge-amber">Open</span></li>
+                <li><div><strong>Order sending</strong><small>No MT5 control path</small></div><span class="badge badge-neutral">Disabled</span></li>
+              </ul>
+              <footer class="panel-foot"><button type="button" class="text-btn" data-go="risk">Review risk and recovery <svg class="icon" aria-hidden="true"><use href="#icon-arrow"></use></svg></button></footer>
+            </article>
+          </div>
+        </section>
+
+        <section data-view="replay" aria-labelledby="replay-title" hidden>
+          <header class="page-heading"><p class="eyebrow">01 / SYNTHETIC MARKET</p><h1 id="replay-title" tabindex="-1">Market replay</h1><p>Compare the same seeded market under different pricing delays. This is a paper model, not a broker fill or a performance forecast.</p></header>
+          <div class="panel filters" aria-label="Replay filters">
+            <label for="symbol">Instrument<select id="symbol"></select></label>
+            <label for="scenario">Tape preset<select id="scenario"></select></label>
+            <label for="entry-delay">Entry delay<select id="entry-delay"><option value="0">Immediate · 0 s</option><option value="2">Delayed · 2 s</option></select></label>
+            <label for="exit-delay">Exit delay<select id="exit-delay"><option value="0">Immediate · 0 s</option><option value="2">Delayed · 2 s</option></select></label>
+          </div>
+          <p id="case-note" class="muted filter-note"></p>
+          <div class="stat-grid" id="replay-stats" aria-label="Selected paper metrics" aria-live="polite"></div>
+          <div class="split replay-grid">
+            <article class="panel chart-panel replay-plot">
+              <header class="panel-head"><div><p class="eyebrow">OBSERVED QUOTES ONLY</p><h3 id="replay-chart-title">Paper equity</h3></div><span class="badge badge-neutral" id="gap-label"></span></header>
+              <div id="replay-chart" class="chart"></div>
+              <div class="scrubber"><label for="second">Inspect replay time</label><input type="range" min="0" max="359" value="359" id="second"><output id="point-readout" for="second" aria-live="polite"></output></div>
+            </article>
+            <article class="panel replay-audit">
+              <header class="panel-head"><div><p class="eyebrow">MODEL AUDIT</p><h3>Price and cost</h3></div><span class="shield-tile"><svg class="icon" aria-hidden="true"><use href="#icon-gauge"></use></svg></span></header>
+              <dl id="replay-details" class="detail-list"></dl>
+              <div id="open-note" class="callout" hidden></div>
+              <p class="panel-hint">Replay covers eight synthetic FX/gold instruments. BTCUSD and ETHUSD are in the EA target, not in this replay model.</p>
+            </article>
+          </div>
+          <article class="panel table-panel">
+            <header class="panel-head"><div><p class="eyebrow">PAPER ONLY</p><h3>Closed trades</h3></div><span id="trade-count" class="badge badge-neutral"></span></header>
+            <div class="table-scroll" role="region" tabindex="0" aria-label="Closed paper trades"><table><thead><tr><th>Entry → exit</th><th>Side</th><th class="num">Lots</th><th>Exit reason</th><th class="num">Fees</th><th class="num">Net P/L</th></tr></thead><tbody id="trades"></tbody></table></div>
+          </article>
+          <details class="panel exit-details">
+            <summary>Exit stress checks <span class="badge badge-neutral">6 controlled cases</span></summary>
+            <p class="panel-hint">Separate synthetic EURUSD tapes with one modeled entry. No quote at or after eligibility means no booked exit.</p>
+            <div class="table-scroll" role="region" tabindex="0" aria-label="Controlled exit-delay cases"><table><thead><tr><th>Case</th><th>Trigger → eligible → priced</th><th class="num">Missing seconds</th><th class="num">Closed P/L</th></tr></thead><tbody id="exit-cases"></tbody></table></div>
+          </details>
+        </section>
+
+        <section data-view="risk" aria-labelledby="risk-title" hidden>
+          <header class="page-heading"><p class="eyebrow">02 / NO-SEND SAFETY</p><h1 id="risk-title" tabindex="-1">Risk &amp; recovery</h1><p>Follow one fictional portfolio through receipts, partial fills and a restart. Its account marks are independent of the market replay.</p></header>
+          <div class="risk-layout">
+            <aside class="panel stepper" aria-label="Recovery timeline">
+              <header class="panel-head"><div><p class="eyebrow">SCENARIO LOG</p><h3>Evidence timeline</h3></div><span class="badge badge-neutral" id="step-counter"></span></header>
+              <ol id="steps" class="steps"></ol>
+            </aside>
+            <div class="risk-main">
+              <article class="panel event-panel" aria-labelledby="event-title">
+                <div class="event-top"><p class="eyebrow" id="event-time"></p><span id="event-badge" class="badge"></span></div>
+                <div aria-live="polite"><h2 id="event-title"></h2><p id="event-note" class="muted"></p></div>
+                <div class="event-bottom"><button type="button" class="btn btn-plain" id="prev-step">Previous</button><button type="button" class="btn btn-primary" id="next-step">Next event <svg class="icon" aria-hidden="true"><use href="#icon-arrow"></use></svg></button></div>
+              </article>
+              <div class="stat-grid risk-stats" id="risk-stats" aria-label="Fictional account and close metrics"></div>
+              <article class="panel budget-panel">
+                <header class="panel-head"><div><p class="eyebrow">CANDIDATE CHECK</p><h3>Projected exposure after entry</h3></div><span class="badge badge-violet" id="candidate-tag"></span></header>
+                <div class="budget-grid" id="budgets"></div>
+                <div class="gate-wrap"><h4>Remaining vetoes</h4><ul id="gates" class="gates"></ul></div>
+                <p class="panel-hint">The candidate is hypothetical; it is never booked. Caps and sums are evaluated in exact cents. Opposite tickets are not netted.</p>
+              </article>
+              <article class="panel table-panel">
+                <header class="panel-head"><div><p class="eyebrow">LAST VERIFIED</p><h3>Open and reserved exposure</h3></div><span id="exposure-total" class="badge badge-neutral"></span></header>
+                <div class="table-scroll" role="region" tabindex="0" aria-label="Portfolio positions and reservations"><table><thead><tr><th>Record</th><th>Instrument</th><th>Side / status</th><th class="num">Lots</th><th class="num">Modeled loss</th><th class="num">Margin</th></tr></thead><tbody id="exposures"></tbody></table></div>
+              </article>
+            </div>
+          </div>
+        </section>
+
+        <section data-view="readiness" aria-labelledby="readiness-title" hidden>
+          <header class="page-heading"><p class="eyebrow">03 / DELIVERY STATUS</p><h1 id="readiness-title" tabindex="-1">Build readiness</h1><p>The offline workbench is ready to review. It does not unblock broker data collection, orders or deployment.</p></header>
+          <article class="next-task">
+            <div class="next-icon"><svg class="icon" aria-hidden="true"><use href="#icon-lock"></use></svg></div>
+            <div><p class="eyebrow">YOUR ONE NEXT TASK</p><h2>Verify your GitHub repository is Private.</h2><p>It was Public at the last check. Open your existing Tickframe repository and go to <strong>Settings → General → Danger Zone → Change repository visibility</strong>. If it is still Public, choose <strong>Make private</strong>. Then reply <strong>“Private”</strong>. You do not need to push code, share a password, or open MT5.</p></div>
+          </article>
+          <article class="panel table-panel readiness-table">
+            <header class="panel-head"><div><p class="eyebrow">EVIDENCE VS. ACCEPTANCE</p><h3>What can be relied on today?</h3></div></header>
+            <div class="table-scroll" role="region" tabindex="0" aria-label="Readiness matrix">
+              <table><thead><tr><th>Workstream</th><th>Status</th><th>What’s actually evidenced</th></tr></thead><tbody>
+                <tr><td><strong>Offline simulation</strong></td><td><span class="badge badge-success">Tested offline</span></td><td>Seeded prices, cost accounting, gaps, delayed exits, partial-close and reservation recovery.</td></tr>
+                <tr><td><strong>Dashboard foundation</strong></td><td><span class="badge badge-violet">Prototype only</span></td><td>Read-only workbench plus separate earlier authentication, replay and history prototypes. Production access and control paths are not connected.</td></tr>
+                <tr><td><strong>Native MT5</strong></td><td><span class="badge badge-neutral">Compile-only</span></td><td>Earlier standalone fixture compiles were reported. There is no runnable trading EA in this build.</td></tr>
+                <tr><td><strong>Broker evidence · Stage 1</strong></td><td><span class="badge badge-amber">Open</span></td><td>Full permissions, contract specifications, sessions and verified day/calendar evidence are missing. The one-time diagnostic is on hold and recurring recording is blocked.</td></tr>
+                <tr><td><strong>Order and deployment gates</strong></td><td><span class="badge badge-neutral">Not approved</span></td><td>No broker orders, real performance claim, security sign-off, or deployment. No Windows or MT5 task is required to view this file.</td></tr>
+              </tbody></table>
+            </div>
+          </article>
+        </section>
+        <footer class="workspace-footer"><span>TICKFRAME · OFFLINE WORKBENCH</span><span>No market feed. No broker orders. No live account data.</span></footer>
+      </main>
+    </div>
+  </div>
+  <!-- Embedded typefaces and redistribution notices:
+__WORKBENCH_FONT_LICENSES__
+  -->
+  <script type="application/json" id="workbench-data">__WORKBENCH_DATA__</script>
+  <script>__WORKBENCH_JS__</script>
+</body>
+</html>

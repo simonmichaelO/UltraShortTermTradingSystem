@@ -1,6 +1,8 @@
 # Ultra-short-term MT5 trading system
 
-**Current milestone: Tickframe Offline Replay v0.8 · synthetic data only**
+**Current release: Tickframe Offline Replay v0.8 · synthetic data only**
+
+**Working build:** the [Tickframe Offline Workbench](Documentation/Testing/OfflineWorkbenchChecks.md) combines market replay, portfolio recovery and build readiness in one standalone HTML file. No install, terminal, or account is required to review it. It is separate from the v0.8 release.
 
 Tickframe Offline Replay runs a seeded six-minute market simulation, shows the quoted tape, equity, decisions and coverage, and can save the exact results on your PC. All quotes, risk calculations and fills are synthetic. The existing v0.7 Local Workspace and its read-only **Sample History** database stay separate. Neither app connects to MT5, places orders or clears any native trading gate.
 
@@ -17,7 +19,12 @@ Tickframe Offline Replay runs a seeded six-minute market simulation, shows the q
 - [Master specification](Documentation/MasterSpecification.md) — the supplied requirements, kept separately from engineering proposals.
 - [Architecture](Documentation/Architecture/SystemDesign.md) — ownership, market/decision path, risk, communication, storage and security.
 - [Living project record](Documentation/Decisions/ProjectRecord.md) — current status, versions, decisions, open issues, files and review instructions.
-- [Blank eight-symbol inventory](Documentation/Testing/DemoSymbolInventory.csv) — worksheet; it contains no market observations.
+- [Offline two-intent restart check](Documentation/Testing/OfflineRecoveryChecks.md) — local fixture evidence and a read-only Recovery Notebook; not part of replay v0.8 or an MT5 runtime.
+- [Offline paper replay](Documentation/Testing/OfflineShadowReplayChecks.md) — after-cost paper estimates on generated quotes, with an independent entry-control trace. No account, server or order path.
+- [Delayed exit stress](Documentation/Testing/OfflineExitDelayChecks.md) — six controlled paper cases for stops, uncertain fills and missing quotes; no deployment changes.
+- [Partial-close restart check](Documentation/Testing/OfflinePartialCloseChecks.md) — a synthetic close ledger keeps realized P/L and the open remainder together across restart; no broker or native execution.
+- [Blank ten-symbol inventory](Documentation/Testing/DemoSymbolInventory.csv) — worksheet; it contains no market observations.
+- [BTCUSD, ETHUSD and weekend test plan](Documentation/Testing/CryptoWeekendFeasibility.md) — planned EA expansion; not part of release v0.8 or the already compiled mapping v0.1.
 
 ## Repository layout
 

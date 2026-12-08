@@ -1,5 +1,7 @@
 # Tickframe sample dashboard · v0.4
 
+**Offline Workbench:** the [standalone review file](../Documentation/Testing/OfflineWorkbenchChecks.md) combines interactive synthetic replay, portfolio recovery and readiness. It runs without an API or MT5 and does not replace any of the existing builds below.
+
 **Offline Replay v0.8:** `npm.cmd run build:replay` creates `OfflineReplay/dist`. `npm.cmd run test:replay` checks input and response handling; `npm.cmd run test:replay-browser` starts both profiles with disposable data. Run the app through the [Windows guide](../Documentation/Installation/OfflineReplayWindows.md) or the stateless Arena preview. Nothing below is replaced.
 
 **Local Workspace v0.7:** `npm.cmd run build:local` writes `LocalWorkspace/dist` and adds **Sample History** to the same dashboard without replacing `dist`, `SampleHistory/dist` or `AuthLab/dist`. Use the [Windows run card](../Documentation/Installation/LocalWorkspaceWindows.md) to run it against the existing local sample database. This guide below still applies to the standalone dashboard.

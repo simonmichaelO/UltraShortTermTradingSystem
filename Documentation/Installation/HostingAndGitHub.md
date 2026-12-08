@@ -10,9 +10,15 @@
 
 A private source repository does **not** make a deployed website private. Never publish broker records, passwords, SQLite backups, Access Lab identities or trading controls. GitHub Free supports private repositories. [1](https://docs.github.com/en/get-started/learning-about-github/githubs-plans) GitHub Pages serves static sites, not FastAPI with SQLite; do not make the repo public to try it. [2](https://docs.github.com/en/pages/getting-started-with-github-pages/creating-a-github-pages-site) A hosted web service is not a Windows/MT5 terminal.
 
+## Before the next source update
+
+The [living project record](../Decisions/ProjectRecord.md) records that the repository was publicly readable at the last audit. The owner has since confirmed the existing repository is **Private**. Arena did not access the private repository or independently verify the setting. Recheck the badge before any later push; if it is Public again, stop.
+
+The D-029 handoff is a **source-only Git bundle**, not a release. Use it to restore a fresh checkout or, when transferring to the existing Private repository, update `main` only with a normal fast-forward. Check the bundle checksum and commit first, and use a temporary checkout so the original checkout and any runtime data stay untouched. Do not upload the bundle as a file into the repo, force-push, repeat a release-tag update, or provide credentials in chat. The handoff card issued with the bundle gives the exact guarded transfer. No MT5, MetaEditor, or replay setup is needed.
+
 ## Current release: Offline Replay v0.8
 
-The [Windows run card](OfflineReplayWindows.md) defines the isolated local run, restart check and the [exact bundle and push sequence](OfflineReplayWindows.md#for-the-private-source-backup-after-the-local-check). The portal preview has no save/list API, and the PC uses a new replay store rather than the old Sample History file. The release ZIP and bundle are source-only. The v0.8 checkpoint was verified in the sandbox; it is not yet reported on Windows or GitHub. After the local check, fast-forward or clone using the bundle and push to the same private origin, without recreating the repo, forcing history, or including runtime files.
+The [Windows run card](OfflineReplayWindows.md) defines the isolated local run, restart check and the [exact bundle and push sequence](OfflineReplayWindows.md#for-the-private-source-backup-after-the-local-check). The portal preview has no save/list API, and the PC uses a new replay store rather than the old Sample History file. The release ZIP and bundle are source-only. Windows save/restart/restore was operator-confirmed; the last GitHub audit matched `main` and `offline-replay-v0.8` to `2ff16c5`. Those are earlier checks, not a request to repeat the push. The separate [Offline Workbench](../Testing/OfflineWorkbenchChecks.md) has no new release or push.
 
 ## Verified source checkpoint
 

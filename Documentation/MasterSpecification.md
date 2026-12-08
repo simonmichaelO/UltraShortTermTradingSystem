@@ -218,7 +218,7 @@ Never secretly increase lot size just to force an order through.
 
 # 5. SUPPORTED INSTRUMENTS
 
-The EA must support exactly these eight instruments:
+The EA must support exactly these ten instruments (seven forex pairs, gold, and two crypto CFDs):
 
 | No. | Instrument |
 |---|---|
@@ -230,8 +230,10 @@ The EA must support exactly these eight instruments:
 | 6 | AUDUSD |
 | 7 | NZDUSD |
 | 8 | XAUUSD |
+| 9 | BTCUSD |
+| 10 | ETHUSD |
 
-The EA must monitor all eight instruments.
+The EA must monitor all ten instruments, distinguishing a closed session from stale or unavailable data.
 
 However, **only one user-selected instrument may generate new live entries at a time.**
 
@@ -239,14 +241,14 @@ The dashboard must allow me to switch the active instrument.
 
 When I switch from one instrument to another:
 
-- The newly selected instrument becomes eligible for new live entries.
+- The newly selected instrument is the only candidate for new live entries and must still pass every entry gate.
 - Existing positions on the previous instrument continue to be managed.
 - The EA must not open new positions on the previous instrument until it is selected again.
 - Existing risk, margin and correlation exposure must remain included in account calculations.
 
-The EA must support broker-specific symbol suffixes and naming differences through reliable detection or configuration.
+The EA must bind each canonical name to one exact name verified for that account. Do not guess suffixes, borrow metadata from another account, or silently substitute an instrument. If the account does not offer a required symbol, record it as unavailable; do not claim the ten-instrument profile is verified.
 
-Do not assume that every broker uses identical symbol names.
+**Weekend operation (D-021):** BTCUSD and ETHUSD may generate new entries on weekends when explicitly selected and the actual account trade session is open for new orders. Apply the same freshness, cost, calendar, risk and other gates as on weekdays. Do not auto-switch, bypass a closed session, or treat maintenance, close-only or quote-only periods as open for entries. Continue managing existing positions independently as permitted by the broker and connectivity. See the [crypto feasibility and test plan](Testing/CryptoWeekendFeasibility.md).
 
 ---
 
@@ -1085,7 +1087,7 @@ Display:
 
 Provide:
 
-- ON/OFF control.
+- **Off / Paper** and **On / Auto** controls for new live entries, with requested and EA-confirmed state shown separately.
 - Emergency stop.
 - Live/monitoring mode.
 - Instrument selector.
@@ -1094,6 +1096,8 @@ Provide:
 - Position limit configuration.
 - Notification preferences.
 - Manual restart authorisation.
+
+**Off / Paper** blocks new entries once applied by the EA; keep managing existing positions and protective stops as the broker and connection allow. It does not flatten the account or shut down MT5. **On / Auto** is an operator request to arm automated entries, not a direct order. Either the daily profit target or the account-wide daily drawdown stop automatically locks new entries, even if equity subsequently recovers or falls back. Show the reason and do not let the switch override a lock or any other risk or permission gate. The daily drawdown stop is not an individual position's stop-loss. Do not assume a reset when the terminal reconnects; verify broker midnight, reconcile and require fresh manual authorisation after recovery. Handle and confirm any pending entry orders separately; never claim a disconnected command succeeded. See [D-022 and the fixture checks](Testing/OfflineEntryControlChecks.md).
 
 ## Fully customisable intensity
 
@@ -1179,9 +1183,9 @@ Do not present unreliable conclusions from insufficient sample sizes.
 
 ## Simulated/shadow mode
 
-When live trading is OFF, the system must still analyse all configured instruments.
+When live entries are off, automatically paused, or not taken, the system must continue analysing the configured instruments using only permitted and usable data.
 
-It must generate simulated opportunities and maintain shadow trades.
+Generate simulated opportunities in a separate **Paper / Simulated** ledger with its own virtual balance, positions, risk state and after-cost P/L. Record both wins and losses, reasons for live vetoes where known, and coverage gaps; do not invent fills for missing or stale prices. The paper balance, latches and reset cannot affect the real account. A broker demo is a separate environment and is not used by the paper switch.
 
 Simulated results must account for realistic:
 
@@ -1303,7 +1307,7 @@ Develop it in clearly defined stages.
 
 - Verify the current Exness MT5 requirements.
 - Verify hedging account compatibility.
-- Inspect contract specifications for all eight instruments.
+- Inspect account-specific contract specifications for all ten instruments and verify the crypto weekend sessions separately from the weekday sessions.
 - Research spread, commission, minimum volume and margin.
 - Verify available MT5 calendar functionality.
 - Explain the project architecture.
@@ -1711,7 +1715,7 @@ The completed system must satisfy all of the following:
 ### Trading engine
 
 - Runs natively in MT5.
-- Monitors all eight configured instruments.
+- Monitors all ten configured instruments and distinguishes verified weekend crypto sessions from restricted, unavailable or stale conditions.
 - Uses tick-driven analysis.
 - Supports the defined hybrid intelligence architecture.
 - Selects strategies adaptively.

@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Tickframe · Paper Replay</title>
+<style>
+:root{color-scheme:light;--ink:#152b25;--muted:#4f6459;--paper:#f2f5f1;--card:#fff;--line:#d9e5dc;--pine:#16533f;--hero:#102c24;--moss:#d5edb4;--loss:#a03a28;--mono:ui-monospace,Consolas,monospace;--off:#85958d;--clear:#428673;--recovery:#9c86bc;--await:#6486b5;--lock:#c58640}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+h1,h2,h3,p,dl,dd{margin:0}
+[hidden]{display:none!important}
+:focus-visible{outline:2px solid #176852;outline-offset:3px}
+.inner{max-width:1250px;padding-inline:30px;margin-inline:auto}
+.top{background:#fcfdfa;border-bottom:1px solid var(--line)}
+.top .inner{min-height:61px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.brand{display:flex;align-items:center;gap:9px;font-size:19px;font-weight:740;letter-spacing:-.04em}
+.brand-icon{display:grid;place-items:center;width:34px;height:34px;color:var(--moss);background:var(--hero);border-radius:9px}
+.badge,.kicker{font:650 11px/1.4 var(--mono);letter-spacing:.085em;text-transform:uppercase}
+.badge{color:var(--pine);background:#e8f0e7;border:1px solid #d7e5d7;padding:5px 8px;border-radius:999px;white-space:nowrap}
+.badge.subtle{color:var(--muted);background:#f4f7f3;border-color:var(--line)}
+main.inner{padding-block:23px 28px}
+.hero{padding:28px 31px;background:var(--hero);border-radius:17px;color:#f3f8ef;display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,.72fr);align-items:center;gap:32px;position:relative;overflow:hidden}
+.hero::before{content:"";position:absolute;inset:0 0 0 40%;pointer-events:none;background:radial-gradient(circle at 1px 1px,#9cbd9a55 1px,transparent 1.4px) 0 0/18px 18px;mask-image:linear-gradient(90deg,transparent,#000)}
+.hero>*{position:relative}
+.hero .kicker{color:var(--moss);margin-bottom:6px}
+.hero h1{font-weight:730;font-size:clamp(37px,5vw,61px);line-height:1.1;letter-spacing:-.06em}
+.hero p:not(.kicker){max-width:63ch;color:#d0ddd1;margin-top:10px}
+.hero .provenance{max-width:none;border:1px solid #8db09b66;border-radius:11px;padding:13px 15px;background:#19372cec;color:#d3e0d7;display:grid;gap:7px;font-size:13px}
+.provenance strong{color:#f3f8ef;font-size:15px}
+.provenance .phase{display:flex;gap:8px;align-items:center}
+.phase::before{content:"";width:7px;height:7px;border-radius:100%;background:#c9e7a4;flex:none}
+.tabs{display:flex;align-items:center;flex-wrap:wrap;gap:7px;margin-top:19px}
+.tabs button{margin:0;padding:7px 12px;min-height:37px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--pine);cursor:pointer;font:650 13px/1.25 system-ui,sans-serif}
+.tabs button:hover{background:#e5efe5}
+.tabs button[aria-selected="true"]{background:var(--pine);border-color:var(--pine);color:#fff}
+.case{padding-top:15px;display:grid;gap:13px}
+.case-head{display:flex;align-items:end;justify-content:space-between;gap:10px}
+.case-head .kicker{color:var(--pine);margin-bottom:4px}
+.case-head h2{font-size:clamp(23px,3vw,34px);font-weight:720;letter-spacing:-.042em;line-height:1.18}
+.case-head p:not(.kicker){margin-top:4px;color:var(--muted);max-width:90ch}
+.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.card{border-radius:13px;border:1px solid var(--line);background:var(--card);min-width:0}
+.metric{padding:11px 14px 10px}
+.metric dt,.caption,.metric p{color:var(--muted);font-size:12px}
+.metric dd{font-weight:740;letter-spacing:-.045em;font-size:clamp(22px,3vw,34px);line-height:1.32;font-variant-numeric:tabular-nums}
+.metric.gain dd,.gain{color:#12583e}
+.metric.loss dd,.loss{color:var(--loss)}
+.row-grid{display:grid;grid-template-columns:minmax(0,2.35fr) minmax(0,1fr);gap:12px;align-items:stretch}
+.chart-card,.bridge,.log{padding:14px 16px}
+.card-head{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:5px}
+h3,summary{font-size:16px;font-weight:720;letter-spacing:-.018em}
+.plot{display:block;width:100%;height:auto;margin-top:1px;overflow:visible}
+.plot text{font:600 13px var(--mono);fill:var(--muted)}
+.lane.off{fill:var(--off)}.lane.clear{fill:var(--clear)}.lane.recovery{fill:var(--recovery)}.lane.await{fill:var(--await)}.lane.lock{fill:var(--lock)}
+.legend{display:flex;flex-wrap:wrap;gap:4px 11px;color:var(--muted);font-size:11px;margin-bottom:5px}
+.legend span{display:flex;align-items:center;gap:4px}
+.swatch{width:9px;height:9px;border-radius:3px}
+.swatch.off{background:var(--off)}.swatch.clear{background:var(--clear)}.swatch.recovery{background:var(--recovery)}.swatch.await{background:var(--await)}.swatch.lock{background:var(--lock)}
+.gap-note{margin-top:7px;padding:6px 8px;border-radius:6px;color:#69471f;background:#fcf3e2;font-size:12px}
+.bridge .caption{margin:4px 0 8px}
+.bridge dl>div{display:flex;gap:8px;justify-content:space-between;align-items:baseline;padding:7px 0;border-bottom:1px solid #e6ede6;font-size:13px}
+.bridge dl dt{color:var(--muted)}
+.bridge dl dd{font-weight:680;font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}
+.bridge .bridge-net{font-size:16px;margin-top:7px;border-bottom:0}
+.bridge .bridge-net dt{font-weight:710;color:var(--ink)}
+.table-scroll{max-width:100%;overflow:auto;margin-top:8px}
+table{width:100%;border-collapse:collapse;text-align:left;font-size:13px;font-variant-numeric:tabular-nums}
+th{color:#36564a;background:#eef3ee;font-size:12px;white-space:nowrap}
+th,td{padding:7px 8px;border-bottom:1px solid #e6ede6}
+td:last-child,th:last-child{text-align:right;white-space:nowrap}
+tr:last-child td{border-bottom:0}
+.nada{color:var(--muted);border:1px dashed var(--line);background:#f7faf7;padding:11px;border-radius:7px;margin-top:7px;font-size:13px}
+summary{cursor:pointer}
+details p{margin-top:4px}
+footer{border-top:1px solid var(--line);margin-top:17px;padding:10px 0;color:var(--muted);font-size:12px}
+@media(max-width:850px){.inner{padding-inline:19px}.row-grid{grid-template-columns:1fr}.bridge dl{display:grid;grid-template-columns:1fr 1fr;column-gap:18px}.bridge .bridge-net{margin-top:0}}
+@media(max-width:600px){.inner{padding-inline:13px}.hero{grid-template-columns:1fr;gap:14px;padding:21px}.hero .provenance{padding:8px 11px;gap:2px}.top .inner{min-height:53px}.metrics{grid-template-columns:1fr 1fr;gap:7px}.metric{padding:8px 11px}.card{border-radius:10px}.chart-card,.bridge,.log{padding:11px 12px}.bridge dl{display:block}.tabs{gap:5px}.tabs button{padding-inline:8px;font-size:12px}.plot text{font-size:16px}.table-scroll table{min-width:345px}.caption{font-size:11.5px}}
+</style>
+</head>
+<body>
+<header class="top"><div class="inner">
+  <div class="brand"><span class="brand-icon"><svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 13h4l2.8-6.4 4 12 3-7.6h5.2" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Tickframe</div>
+  <span class="badge">Synthetic only</span>
+</div></header>
+<main class="inner">
+  <header class="hero"><div><p class="kicker">Shadow lab / replay audit</p><h1>Paper replay</h1>
+    <p>See what the same signal rule would have recorded in a separate paper ledger while the fictional account’s new entries were Off, recovering, or locked.</p></div>
+    <div class="provenance"><span class="phase"><strong>No broker connected</strong></span>
+      <span>One selected symbol · __RULE__<br>All fills and costs are modeled. No orders are possible.</span></div>
+  </header>
+  <nav class="tabs" role="tablist" aria-label="Fictional tape cases">__TABS__</nav>
+  <noscript><p>The default tape is visible without JavaScript. The other case tabs need it.</p></noscript>
+  __VIEWS__
+  <footer>Read-only offline report. A modeled winner or loser is not a demo fill, live execution, or forecast. No MT5, sign-in, or setup needed.</footer>
+</main>
+<script>
+'use strict';
+const tabs = Array.from(document.querySelectorAll('[role="tab"]'));
+function show(i, focus = false) {
+  tabs.forEach((tab, j) => {
+    const selected = j === i;
+    tab.setAttribute('aria-selected', String(selected));
+    tab.tabIndex = selected ? 0 : -1;
+    document.getElementById(tab.getAttribute('aria-controls')).hidden = !selected;
+  });
+  if (focus) tabs[i].focus();
+}
+tabs.forEach((tab, i) => {
+  tab.addEventListener('click', () => show(i));
+  tab.addEventListener('keydown', (event) => {
+    const next = {ArrowRight:(i + 1) % tabs.length, ArrowLeft:(i + tabs.length - 1) % tabs.length,
+                  Home:0, End:tabs.length - 1}[event.key];
+    if (next === undefined) return;
+    event.preventDefault();
+    show(next, true);
+  });
+});
+</script>
+</body>
+</html>
