@@ -12,6 +12,8 @@ A private source repository does **not** make a deployed website private. Never 
 
 ## Before the next source update
 
+**Paused at the owner's request.** Continue development offline. Do not run the D-029 transfer handoff, configure a destination or request sign-in until the owner asks to resume. The verified bundle remains unchanged; it predates the Execution Workbench.
+
 The [living project record](../Decisions/ProjectRecord.md) records that the repository was publicly readable at the last audit. The owner has since confirmed the existing repository is **Private**. Arena did not access the private repository or independently verify the setting. Recheck the badge before any later push; if it is Public again, stop.
 
 The D-029 handoff is a **source-only Git bundle**, not a release. Use it to restore a fresh checkout or, when transferring to the existing Private repository, update `main` only with a normal fast-forward. Check the bundle checksum and commit first, and use a temporary checkout so the original checkout and any runtime data stay untouched. Do not upload the bundle as a file into the repo, force-push, repeat a release-tag update, or provide credentials in chat. The handoff card issued with the bundle gives the exact guarded transfer. No MT5, MetaEditor, or replay setup is needed.

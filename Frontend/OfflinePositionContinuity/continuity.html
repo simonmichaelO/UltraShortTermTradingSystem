@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Tickframe · Position continuity</title>
+<style>__WORKBENCH_CSS__</style>
+</head>
+<body>
+<svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+ <symbol id="pulse" viewBox="0 0 24 24"><path d="M3 13h4l3-8 4 14 3-8h4"/></symbol>
+ <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h15m-6-6 6 6-6 6"/></symbol>
+ <symbol id="lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4m-4 4v2"/></symbol>
+</svg>
+<header class="top"><div class="shell bar">
+ <div class="brand"><span class="logomark"><svg class="icon" aria-hidden="true"><use href="#pulse"/></svg></span><span><strong>tickframe<span>.</span></strong><small>OFFLINE ACCOUNT LAB</small></span></div>
+ <span class="badge violet"><span class="dot"></span> Synthetic data</span>
+</div></header>
+<main class="shell">
+ <section class="hero continuation" aria-labelledby="title">
+  <div class="hero-copy"><p class="eyebrow">ENTRY TO PARTIAL CLOSE <span> / </span> D-033</p><h1 id="title">Position continuity</h1><p class="hero-description">Follow a partial close through a restart. The sell position shrinks only as its own deals are confirmed. The other order’s reserve stays on the book.</p><button type="button" id="see-restart">See the restart <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></button></div>
+  <div class="hero-card" aria-label="Example sell position shrinks from 0.04 to 0.02 lots"><p class="eyebrow">SELL POSITION · LOTS OPEN</p><div class="hero-clocks"><div><strong>0.04</strong><small>Before close</small></div><svg class="icon" aria-hidden="true"><use href="#arrow"/></svg><div><strong>0.02</strong><small>After two deals</small></div></div></div>
+ </section>
+ <noscript><p class="empty">Enable JavaScript to inspect the precomputed snapshots. This file has no server or trading connection.</p></noscript>
+ <section class="case-section" aria-labelledby="cases-title">
+  <div class="section-head"><div><p class="eyebrow">SYNTHETIC EVIDENCE</p><h2 id="cases-title">Choose a scenario</h2></div><span class="small" id="case-count"></span></div>
+  <nav id="cases" class="cases" aria-label="Position continuity scenarios"></nav>
+ </section>
+ <div class="workspace">
+  <aside class="panel timeline" aria-labelledby="timeline-title"><div class="panel-head"><div><p class="eyebrow">SHARED JOURNAL</p><h2 id="timeline-title">Evidence timeline</h2></div><span class="badge ghost" id="counter"></span></div><ol id="steps"></ol><label class="jump" for="jump">Jump to event<select id="jump"></select></label><p class="timeline-foot">The close is an observation, not a command. Each snapshot is computed offline from supplied facts.</p></aside>
+  <div class="review">
+   <article class="panel event" aria-labelledby="event-title">
+    <div class="event-top"><span class="eyebrow" id="arrival"></span><span class="badge" id="status"></span></div>
+    <div aria-live="polite"><h2 id="event-title" tabindex="-1"></h2><p id="event-note" class="intro"></p></div>
+    <div class="event-bottom"><code id="event-code"></code><div class="pager"><button type="button" id="previous">Previous</button><button type="button" id="next" class="primary">Next <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></button></div></div>
+   </article>
+   <section id="ticket-cards" class="ticket-cards" aria-label="Open volumes and separate entry reservations"></section>
+   <div class="detail-grid">
+    <article class="panel details" aria-labelledby="close-title"><div class="panel-head"><div><p class="eyebrow">SELL TICKET ONLY</p><h2 id="close-title">Close accounting</h2></div><span class="badge violet" id="close-id"></span></div><dl id="close-amounts"></dl><ul id="close-deals" class="deal-list" aria-label="Confirmed close deals"></ul></article>
+    <article class="panel details" aria-labelledby="cash-title"><div class="panel-head"><div><p class="eyebrow">CASH IS NOT EQUITY</p><h2 id="cash-title">Cash and costs</h2></div><span class="tile"><svg class="icon" aria-hidden="true"><use href="#pulse"/></svg></span></div><dl id="cash-amounts"></dl></article>
+   </div>
+   <article class="panel budget" aria-labelledby="budget-title">
+    <div class="panel-head"><div><p class="eyebrow">HYPOTHETICAL ENTRY · NEVER BOOKED</p><h2 id="budget-title">Account projection</h2></div><span id="candidate" class="badge violet"></span></div><p class="budget-note" id="used"></p>
+    <div id="meters" class="metrics"></div><ul id="gates" aria-label="Review blockers" class="gate-list"></ul>
+   </article>
+   <p class="boundary"><svg class="icon" aria-hidden="true"><use href="#lock"/></svg><span><strong>Read-only evidence.</strong> No close or entry can be sent. All costs, fills and risk figures are fictional; modeled loss does not guarantee protection.</span></p>
+  </div>
+ </div>
+ <footer><span>TICKFRAME · STANDALONE EVIDENCE</span><span>Offline only · No operator action needed</span></footer>
+</main>
+<!-- Embedded typefaces and redistribution notices:
+__WORKBENCH_FONT_LICENSES__
+-->
+<script type="application/json" id="continuity-data">__WORKBENCH_DATA__</script>
+<script>__WORKBENCH_JS__</script>
+</body>
+</html>

@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Tickframe · Offline command channel</title>
+<style>__WORKBENCH_CSS__</style>
+</head>
+<body>
+<svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+ <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h15m-6-6 6 6-6 6"/></symbol>
+ <symbol id="key" viewBox="0 0 24 24"><circle cx="8" cy="12" r="4"/><path d="M12 12h9m-3 0v3m-3-3v2"/></symbol>
+ <symbol id="mailbox" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 8l9 5 9-5"/></symbol>
+ <symbol id="seq" viewBox="0 0 24 24"><path d="M4 7h3m-1.5-2v12M11 7h9M11 12h9M11 17h9"/></symbol>
+ <symbol id="receipt" viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></symbol>
+ <symbol id="stop" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><rect x="9" y="9" width="6" height="6" rx="1"/></symbol>
+ <symbol id="signal" viewBox="0 0 24 24"><path d="M4 20V13M9 20V9M14 20V5M19 20v-4"/></symbol>
+</svg>
+<header class="top"><div class="shell bar">
+ <div class="brand"><span class="logomark"><svg class="icon" aria-hidden="true"><use href="#key"/></svg></span><span><strong>tickframe<span>.</span></strong><small>OFFLINE COMMAND CHANNEL</small></span></div>
+ <span class="badge violet"><span class="dot"></span> Synthetic data</span>
+</div></header>
+<main class="shell">
+ <section class="hero" aria-labelledby="title">
+  <div class="hero-copy"><p class="eyebrow">COMMAND CHANNEL <span> / </span> D-040</p><h1 id="title">One synthetic week of signed control commands</h1><p class="hero-description">A control path is only as safe as the commands it refuses. This walkthrough replays the same fictional mailbox week while a command is replayed, arrives late, expires, carries the wrong signature, names another account, another environment or a superseded arming context, and asks for a cap that no command may move. Every alert sink goes down, the mailbox closes, the heartbeat goes stale, an emergency stop latches, a symbol switch is acknowledged only as pending, and a restart starts a new arming context. Each step answers one question: is this command allowed to change what the EA acknowledges? Every answer is a refusal list over supplied facts signed with a fixture key. Nothing here is broker evidence and nothing here can send.</p><button type="button" id="see-limits">See the week refused <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></button></div>
+  <div class="hero-card" aria-label="Standing answer"><p class="eyebrow">RULE OUTPUT · FICTIONAL</p><div class="hero-clocks"><div><strong id="hero-applied">0</strong><small>Commands applied with a receipt</small></div><svg class="icon" aria-hidden="true"><use href="#key"/></svg><div><strong id="hero-refused">0</strong><small>Commands refused with a named reason</small></div></div><p class="hero-foot">Re-enabling trading needs fresh authorisation, a current heartbeat and an open mailbox at the same moment. Stopping never does.</p></div>
+ </section>
+ <noscript><p class="empty">Enable JavaScript to inspect the precomputed snapshots. This file cannot send trading commands.</p></noscript>
+ <section class="case-section" aria-labelledby="sections-title">
+  <div class="section-head"><div><p class="eyebrow">EVIDENCE ORDER</p><h2 id="sections-title">Choose a part of the week</h2></div><span class="small" id="section-count"></span></div>
+  <nav id="cases" class="cases" aria-label="Command channel week sections"></nav>
+ </section>
+ <div class="workspace">
+  <aside class="panel timeline" aria-labelledby="timeline-title"><div class="panel-head"><div><p class="eyebrow">OBSERVATION JOURNAL</p><h2 id="timeline-title">Mailbox timeline</h2></div><span class="badge ghost" id="counter"></span></div><ol id="steps"></ol><label class="jump" for="jump">Jump to event<select id="jump"></select></label><p class="timeline-foot">Channel readings, sink states, heartbeat ages, operator requests, signed commands, reconciliations and restarts are supplied fictional facts. Every answer below is derived from them and is never sent anywhere.</p></aside>
+  <div class="review">
+   <article class="panel event" aria-labelledby="event-title">
+    <div class="event-top"><span class="eyebrow" id="arrival"></span><span class="badge caution" id="status"></span></div>
+    <div aria-live="polite"><h2 id="event-title" tabindex="-1"></h2><p id="event-note" class="intro"></p></div>
+    <div class="event-bottom"><code id="event-code"></code><div class="pager"><button type="button" id="previous">Previous</button><button type="button" id="next" class="primary">Next <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></button></div></div>
+   </article>
+   <article class="panel budget" aria-labelledby="limits-title"><div class="panel-head"><div><p class="eyebrow">STANDING REFUSALS · READ EVERY STEP</p><h2 id="limits-title">What would refuse a command right now</h2></div><span class="tile"><svg class="icon" aria-hidden="true"><use href="#key"/></svg></span></div><ul id="limits" class="limit-list" aria-label="Checks that would refuse a command at this step"></ul><p id="limits-note" class="card-note"></p></article>
+   <article class="panel details" aria-labelledby="state-title"><div class="panel-head"><div><p class="eyebrow">ACKNOWLEDGED STATE</p><h2 id="state-title">Requested, acknowledged and the ladder between them</h2></div><span class="tile"><svg class="icon" aria-hidden="true"><use href="#signal"/></svg></span></div><ol id="ladder" class="ladder" aria-label="State ladder"></ol><dl id="state-list" class="account-list"></dl><p id="state-note" class="card-note"></p></article>
+   <article class="panel details" aria-labelledby="transport-title"><div class="panel-head"><div><p class="eyebrow">TRANSPORT</p><h2 id="transport-title">Mailbox, heartbeat and the alert sinks</h2></div><span class="tile"><svg class="icon" aria-hidden="true"><use href="#mailbox"/></svg></span></div><dl id="transport-list" class="account-list"></dl><ul id="sinks" class="sink-list" aria-label="Alert sink states"></ul><p class="card-note">Every sink can go down at once and a command still applies: an alert path is never a control path. A closed mailbox refuses everything; a degraded one still accepts a command that only tightens.</p></article>
+   <article class="panel details" aria-labelledby="seq-title"><div class="panel-head"><div><p class="eyebrow">SEQUENCE AND IDEMPOTENCY</p><h2 id="seq-title">Numbers consumed, replayed and lost</h2></div><span class="tile"><svg class="icon" aria-hidden="true"><use href="#seq"/></svg></span></div><dl id="seq-list" class="account-list"></dl><div class="table-scroll"><table><thead><tr><th>Accepted number</th><th>Nonce</th></tr></thead><tbody id="seen-rows"></tbody></table></div><p class="card-note">A number is consumed only by a command that is authentic, in window and allowed. A refused command never advances the channel, so it cannot wedge the next honest one, and a gap is counted rather than filled in.</p></article>
+   <article class="panel details" aria-labelledby="receipt-title"><div class="panel-head"><div><p class="eyebrow">RECEIPT</p><h2 id="receipt-title">What this command was told</h2></div><span class="badge ghost" id="receipt-badge"></span></div><dl id="receipt-list" class="account-list"></dl><div class="table-scroll"><table><thead><tr><th>t</th><th>#</th><th>Kind</th><th>Answer</th><th>Reason</th><th>Acknowledged</th></tr></thead><tbody id="receipt-rows"></tbody></table></div><p class="card-note">A receipt always carries the state the reducer will actually attest to, so a request and its acknowledgement can diverge on the page instead of silently agreeing. A symbol switch is receipted as pending, never as applied.</p></article>
+   <article class="panel budget" aria-labelledby="count-title"><div class="panel-head"><div><p class="eyebrow">WEEK COUNTERS</p><h2 id="count-title">Every refusal counted by name</h2></div><span class="tile"><svg class="icon" aria-hidden="true"><use href="#stop"/></svg></span></div><div id="meters" class="meters"></div><div class="table-scroll"><table><thead><tr><th>Counter</th><th>Value</th></tr></thead><tbody id="count-rows"></tbody></table></div><p class="card-note">No counter here implies a real command, a real mailbox or a real authentication key. They count refusals over supplied fictional facts.</p></article>
+   <p class="boundary"><svg class="icon" aria-hidden="true"><use href="#key"/></svg><span><strong>Read-only evidence.</strong> No order, stop amendment, close, arming or symbol switch is sent for any symbol, and no mailbox is opened. The commands are signed with a fixture key over fictional facts, so nothing here proves any broker session, account capability, control path or authentication scheme.</span></p>
+  </div>
+ </div>
+ <footer><span>TICKFRAME · STANDALONE EVIDENCE</span><span>Offline only · No operator action needed</span></footer>
+</main>
+<!-- Embedded typefaces and redistribution notices:
+__WORKBENCH_FONT_LICENSES__
+-->
+<script type="application/json" id="channel-data">__WORKBENCH_DATA__</script>
+<script>__WORKBENCH_JS__</script>
+</body>
+</html>

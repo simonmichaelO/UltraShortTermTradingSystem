@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Tickframe · Two-position trailing</title>
+<style>__WORKBENCH_CSS__</style>
+</head>
+<body>
+<svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+ <symbol id="pulse" viewBox="0 0 24 24"><path d="M3 13h4l3-8 4 14 3-8h4"/></symbol>
+ <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h15m-6-6 6 6-6 6"/></symbol>
+ <symbol id="shield" viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4-2 7-7 10-5-3-7-6-7-10V6l7-3zM9 12l2 2 4-5"/></symbol>
+ <symbol id="trail" viewBox="0 0 24 24"><path d="M3 17c4 0 5-9 9-9s5 5 9 5"/><path d="M17 9h4v4"/></symbol>
+ <symbol id="pair" viewBox="0 0 24 24"><path d="M7 4v16M17 4v16M7 9h10M7 15h10"/></symbol>
+</svg>
+<header class="top"><div class="shell bar">
+ <div class="brand"><span class="logomark"><svg class="icon" aria-hidden="true"><use href="#pulse"/></svg></span><span><strong>tickframe<span>.</span></strong><small>OFFLINE POSITION LAB</small></span></div>
+ <span class="badge violet"><span class="dot"></span> Synthetic data</span>
+</div></header>
+<main class="shell">
+ <section class="hero" aria-labelledby="title">
+  <div class="hero-copy"><p class="eyebrow">POSITION MANAGEMENT <span> / </span> D-037</p><h1 id="title">Trailing two positions</h1><p class="hero-description">One synthetic tape now drives two proved residuals at once: a sell and a buy on the same symbol, on opposite executable sides. Each leg still needs its own fresh, scoped, same-second proof, and the account only rejoins when a single whole-account read names <em>both</em> confirmed stops. Profit locked on one leg is never credited against risk on the other.</p><button type="button" id="see-pair">See one quote suggest on both <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></button></div>
+  <div class="hero-card" aria-label="One quote serves two legs"><p class="eyebrow">RULE OUTPUT · FICTIONAL</p><div class="hero-clocks"><div><strong>Ask</strong><small>Sell leg</small></div><svg class="icon" aria-hidden="true"><use href="#pair"/></svg><div><strong>Bid</strong><small>Buy leg</small></div></div><p class="hero-foot">Two suggestions, two request IDs, one account. Nothing is sent.</p></div>
+ </section>
+ <noscript><p class="empty">Enable JavaScript to inspect the precomputed snapshots. This file cannot send trading commands.</p></noscript>
+ <section class="case-section" aria-labelledby="cases-title">
+  <div class="section-head"><div><p class="eyebrow">EVIDENCE ORDER</p><h2 id="cases-title">Choose a scenario</h2></div><span class="small" id="case-count"></span></div>
+  <nav id="cases" class="cases" aria-label="Two-position trailing scenarios"></nav>
+ </section>
+ <div class="workspace">
+  <aside class="panel timeline" aria-labelledby="timeline-title"><div class="panel-head"><div><p class="eyebrow">OBSERVATION JOURNAL</p><h2 id="timeline-title">Event timeline</h2></div><span class="badge ghost" id="counter"></span></div><ol id="steps"></ol><label class="jump" for="jump">Jump to event<select id="jump"></select></label><p class="timeline-foot">Prices are supplied fictional facts. Both suggestions are derived from them and are never sent.</p></aside>
+  <div class="review">
+   <article class="panel event" aria-labelledby="event-title">
+    <div class="event-top"><span class="eyebrow" id="arrival"></span><span class="badge caution" id="status"></span></div>
+    <div aria-live="polite"><h2 id="event-title" tabindex="-1"></h2><p id="event-note" class="intro"></p></div>
+    <div class="event-bottom"><code id="event-code"></code><div class="pager"><button type="button" id="previous">Previous</button><button type="button" id="next" class="primary">Next <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></button></div></div>
+   </article>
+   <article class="panel tape" aria-labelledby="tape-title">
+    <div class="panel-head"><div><p class="eyebrow" id="tape-label">ONE QUOTE · TWO EXECUTABLE SIDES</p><h2 id="tape-title">Shared tape and account-wide IDs</h2></div><span id="tape-status" class="badge ghost"></span></div>
+    <div id="tape-values" class="stop-values"></div>
+    <p id="tape-note" class="quote-note"></p>
+   </article>
+   <div class="leg-grid" id="legs"></div>
+   <article class="panel details" aria-labelledby="ledger-title"><div class="panel-head"><div><p class="eyebrow">SUGGESTION LEDGER · BOTH LEGS</p><h2 id="ledger-title">Every derived decision on one tape</h2></div><span class="tile"><svg class="icon" aria-hidden="true"><use href="#trail"/></svg></span></div><div class="table-scroll"><table><thead><tr><th>t</th><th>Leg</th><th>Executable</th><th>Distance</th><th>Target</th><th>Gain</th><th>Outcome</th></tr></thead><tbody id="ledger-rows"></tbody></table></div><p class="card-note">Both columns come from the same recorded quote. A suggestion can never be supplied, and it never changes either confirmed stop.</p></article>
+   <article class="panel details" aria-labelledby="netting-title"><div class="panel-head"><div><p class="eyebrow">NO NETTING ACROSS LEGS</p><h2 id="netting-title">Locked profit is not a credit</h2></div><span class="tile"><svg class="icon" aria-hidden="true"><use href="#pulse"/></svg></span></div><dl id="netting-list"></dl><div class="table-scroll"><table><thead><tr><th>Leg</th><th>Entry</th><th>Break-even</th><th>Confirmed</th><th>Net at stop</th><th>Lock</th><th>Counted risk</th></tr></thead><tbody id="netting-rows"></tbody></table></div><p class="card-note">Each leg's modeled loss is floored at zero before the account total is summed. A gain on one residual reduces nothing on the other, frees no margin and is never booked as cash.</p></article>
+   <article class="panel budget" aria-labelledby="risk-title"><div class="panel-head"><div><p class="eyebrow">SHARED PROOF · SEPARATE READS</p><h2 id="risk-title">Account, equity and existing exposure</h2></div><span class="badge ghost">No entry evaluated</span></div><p id="risk-note"></p><div id="meters" class="meters"></div><dl id="account-list" class="account-list"></dl><ul id="gates" class="gate-list" aria-label="Evidence holds"></ul></article>
+   <p class="boundary"><svg class="icon" aria-hidden="true"><use href="#shield"/></svg><span><strong>Read-only evidence.</strong> No stop amendment, close, order or exit can be sent for either residual. This walkthrough never evaluates or authorises a new entry; every price, fee and stop is fictional.</span></p>
+  </div>
+ </div>
+ <footer><span>TICKFRAME · STANDALONE EVIDENCE</span><span>Offline only · No operator action needed</span></footer>
+</main>
+<!-- Embedded typefaces and redistribution notices:
+__WORKBENCH_FONT_LICENSES__
+-->
+<script type="application/json" id="pair-data">__WORKBENCH_DATA__</script>
+<script>__WORKBENCH_JS__</script>
+</body>
+</html>

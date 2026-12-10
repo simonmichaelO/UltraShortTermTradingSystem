@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Tickframe · Late-fill recovery</title>
+<style>__WORKBENCH_CSS__</style>
+</head>
+<body>
+<svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <symbol id="pulse" viewBox="0 0 24 24"><path d="M3 13h4l3-8 4 14 3-8h4"/></symbol>
+  <symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l4 2"/></symbol>
+  <symbol id="lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4m-4 4v2"/></symbol>
+  <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h15m-6-6 6 6-6 6"/></symbol>
+  <symbol id="book" viewBox="0 0 24 24"><path d="M4 4h16v16H7a3 3 0 0 1-3-3V4Zm0 13a3 3 0 0 1 3-3h13M8 8h8"/></symbol>
+</svg>
+<header class="top"><div class="shell bar">
+  <div class="brand"><span class="logomark"><svg class="icon" aria-hidden="true"><use href="#pulse"/></svg></span><span><strong>tickframe<span>.</span></strong><small>OFFLINE EXECUTION LAB</small></span></div>
+  <span class="badge violet"><span class="dot"></span> Synthetic data</span>
+</div></header>
+<main class="shell">
+  <section class="hero" aria-labelledby="notebook-title">
+    <div class="hero-copy"><p class="eyebrow">RECONCILIATION NOTEBOOK <span> / </span> D-031</p><h1 id="notebook-title">Late-fill recovery</h1><p>One order, two clocks. Follow a fill executed before cancellation but reported after restart, and see what must match before the remaining reserve is released.</p></div>
+    <div class="hero-card" aria-label="Execution second 2 and arrival second 7">
+      <p class="eyebrow">SAME LEG, DIFFERENT TIMES</p>
+      <div class="hero-clocks"><div><strong>02<span>s</span></strong><small>Executed</small></div><svg class="icon" aria-hidden="true"><use href="#arrow"/></svg><div><strong>07<span>s</span></strong><small>First reported</small></div></div>
+    </div>
+  </section>
+  <noscript><p class="empty">Enable JavaScript to inspect the precomputed snapshots. No application or terminal connection is needed.</p></noscript>
+  <section aria-labelledby="cases-title" class="case-section">
+    <div class="section-head"><div><p class="eyebrow">TEST SCENARIOS</p><h2 id="cases-title">Choose a walkthrough</h2></div><span class="small cases-count">3 cases · 26 snapshots</span></div>
+    <nav id="cases" class="cases" aria-label="Recovery scenarios"></nav>
+    <p id="intro" class="intro"></p>
+  </section>
+  <div class="workspace" id="workspace">
+    <aside class="panel timeline" aria-labelledby="timeline-title">
+      <div class="panel-head"><div><p class="eyebrow">JOURNAL</p><h2 id="timeline-title">Event timeline</h2></div><span class="badge ghost" id="counter"></span></div>
+      <ol id="steps"></ol>
+      <label class="jump" for="jump">Jump to event<select id="jump"></select></label>
+      <p class="timeline-foot">Times are fixture seconds. The timeline records when evidence arrived.</p>
+    </aside>
+    <div class="review">
+      <article class="panel event" aria-labelledby="event-title">
+        <div class="event-top"><span class="eyebrow" id="arrival"></span><span class="badge" id="phase"></span></div>
+        <div aria-live="polite"><h2 id="event-title"></h2><p id="description" class="intro"></p></div>
+        <div class="event-bottom"><span id="source-time" class="badge ghost" hidden></span><code id="event-code"></code><div class="pager"><button type="button" id="previous">Previous</button><button type="button" id="next" class="primary">Next <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></button></div></div>
+      </article>
+      <article class="panel quantity" aria-labelledby="quantities-title">
+        <div class="panel-head"><div><p class="eyebrow">QUANTITY ON THE BOOK</p><h2 id="quantities-title">One 0.04-lot request</h2></div><span id="instrument" class="badge violet"></span></div>
+        <div id="split" aria-hidden="true"></div>
+        <div id="amounts" class="amounts"></div>
+      </article>
+      <div class="detail-grid">
+        <article class="panel details"><div class="panel-head"><div><p class="eyebrow">PROVENANCE</p><h2>Evidence and clocks</h2></div><span class="tile"><svg class="icon" aria-hidden="true"><use href="#clock"/></svg></span></div><dl id="clock-list"></dl></article>
+        <article class="panel details"><div class="panel-head"><div><p class="eyebrow">ESTIMATES ONLY</p><h2>Risk kept on the book</h2></div><span class="tile"><svg class="icon" aria-hidden="true"><use href="#lock"/></svg></span></div><dl id="risk-list"></dl></article>
+      </div>
+      <article class="panel deals" aria-labelledby="deals-title">
+        <div class="panel-head"><div><p class="eyebrow">BOOK ONCE</p><h2 id="deals-title">Recorded deal evidence</h2></div><span class="badge ghost" id="deal-count"></span></div>
+        <p class="empty" id="empty-deals">No deal evidence in this snapshot. That alone does not confirm zero fills.</p>
+        <div class="table-scroll" id="deal-table" role="region" tabindex="0" aria-label="Deal evidence table" hidden><table><thead><tr><th>Deal</th><th>Execution</th><th>First reported</th><th>Confirmed</th><th>Lots</th><th>Entry fee</th></tr></thead><tbody id="deal-rows"></tbody></table></div>
+      </article>
+      <p class="boundary"><svg class="icon" aria-hidden="true"><use href="#lock"/></svg><span><strong>No order path.</strong> These are fictional observations, not a real account or a release decision for MT5. Fresh fixture evidence is never permission to trade.</span></p>
+    </div>
+  </div>
+  <footer><span>TICKFRAME · STANDALONE EVIDENCE</span><span>Offline only · No operator action needed</span></footer>
+</main>
+<!-- Embedded typefaces and redistribution notices:
+__WORKBENCH_FONT_LICENSES__
+-->
+<script type="application/json" id="notebook-data">__WORKBENCH_DATA__</script>
+<script>__WORKBENCH_JS__</script>
+</body>
+</html>

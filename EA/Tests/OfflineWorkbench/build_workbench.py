@@ -82,20 +82,24 @@ def insert_once(template, token, value):
     return template.replace(token, value)
 
 
-def html_bytes():
-    template = (FRONTEND / 'workbench.template.html').read_text(encoding='utf-8')
-    css = (FRONTEND / 'workbench.css').read_text(encoding='utf-8')
-    js = (FRONTEND / 'workbench.js').read_text(encoding='utf-8')
+def render_document(template, css, js, data):
+    """Inline a fixed workbench layout, local assets and escaped fixture data."""
     licences = '\n\n'.join((FONTS / file).read_text(encoding='utf-8') for file in ('inter-OFL.txt', 'spacegrotesk-OFL.txt'))
     if '</style' in css.lower() or '</script' in js.lower() or '-->' in licences:
         raise RuntimeError('An inline asset contains an unexpected closing tag.')
     for token, filename in (('__INTER__', 'inter-latin.woff2'), ('__SPACE__', 'space-grotesk-latin.woff2')):
         css = insert_once(css, token, b64encode((FONTS / filename).read_bytes()).decode('ascii'))
-    payload = json.dumps(build_payload(), ensure_ascii=True, sort_keys=True, separators=(',', ':'))
+    payload = json.dumps(data, ensure_ascii=True, sort_keys=True, separators=(',', ':'))
     for token, contents in (('__WORKBENCH_CSS__', css), ('__WORKBENCH_FONT_LICENSES__', licences),
                             ('__WORKBENCH_JS__', js), ('__WORKBENCH_DATA__', payload.replace('<', r'\u003c'))):
         template = insert_once(template, token, contents)
     return template.encode('utf-8')
+
+
+def html_bytes():
+    return render_document((FRONTEND / 'workbench.template.html').read_text(encoding='utf-8'),
+                           (FRONTEND / 'workbench.css').read_text(encoding='utf-8'),
+                           (FRONTEND / 'workbench.js').read_text(encoding='utf-8'), build_payload())
 
 
 def main():

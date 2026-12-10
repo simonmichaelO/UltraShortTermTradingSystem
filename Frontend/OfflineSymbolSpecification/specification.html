@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Tickframe · Offline symbol specification</title>
+<style>__WORKBENCH_CSS__</style>
+</head>
+<body>
+<svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+ <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h15m-6-6 6 6-6 6"/></symbol>
+ <symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></symbol>
+ <symbol id="calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M8 14h3M8 17.5h8"/></symbol>
+ <symbol id="grid" viewBox="0 0 24 24"><path d="M4 4h16v16H4zM4 10h16M4 15h16M10 4v16"/></symbol>
+ <symbol id="ledger" viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></symbol>
+ <symbol id="moon" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></symbol>
+ <symbol id="stop" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><rect x="9" y="9" width="6" height="6" rx="1"/></symbol>
+</svg>
+<header class="top"><div class="shell bar">
+ <div class="brand"><span class="logomark"><svg class="icon" aria-hidden="true"><use href="#grid"/></svg></span><span><strong>tickframe<span>.</span></strong><small>OFFLINE SYMBOL SPECIFICATION</small></span></div>
+ <span class="badge violet"><span class="dot"></span> Synthetic data</span>
+</div></header>
+<main class="shell">
+ <section class="hero" aria-labelledby="title">
+  <div class="hero-copy"><p class="eyebrow">SYMBOL SPECIFICATION <span> / </span> D-042</p><h1 id="title">Ten configured instruments, and what has actually been proved about each</h1><p class="hero-description">Stage 1 does not ask whether a rule is right; it asks whether the account has been <em>observed</em>. This walkthrough replays one fictional Friday night into a proved broker-server Saturday across the ten canonical instruments, and refuses every answer that rests on something nobody read. An advertised specification value proves nothing until the same field is observed. A reading older than its own window proves nothing. A server offset is measured from a paired timestamp, and an advertised figure that disagrees withdraws the weekday rather than winning the argument. A commercial swap rollover is not a broker-server midnight, and a maintenance reopening is not a daily reset. A quote session is not a trade session, and there is no global weekday switch. Nothing here inspects a symbol, reads a terminal, opens the Calendar, measures a clock, converts a currency, places an order or sends anything.</p><button type="button" id="see-limits">See the week refused <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></button></div>
+  <div class="hero-card" aria-label="Standing answer"><p class="eyebrow">RULE OUTPUT · FICTIONAL</p><div class="hero-clocks"><div><strong id="hero-in-scope">0</strong><small>Instruments in scope</small></div><svg class="icon" aria-hidden="true"><use href="#grid"/></svg><div><strong id="hero-out">0</strong><small>Instruments refused, with a named reason</small></div></div><p class="hero-foot">A name outside the binding set is refused before any evidence is read, so it is counted in neither verdict. In scope plus out of scope always equals judged.</p></div>
+ </section>
+ <noscript><p class="empty">Enable JavaScript to inspect the precomputed snapshots. This file cannot read a symbol, a clock or an account, and it sends nothing.</p></noscript>
+ <section class="case-section" aria-labelledby="sections-title">
+  <div class="section-head"><div><p class="eyebrow">EVIDENCE ORDER</p><h2 id="sections-title">Choose a part of the week</h2></div><span class="small" id="section-count"></span></div>
+  <nav id="cases" class="cases" aria-label="Symbol specification week sections"></nav>
+ </section>
+ <div class="workspace">
+  <aside class="panel timeline" aria-labelledby="timeline-title"><div class="panel-head"><div><p class="eyebrow">SUPPLIED FACTS</p><h2 id="timeline-title">Specification timeline</h2></div><span class="badge ghost" id="counter"></span></div><ol id="steps"></ol><label class="jump" for="jump">Jump to fact<select id="jump"></select></label><p class="timeline-foot">Entity names, account modes, timestamp pairs, Calendar weekdays, specification values, session windows, maintenance notices, midnights and swap charges are supplied fictional facts. Every answer below is derived from them and is never sent anywhere.</p></aside>
+  <div class="review">
+   <article class="panel event" aria-labelledby="event-title">
+    <div class="event-top"><span class="eyebrow" id="arrival"></span><span class="badge caution" id="status"></span></div>
+    <div aria-live="polite"><h2 id="event-title" tabindex="-1"></h2><p id="event-note" class="intro"></p></div>
+    <div class="event-bottom"><code id="event-code"></code><div class="pager"><button type="button" id="previous">Previous</button><button type="button" id="next" class="primary">Next <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></button></div></div>
+   </article>
+   <article class="panel details" aria-labelledby="clock-title"><div class="panel-head"><div><p class="eyebrow">PROVED CLOCK · READ EVERY STEP</p><h2 id="clock-title">What the server time is proved to be</h2></div><span class="tile"><svg class="icon" aria-hidden="true"><use href="#clock"/></svg></span></div><dl id="clock-list" class="account-list"></dl><p id="clock-note" class="card-note"></p></article>
+   <article class="panel details" aria-labelledby="account-title"><div class="panel-head"><div><p class="eyebrow">ENTITY AND ACCOUNT</p><h2 id="account-title">Who the broker is, and what the account permits</h2></div><span class="tile"><svg class="icon" aria-hidden="true"><use href="#ledger"/></svg></span></div><dl id="account-list" class="account-list"></dl><p id="account-note" class="card-note"></p></article>
+   <article class="panel details" aria-labelledby="fact-title"><div class="panel-head"><div><p class="eyebrow">SUPPLIED FACT</p><h2 id="fact-title">What this step supplied, and what it proved</h2></div><span class="badge ghost" id="fact-verdict"></span></div><dl id="fact-list" class="account-list"></dl><ul id="reason-list" class="reason-list" aria-label="Reasons this step is blocked"></ul><p id="fact-note" class="card-note"></p></article>
+   <article class="panel details" aria-labelledby="inventory-title"><div class="panel-head"><div><p class="eyebrow">INVENTORY</p><h2 id="inventory-title">All ten instruments, on the proved weekday</h2></div><span class="badge ghost" id="inventory-badge"></span></div><div class="table-scroll"><table><thead><tr><th>Instrument</th><th>Family</th><th>Fields</th><th>Quote</th><th>Trade</th><th>Market</th><th>Scope</th></tr></thead><tbody id="inventory-rows"></tbody></table></div><p id="inventory-note" class="card-note"></p></article>
+   <article class="panel details" aria-labelledby="detail-title"><div class="panel-head"><div><p class="eyebrow">ONE INSTRUMENT</p><h2 id="detail-title">The specification and sessions behind this step's verdict</h2></div><span class="tile"><svg class="icon" aria-hidden="true"><use href="#grid"/></svg></span></div><div class="table-scroll"><table><thead><tr><th>Field</th><th>State</th><th>Read as</th></tr></thead><tbody id="field-rows"></tbody></table></div><div class="table-scroll"><table><thead><tr><th>Weekday</th><th>Kind</th><th>Window</th><th>Source</th></tr></thead><tbody id="session-rows"></tbody></table></div><p id="detail-note" class="card-note"></p></article>
+   <article class="panel details" aria-labelledby="blocking-title"><div class="panel-head"><div><p class="eyebrow">BLOCKING REASONS</p><h2 id="blocking-title">Every reason this instrument is out of scope</h2></div><span class="badge ghost" id="blocking-badge"></span></div><div class="table-scroll"><table><thead><tr><th>Reason</th><th>Subject</th><th>What it means</th></tr></thead><tbody id="blocking-rows"></tbody></table></div><p id="blocking-note" class="card-note"></p></article>
+   <article class="panel details" aria-labelledby="refusal-title"><div class="panel-head"><div><p class="eyebrow">REFUSALS</p><h2 id="refusal-title">Every refusal so far, named by its own reason</h2></div><span class="badge ghost" id="refusal-badge"></span></div><div class="table-scroll"><table><thead><tr><th>t</th><th>Family</th><th>Instrument</th><th>Reason</th><th>Subject</th></tr></thead><tbody id="refusal-rows"></tbody></table></div><p class="card-note">A refusal is an answer, not a partial write: an advertised value, an absent field, a netting account, a withheld permission or a disputed offset is recorded exactly as read and then blocks, so it is listed here by name. A malformed, stale or future-dated reading records nothing at all, so it is never listed here and is counted below instead.</p></article>
+   <article class="panel details" aria-labelledby="evidence-title"><div class="panel-head"><div><p class="eyebrow">ADOPTED EVIDENCE</p><h2 id="evidence-title">Only readings the reducer accepted</h2></div><span class="badge ghost" id="evidence-badge"></span></div><div class="table-scroll"><table><thead><tr><th>t</th><th>Entry</th><th>Detail</th></tr></thead><tbody id="evidence-rows"></tbody></table></div><p class="card-note">A swap rollover appears here as its own entry and never as a midnight. A proved midnight appears once, and it is the only row in this ledger that advances the proved weekday.</p></article>
+   <article class="panel budget" aria-labelledby="count-title"><div class="panel-head"><div><p class="eyebrow">WEEK COUNTERS</p><h2 id="count-title">Every refusal counted by name</h2></div><span class="tile"><svg class="icon" aria-hidden="true"><use href="#stop"/></svg></span></div><div id="meters" class="meters"></div><div class="table-scroll"><table><thead><tr><th>Counter</th><th>Value</th></tr></thead><tbody id="count-rows"></tbody></table></div><p class="card-note">No counter here implies a real broker entity, a real account mode, a real symbol specification, a real session or a real server clock. They count refusals over supplied fictional facts.</p></article>
+   <p class="boundary"><svg class="icon" aria-hidden="true"><use href="#moon"/></svg><span><strong>Read-only evidence.</strong> No symbol is inspected, no terminal is read, no Calendar is opened, no clock is measured, no order is placed and nothing is sent. The ten names, every specification value, every session window, the offset pair, the entity, the permissions and every swap charge are supplied fiction, so nothing here proves a broker entity, an account capability, a minimum lot, a contract size, a margin rule or a session.</span></p>
+  </div>
+ </div>
+ <footer><span>TICKFRAME · STANDALONE EVIDENCE</span><span>Offline only · No operator action needed</span></footer>
+</main>
+<!-- Embedded typefaces and redistribution notices:
+__WORKBENCH_FONT_LICENSES__
+-->
+<script type="application/json" id="specification-data">__WORKBENCH_DATA__</script>
+<script>__WORKBENCH_JS__</script>
+</body>
+</html>

@@ -1,0 +1,39 @@
+        <section data-view="execution" aria-labelledby="execution-title" hidden>
+          <header class="page-heading"><p class="eyebrow">03 / NO-SEND EXECUTION</p><h1 id="execution-title" tabindex="-1">Mock order lifecycle</h1><p>Walk through a market, limit or stop entry. A quote may qualify and a receipt may arrive without a deal being confirmed.</p></header>
+          <article class="panel execution-case">
+            <label for="exec-case">Select a fixture scenario<select id="exec-case"></select></label>
+            <div><p id="exec-description" class="muted"></p><span class="badge badge-violet">EURUSD · FIXTURE ONLY</span></div>
+          </article>
+          <div class="risk-layout execution-layout">
+            <aside class="panel stepper" aria-label="Mock execution timeline">
+              <header class="panel-head"><div><p class="eyebrow">EVENTS</p><h3>What was observed?</h3></div><span class="badge badge-neutral" id="exec-counter"></span></header>
+              <ol id="exec-steps" class="steps"></ol>
+            </aside>
+            <div class="risk-main">
+              <article class="panel event-panel" aria-labelledby="exec-event-title">
+                <div class="event-top"><p class="eyebrow" id="exec-time"></p><span id="exec-status" class="badge"></span></div>
+                <div aria-live="polite"><h2 id="exec-event-title"></h2><p id="exec-note" class="muted"></p></div>
+                <div class="event-bottom"><code id="exec-code" class="evidence-code"></code><div class="execution-buttons"><button type="button" class="btn btn-plain" id="exec-prev">Previous</button><button type="button" class="btn btn-primary" id="exec-next">Next event <svg class="icon" aria-hidden="true"><use href="#icon-arrow"></use></svg></button></div></div>
+              </article>
+              <div class="stat-grid risk-stats" id="exec-stats" aria-label="Known filled, still reserved and withdrawn lots"></div>
+              <div class="execution-ledger">
+                <article class="panel">
+                  <header class="panel-head"><div><p class="eyebrow">FIXTURE CLOCK</p><h3>Quote and eligibility</h3></div><span class="shield-tile"><svg class="icon" aria-hidden="true"><use href="#icon-clock"></use></svg></span></header>
+                  <dl id="exec-pricing" class="detail-list"></dl>
+                  <p class="panel-hint">These are integer price points, not live quotes. An offer is never a confirmed fill.</p>
+                </article>
+                <article class="panel">
+                  <header class="panel-head"><div><p class="eyebrow">MODELED EXPOSURE</p><h3>Risk and protection</h3></div><span class="shield-tile"><svg class="icon" aria-hidden="true"><use href="#icon-shield"></use></svg></span></header>
+                  <dl id="exec-risk" class="detail-list"></dl>
+                  <p class="panel-hint" id="exec-risk-note">These are estimates, not loss caps. No order path is connected.</p>
+                </article>
+              </div>
+              <article class="panel table-panel">
+                <header class="panel-head"><div><p class="eyebrow">BOOKED ONCE</p><h3>Confirmed mock deals</h3></div><span id="exec-count" class="badge badge-neutral"></span></header>
+                <div class="table-scroll" role="region" tabindex="0" aria-label="Confirmed mock deal history">
+                  <table><thead><tr><th>Deal</th><th>Second</th><th class="num">Lots</th><th class="num">Price</th><th class="num">Entry fee</th><th class="num">Verified stop</th></tr></thead><tbody id="exec-deals"></tbody></table>
+                </div>
+              </article>
+            </div>
+          </div>
+        </section>

@@ -44,4 +44,4 @@ PYTHONPATH=Backend python3.13 -m EA.Tests.OfflineWorkbench.build_workbench Local
 
 ## Operator handoff
 
-The exported Readiness view records the original handoff: verify repository privacy before updating source. The owner has since confirmed **Private**. See the [current source-only backup guidance](../Installation/HostingAndGitHub.md#before-the-next-source-update). The delivered workbench bytes are unchanged. No HP, broker or account task is needed.
+The exported Readiness view records the original handoff: verify repository privacy before updating source. The owner has since confirmed **Private** and paused the [source backup](../Installation/HostingAndGitHub.md#before-the-next-source-update). Do not resume it until the owner asks. The delivered workbench bytes are unchanged; the [Execution Workbench](OfflineExecutionChecks.md) is a separate file. No HP, broker or account task is needed.

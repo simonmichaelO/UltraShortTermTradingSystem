@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Tickframe · Offline account protection</title>
+<style>__WORKBENCH_CSS__</style>
+</head>
+<body>
+<svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+ <symbol id="pulse" viewBox="0 0 24 24"><path d="M3 13h4l3-8 4 14 3-8h4"/></symbol>
+ <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h15m-6-6 6 6-6 6"/></symbol>
+ <symbol id="shield" viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4-2 7-7 10-5-3-7-6-7-10V6l7-3zM9 12l2 2 4-5"/></symbol>
+ <symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l4 2"/></symbol>
+ <symbol id="wallet" viewBox="0 0 24 24"><path d="M3 7a2 2 0 012-2h12v4M3 7v10a2 2 0 002 2h14a2 2 0 002-2v-3M3 7h16a2 2 0 012 2v2h-5a2 2 0 000 4h5"/></symbol>
+ <symbol id="power" viewBox="0 0 24 24"><path d="M12 4v8"/><path d="M7.5 7a7 7 0 109 0"/></symbol>
+ <symbol id="lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></symbol>
+</svg>
+<header class="top"><div class="shell bar">
+ <div class="brand"><span class="logomark"><svg class="icon" aria-hidden="true"><use href="#shield"/></svg></span><span><strong>tickframe<span>.</span></strong><small>OFFLINE PROTECTION LAB</small></span></div>
+ <span class="badge violet"><span class="dot"></span> Synthetic data</span>
+</div></header>
+<main class="shell">
+ <section class="hero" aria-labelledby="title">
+  <div class="hero-copy"><p class="eyebrow">ACCOUNT PROTECTION <span> / </span> D-039</p><h1 id="title">One synthetic week under imperfect conditions</h1><p class="hero-description">A clean session proves little. This walkthrough replays the same fictional week while money moves in and out, a day-start snapshot is missed, the process restarts across midnight with no ticks, a fresh install must not trade, the account mode is read as something unapproved, and a dependency goes away. Each step answers one question: may this hypothetical intent even be evaluated? Every answer is a refusal list over supplied facts. Nothing here is broker evidence and nothing here can send.</p><button type="button" id="see-gates">See the week refused <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></button></div>
+  <div class="hero-card" aria-label="Standing answer"><p class="eyebrow">RULE OUTPUT · FICTIONAL</p><div class="hero-clocks"><div><strong id="hero-fit">0</strong><small>Intents that fit the review</small></div><svg class="icon" aria-hidden="true"><use href="#lock"/></svg><div><strong id="hero-refused">0</strong><small>Intents refused with a named gate</small></div></div><p class="hero-foot">Capital movements re-base the day; they are never booked as profit or loss, and they never move a cap.</p></div>
+ </section>
+ <noscript><p class="empty">Enable JavaScript to inspect the precomputed snapshots. This file cannot send trading commands.</p></noscript>
+ <section class="case-section" aria-labelledby="sections-title">
+  <div class="section-head"><div><p class="eyebrow">EVIDENCE ORDER</p><h2 id="sections-title">Choose a part of the week</h2></div><span class="small" id="section-count"></span></div>
+  <nav id="cases" class="cases" aria-label="Protection week sections"></nav>
+ </section>
+ <div class="workspace">
+  <aside class="panel timeline" aria-labelledby="timeline-title"><div class="panel-head"><div><p class="eyebrow">OBSERVATION JOURNAL</p><h2 id="timeline-title">Event timeline</h2></div><span class="badge ghost" id="counter"></span></div><ol id="steps"></ol><label class="jump" for="jump">Jump to event<select id="jump"></select></label><p class="timeline-foot">Clocks, sessions, quotes, equity marks, deposits, withdrawals, startups, mode readings and dependency states are supplied fictional facts. Every answer below is derived from them and is never sent anywhere.</p></aside>
+  <div class="review">
+   <article class="panel event" aria-labelledby="event-title">
+    <div class="event-top"><span class="eyebrow" id="arrival"></span><span class="badge caution" id="status"></span></div>
+    <div aria-live="polite"><h2 id="event-title" tabindex="-1"></h2><p id="event-note" class="intro"></p></div>
+    <div class="event-bottom"><code id="event-code"></code><div class="pager"><button type="button" id="previous">Previous</button><button type="button" id="next" class="primary">Next <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></button></div></div>
+   </article>
+   <article class="panel budget" aria-labelledby="gates-title"><div class="panel-head"><div><p class="eyebrow">ENTRY GATES · READ EVERY STEP</p><h2 id="gates-title">What stands between this week and a new entry</h2></div><span class="tile"><svg class="icon" aria-hidden="true"><use href="#shield"/></svg></span></div><ul id="gates" class="gate-list" aria-label="Gates currently blocking an entry"></ul><p id="gates-note" class="card-note"></p></article>
+   <article class="panel details" aria-labelledby="protect-title"><div class="panel-head"><div><p class="eyebrow">PROTECTION STATE</p><h2 id="protect-title">Mode, dependencies, startup and the day start</h2></div><span class="tile"><svg class="icon" aria-hidden="true"><use href="#power"/></svg></span></div><dl id="protect-list" class="account-list"></dl><ul id="deps" class="dep-list" aria-label="Dependency states"></ul><p class="card-note">An unapproved account mode, an impaired dependency, a fresh install or a restart all stop new entries. None of them may trap the exposure already on the book: an exit or a stop review is judged on a shorter list.</p></article>
+   <article class="panel details" aria-labelledby="capital-title"><div class="panel-head"><div><p class="eyebrow">CAPITAL MOVEMENTS</p><h2 id="capital-title">Money in and out re-bases the day</h2></div><span class="tile"><svg class="icon" aria-hidden="true"><use href="#wallet"/></svg></span></div><div class="table-scroll"><table><thead><tr><th>t</th><th>Day</th><th>Kind</th><th>Amount</th><th>Day start</th><th>Target</th><th>Peak</th></tr></thead><tbody id="capital-rows"></tbody></table></div><dl id="capital-list" class="account-list"></dl><p class="card-note">A deposit or withdrawal moves day-start equity, the target, the peak and equity together, so neither a deposit nor a withdrawal is ever strategy profit or loss. A movement that would empty the day, or one offered while the clock is unsound or the audit row is missing, is refused and changes nothing.</p></article>
+   <article class="panel details" aria-labelledby="intent-title"><div class="panel-head"><div><p class="eyebrow">HYPOTHETICAL INTENT</p><h2 id="intent-title">The last intent and its answer</h2></div><span class="badge ghost" id="intent-badge"></span></div><dl id="intent-list" class="account-list"></dl><p class="card-note">An intent is a question, not an order. A fitting answer means only that these supplied facts would allow the review to run; it never produces, prices or sends an order.</p></article>
+   <div class="session-grid" id="sessions"></div>
+   <article class="panel budget" aria-labelledby="latch-title"><div class="panel-head"><div><p class="eyebrow">DAILY LATCHES AND CAPS</p><h2 id="latch-title">Drawdown, target and the caps they cannot move</h2></div><span class="tile"><svg class="icon" aria-hidden="true"><use href="#lock"/></svg></span></div><div id="meters" class="meters"></div><dl id="latch-list" class="account-list"></dl><p class="card-note">Caps derive from day-start equity alone. No intensity level, capital movement, session fact or equity mark may widen them; an attempt is counted as a refused override. A latch holds until a proved day roll, and a restart never resets one early.</p></article>
+   <article class="panel details" aria-labelledby="proof-title"><div class="panel-head"><div><p class="eyebrow">SUPPLIED PROOFS</p><h2 id="proof-title">Clock, permission, config, audit and recovery</h2></div><span class="tile"><svg class="icon" aria-hidden="true"><use href="#clock"/></svg></span></div><dl id="proof-list" class="account-list"></dl><div class="table-scroll"><table><thead><tr><th>Counter</th><th>Value</th></tr></thead><tbody id="count-rows"></tbody></table></div><p class="card-note">A restore is accepted only for a day that was really backed up, with the digest that backup filed, and only while the clock is sound. A day-start snapshot counts only when it is proved, not derived.</p></article>
+   <p class="boundary"><svg class="icon" aria-hidden="true"><use href="#shield"/></svg><span><strong>Read-only evidence.</strong> No order, stop amendment, close or arming command is sent for any symbol. The session table, quotes, balances, deposits, withdrawals, mode readings and dependency states are fictional supplied facts, so nothing here proves any broker session, account capability, deposit history or clock.</span></p>
+  </div>
+ </div>
+ <footer><span>TICKFRAME · STANDALONE EVIDENCE</span><span>Offline only · No operator action needed</span></footer>
+</main>
+<!-- Embedded typefaces and redistribution notices:
+__WORKBENCH_FONT_LICENSES__
+-->
+<script type="application/json" id="protection-data">__WORKBENCH_DATA__</script>
+<script>__WORKBENCH_JS__</script>
+</body>
+</html>

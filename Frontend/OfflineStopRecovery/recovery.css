@@ -1,0 +1,20 @@
+.shield-hero{background:radial-gradient(ellipse at 96% 8%,#425379 0,transparent 67%),#1e203a}
+.hero .hero-description{max-width:61ch;color:#e8e7f7;font-size:14px}
+.stop-card{min-width:265px;background:#2c2b4ce6;border-color:#c2baf351}
+.stop-card .hero-clocks strong{font-size:29px}
+#see-restart{display:inline-flex;align-items:center;gap:8px;min-height:37px;margin-top:13px;padding:6px 10px;border:1px solid #c6baf4;border-radius:8px;background:#ece6ff;color:#422879;font-size:12px;font-weight:740}
+#see-restart:hover{background:#fff}#see-restart:focus-visible{outline-color:#dcd3fc}
+.stop-values,.meters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;padding:0 15px 10px}
+.stop-value,.meter{border:1px solid var(--line);border-radius:9px;padding:7px 9px;background:#faf8fe;min-width:0}
+.stop-value.live{background:#edf8f2;border-color:#cae8db}.stop-value.pending{background:#fffaf0;border-color:#f0dbb7}
+.stop-value h3,.meter h3{font-size:11px;color:var(--muted);line-height:1.25}
+.stop-value strong{display:block;font:700 clamp(19px,3.1vw,32px)/1.13 var(--space);letter-spacing:-.04em;margin:4px 0 1px}
+.stop-value small{color:var(--muted);font-size:10px;display:block;margin-top:3px;line-height:1.3}
+.quote-note,.card-note,#risk-note{color:var(--muted);font-size:11.5px;padding:0 15px 10px}
+.quote-note{border-top:1px solid var(--line);background:#fbf9fd;border-radius:0 0 14px 14px;padding-top:7px}
+.meter.over{background:#fffaf2;border-color:#edcf9d}
+.meter p{font:700 clamp(16px,2.4vw,24px)/1.25 var(--space);letter-spacing:-.03em;margin-top:4px}
+.meter small{font:600 11px Inter;letter-spacing:0;color:var(--muted);white-space:nowrap}
+.gate-list{display:flex;flex-wrap:wrap;gap:5px;list-style:none;margin:0;padding:0 15px 10px}
+@media(max-width:840px){.meter small{display:block}.stop-card{min-width:215px}.stop-card .hero-clocks strong{font-size:23px}}
+@media(max-width:560px){.stop-card{display:none}.hero .hero-description{font-size:13px}.stop-values,.meters{gap:4px;padding-inline:12px}.stop-value,.meter{padding:6px}.stop-value h3,.meter h3{font-size:10px}.quote-note,.card-note,#risk-note,.gate-list{padding-inline:12px}}

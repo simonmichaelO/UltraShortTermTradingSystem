@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Tickframe · Offline floating target</title>
+<style>__WORKBENCH_CSS__</style>
+</head>
+<body>
+<svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+ <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h15m-6-6 6 6-6 6"/></symbol>
+ <symbol id="scale" viewBox="0 0 24 24"><path d="M12 4v16M6 8h12M6 8l-3 6h6zM18 8l-3 6h6z"/></symbol>
+ <symbol id="target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1"/></symbol>
+ <symbol id="grid" viewBox="0 0 24 24"><path d="M4 4h16v16H4zM4 10h16M4 15h16M10 4v16"/></symbol>
+ <symbol id="ledger" viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></symbol>
+ <symbol id="moon" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></symbol>
+ <symbol id="stop" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><rect x="9" y="9" width="6" height="6" rx="1"/></symbol>
+</svg>
+<header class="top"><div class="shell bar">
+ <div class="brand"><span class="logomark"><svg class="icon" aria-hidden="true"><use href="#scale"/></svg></span><span><strong>tickframe<span>.</span></strong><small>OFFLINE FLOATING TARGET</small></span></div>
+ <span class="badge violet"><span class="dot"></span> Synthetic data</span>
+</div></header>
+<main class="shell">
+ <section class="hero" aria-labelledby="title">
+  <div class="hero-copy"><p class="eyebrow">FLOATING PROFIT, STRESSED COSTS, DAILY TARGET <span> / </span> D-043</p><h1 id="title">A $100.00 day, a $160.00 target, and what has actually been proved about each</h1><p class="hero-description">Stage 1 does not ask whether a profit is real; it asks whether the figure was <em>derived</em>. This walkthrough replays one fictional account day from a proved opening balance, through supplied marks and supplied costs, to a daily target that latches new entries off while leaving management on. The target is never a number somebody felt like: it is accepted only when target times one hundred equals the day start times one hundred and sixty. A candidate cost is judged at a supplied stress multiplier against five percent of marked equity, compared as a cross-product so no budget is rounded first, and the boundary is inclusive at its own cent. A mark older than its window proves nothing, a mark from the future proves nothing, and a mark whose floating profit would need a fraction of a cent is refused rather than rounded. A day roll charges each open position its supplied swap and clears the latch, so the next day has to reach the target again on its own evidence. Nothing here prices an instrument, reads a terminal, converts a currency, places an order or sends anything.</p><button type="button" id="see-limits">See the week refused <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></button></div>
+  <div class="hero-card" aria-label="Standing answer"><p class="eyebrow">RULE OUTPUT · FICTIONAL</p><div class="hero-clocks"><div><strong id="hero-marked">–</strong><small>Marked equity at the end of the week</small></div><svg class="icon" aria-hidden="true"><use href="#target"/></svg><div><strong id="hero-latches">0</strong><small>Days the target latched, of four walked</small></div></div><p class="hero-foot">Marked equity is realised equity plus every open floating figure, and both are derived from supplied cents. The latch is inclusive at its own edge: one cent below the target leaves entries on.</p></div>
+ </section>
+ <noscript><p class="empty">Enable JavaScript to inspect the precomputed snapshots. This file cannot price an instrument, read an account or send anything.</p></noscript>
+ <section class="case-section" aria-labelledby="sections-title">
+  <div class="section-head"><div><p class="eyebrow">EVIDENCE ORDER</p><h2 id="sections-title">Choose a part of the day</h2></div><span class="small" id="section-count"></span></div>
+  <nav id="cases" class="cases" aria-label="Floating target day sections"></nav>
+ </section>
+ <div class="workspace">
+  <aside class="panel timeline" aria-labelledby="timeline-title"><div class="panel-head"><div><p class="eyebrow">SUPPLIED FACTS</p><h2 id="timeline-title">Floating target timeline</h2></div><span class="badge ghost" id="counter"></span></div><ol id="steps"></ol><label class="jump" for="jump">Jump to fact<select id="jump"></select></label><p class="timeline-foot">Opening balances, targets, stress multipliers, entries, prices, close costs and swap charges are supplied fictional facts in whole cents. Every equity, floating figure, ceiling and latch below is derived from them and is never sent anywhere.</p></aside>
+  <div class="review">
+   <article class="panel event" aria-labelledby="event-title">
+    <div class="event-top"><span class="eyebrow" id="arrival"></span><span class="badge caution" id="status"></span></div>
+    <div aria-live="polite"><h2 id="event-title" tabindex="-1"></h2><p id="event-note" class="intro"></p></div>
+    <div class="event-bottom"><code id="event-code"></code><div class="pager"><button type="button" id="previous">Previous</button><button type="button" id="next" class="primary">Next <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></button></div></div>
+   </article>
+   <article class="panel details" aria-labelledby="account-title"><div class="panel-head"><div><p class="eyebrow">PROVED ACCOUNT · READ EVERY STEP</p><h2 id="account-title">What the day is proved to be worth</h2></div><span class="tile"><svg class="icon" aria-hidden="true"><use href="#scale"/></svg></span></div><dl id="account-list" class="account-list"></dl><p id="account-note" class="card-note"></p></article>
+   <article class="panel details" aria-labelledby="fact-title"><div class="panel-head"><div><p class="eyebrow">SUPPLIED FACT</p><h2 id="fact-title">What this step supplied, and what it proved</h2></div><span class="badge ghost" id="fact-verdict"></span></div><dl id="fact-list" class="account-list"></dl><ul id="reason-list" class="reason-list" aria-label="Reasons this entry is blocked"></ul><p id="fact-note" class="card-note"></p></article>
+   <article class="panel details" aria-labelledby="position-title"><div class="panel-head"><div><p class="eyebrow">OPEN POSITIONS</p><h2 id="position-title">Every position, and the floating figure derived from it</h2></div><span class="badge ghost" id="position-badge"></span></div><div class="table-scroll"><table><thead><tr><th>Instrument</th><th>Side</th><th>Volume</th><th>Entry</th><th>Mark</th><th>Floating</th><th>Swap</th></tr></thead><tbody id="position-rows"></tbody></table></div><p id="position-note" class="card-note"></p></article>
+   <article class="panel details" aria-labelledby="judge-title"><div class="panel-head"><div><p class="eyebrow">STRESSED COST</p><h2 id="judge-title">The candidate cost judged as a cross-product</h2></div><span class="badge ghost" id="judge-badge"></span></div><dl id="judge-list" class="account-list"></dl><p id="judge-note" class="card-note"></p></article>
+   <article class="panel details" aria-labelledby="ladder-title"><div class="panel-head"><div><p class="eyebrow">DAILY TARGET</p><h2 id="ladder-title">Marked equity against the equivalent target</h2></div><span class="badge ghost" id="ladder-badge"></span></div><div class="ladder"><div class="ladder-fill" id="ladder-fill"></div><div class="ladder-mark" id="ladder-mark"></div></div><dl id="ladder-list" class="account-list"></dl><p id="ladder-note" class="card-note"></p></article>
+   <article class="panel details" aria-labelledby="refusal-title"><div class="panel-head"><div><p class="eyebrow">REFUSALS</p><h2 id="refusal-title">Every refusal so far, named by its own reason</h2></div><span class="badge ghost" id="refusal-badge"></span></div><div class="table-scroll"><table><thead><tr><th>t</th><th>Family</th><th>Instrument</th><th>Reason</th><th>Subject</th></tr></thead><tbody id="refusal-rows"></tbody></table></div><p class="card-note">A refusal is an answer, not a partial write: a target that is not equivalent, a cost that breaches the ceiling, an entry offered after the latch or a close with no position is recorded exactly as read and then blocks, so it is listed here by name. A malformed, stale or future-dated reading records nothing at all, so it is never listed here and is counted below instead.</p></article>
+   <article class="panel details" aria-labelledby="evidence-title"><div class="panel-head"><div><p class="eyebrow">ADOPTED EVIDENCE</p><h2 id="evidence-title">Only facts the reducer accepted</h2></div><span class="badge ghost" id="evidence-badge"></span></div><div class="table-scroll"><table><thead><tr><th>t</th><th>Entry</th><th>Detail</th></tr></thead><tbody id="evidence-rows"></tbody></table></div><p class="card-note">A latch appears here as its own entry, and it is the only row in this ledger that turns new entries off. A day roll appears as its own entry too, and it is the only row that clears a latch.</p></article>
+   <article class="panel budget" aria-labelledby="count-title"><div class="panel-head"><div><p class="eyebrow">WEEK COUNTERS</p><h2 id="count-title">Every reading counted by name</h2></div><span class="tile"><svg class="icon" aria-hidden="true"><use href="#stop"/></svg></span></div><div id="meters" class="meters"></div><div class="table-scroll"><table><thead><tr><th>Counter</th><th>Value</th></tr></thead><tbody id="count-rows"></tbody></table></div><p class="card-note">No counter here implies a real account, a real instrument, a real price, a real cost or a real swap charge. They count supplied fictional facts and the answers derived from them.</p></article>
+   <p class="boundary"><svg class="icon" aria-hidden="true"><use href="#moon"/></svg><span><strong>Read-only evidence.</strong> No instrument is priced, no terminal is read, no clock is measured, no currency is converted, no order is placed and nothing is sent. The three names, the opening balance, the target, every price, every cost, every multiplier and every swap charge are supplied fiction, so nothing here proves a floating profit, a margin rule, a minimum lot, a swap schedule or a daily target on a real account.</span></p>
+  </div>
+ </div>
+ <footer><span>TICKFRAME · STANDALONE EVIDENCE</span><span>Offline only · No operator action needed</span></footer>
+</main>
+<!-- Embedded typefaces and redistribution notices:
+__WORKBENCH_FONT_LICENSES__
+-->
+<script type="application/json" id="floating-data">__WORKBENCH_DATA__</script>
+<script>__WORKBENCH_JS__</script>
+</body>
+</html>

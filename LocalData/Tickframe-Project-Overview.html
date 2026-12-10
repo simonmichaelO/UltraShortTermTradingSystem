@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Tickframe · project overview at the D-044 closure</title>
+<style>
+  :root { color-scheme: light; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.55 -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+         color: #1c2333; background: #f4f6fb; }
+  header { padding: 34px 22px 22px; background: #101a33; color: #eef2ff; }
+  header h1 { margin: 0 0 6px; font-size: 26px; letter-spacing: .2px; }
+  header p { margin: 0; max-width: 62em; color: #b9c4e4; }
+  main { max-width: 1180px; margin: 0 auto; padding: 22px; }
+  h2 { font-size: 18px; margin: 30px 0 10px; }
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; }
+  .stats div { background: #fff; border: 1px solid #dde3f0; border-radius: 10px; padding: 12px 14px; }
+  .stats strong { display: block; font-size: 20px; color: #17307a; }
+  .stats span { color: #55617d; font-size: 13px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 12px; }
+  .card { background: #fff; border: 1px solid #dde3f0; border-radius: 12px; padding: 14px 16px; }
+  .card h3 { margin: 0 0 6px; font-size: 16px; }
+  .card p { margin: 0 0 8px; color: #404b66; font-size: 13.5px; }
+  .card .meta { margin: 0 0 4px; font-size: 13px; }
+  .card .digest { margin: 0; font: 11.5px/1.4 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+                   color: #7a849c; }
+  a { color: #17307a; }
+  table { border-collapse: collapse; width: 100%; background: #fff; border: 1px solid #dde3f0;
+           border-radius: 10px; overflow: hidden; }
+  td, th { padding: 8px 12px; border-top: 1px solid #e7ebf5; text-align: left; vertical-align: top;
+            font-size: 13.5px; }
+  tr:first-child td { border-top: 0; }
+  td:first-child { white-space: nowrap; font-weight: 600; color: #17307a; }
+  .note { background: #fff8e8; border: 1px solid #ecd9a0; border-radius: 10px; padding: 12px 14px;
+           font-size: 13.5px; color: #5c4a12; }
+  footer { max-width: 1180px; margin: 0 auto; padding: 8px 22px 40px; color: #55617d; font-size: 13px; }
+  code { font: 12.5px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; background: #eef1f8;
+          padding: 1px 5px; border-radius: 5px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Tickframe · ultra-short-term trading system</h1>
+  <p>Project overview at the D-044 closure. Eighteen standalone, deterministic, browser-verified
+     walkthroughs model the rules an ultra-short-term MT5 EA would need — and prove, step by step,
+     what each rule refuses. Everything on this page and behind it is synthetic evidence: no
+     instrument is priced, no terminal is read, no order is placed and nothing is sent.</p>
+</header>
+<main>
+  <h2>Verified state</h2>
+  <div class="stats">
+    <div><strong>18</strong><span>standalone walkthroughs, each deterministic and browser-verified</span></div>
+    <div><strong>986</strong><span>offline Python tests across 23 suites, 0 failures</span></div>
+    <div><strong>101/101</strong><span>D-044 mutations caught, 15 further guards verified inert</span></div>
+    <div><strong>97/97</strong><span>D-043 mutations caught, 16 further guards verified inert</span></div>
+    <div><strong>4 025 + 2 035</strong><span>Chromium proofs over the two newest published files</span></div>
+    <div><strong>165</strong><span>Backend auth and dashboard tests</span></div>
+    <div><strong>66 / 46 / 59</strong><span>portable C++ no-send and symbol-mapping checks, 0 failed</span></div>
+    <div><strong>0</strong><span>orders placed, probes run, instruments priced or bytes sent, ever</span></div>
+  </div>
+
+  <h2>The eighteen walkthroughs</h2>
+  <p>Each file is self-contained: open it from disk and it needs no server, no install and no
+     network. Links on this page resolve when the page itself is opened from disk.</p>
+  <div class="grid">
+    <article class="card"><h3>ResidualScope</h3><p>Twelve degraded conditions of one trading week in a single reducer: a skew inclusive at its own edge, off outranking paper, an authorised restart that spends every proof, reconciliation as the only path back to armed, lost acks and lost pendings that stay unsettled, unprotected positions that veto entries, residuals refused rather than rounded, a trailing allowance that freezes, and one hedge leg unwound alone.</p><p class="meta"><a href="OfflineResidualScope/Tickframe-Residual-Scope-Week.html">open walkthrough</a> · <a href="../Documentation/Testing/OfflineResidualScopeChecks.md">checks</a></p><p class="digest">428,431 bytes · sha256 ae5baf5f8fe1b7ea…</p></article>
+    <article class="card"><h3>FloatingTarget</h3><p>One fictional $100.00 day: a proved day start never restated, a daily target accepted only as an equivalence, a stressed cost judged as a cross-product against marked equity, floating profit floored to whole cents, and a latch that turns entries off while management stays on.</p><p class="meta"><a href="OfflineFloatingTarget/Tickframe-Floating-Target-Day.html">open walkthrough</a> · <a href="../Documentation/Testing/OfflineFloatingTargetChecks.md">checks</a></p><p class="digest">213,280 bytes · sha256 e1cd3dfab6f75a17…</p></article>
+    <article class="card"><h3>SymbolSpecification</h3><p>138 observations over the ten canonical names: fields kept apart as observed, advertised, absent or never read; a measured server offset whose advertised figure can only dispute; per-symbol sessions and a broker-server midnight nothing else can substitute.</p><p class="meta"><a href="OfflineSymbolSpecification/Tickframe-Symbol-Specification-Week.html">open walkthrough</a> · <a href="../Documentation/Testing/OfflineSymbolSpecificationChecks.md">checks</a></p><p class="digest">418,101 bytes · sha256 ad8f52ac5a9fefd2…</p></article>
+    <article class="card"><h3>MicroAccountSizing</h3><p>A synthetic $10.00 account: four percentage caps read as cross-products rather than rounded budgets, volume grids that floor a wanted size and then judge the floor, supplied costs never derived, and carried risk that counts but is never closable.</p><p class="meta"><a href="OfflineMicroAccountSizing/Tickframe-Micro-Account-Sizing-Week.html">open walkthrough</a> · <a href="../Documentation/Testing/OfflineMicroAccountSizingChecks.md">checks</a></p><p class="digest">273,725 bytes · sha256 3a06221c95c48918…</p></article>
+    <article class="card"><h3>SafetyGates</h3><p>The session, clock, permission, config, audit and latch families in one running reducer over six fictional server days, where an exit is judged on a shorter list than an entry and latches stay sticky until a proved day roll.</p><p class="meta"><a href="OfflineSafetyGates/Tickframe-Safety-Gate-Week.html">open walkthrough</a> · <a href="../Documentation/Testing/OfflineSafetyGatesChecks.md">checks</a></p><p class="digest">296,821 bytes · sha256 497340a95adce744…</p></article>
+    <article class="card"><h3>CommandChannel</h3><p>The signed control path: one fixed validation order, three proofs at once to re-enable trading and none to stop, a sequence a refusal can never advance, and a restart that creates a new arming context.</p><p class="meta"><a href="OfflineCommandChannel/Tickframe-Command-Channel-Week.html">open walkthrough</a> · <a href="../Documentation/Testing/OfflineCommandChannelChecks.md">checks</a></p><p class="digest">242,836 bytes · sha256 41a052a11cd9b075…</p></article>
+    <article class="card"><h3>AccountProtection</h3><p>Missed and mid-day startup snapshots, a restart around midnight, proved versus derived figures, and backup/restore bound by digests.</p><p class="meta"><a href="OfflineAccountProtection/Tickframe-Account-Protection-Week.html">open walkthrough</a> · <a href="../Documentation/Testing/OfflineAccountProtectionChecks.md">checks</a></p><p class="digest">348,101 bytes · sha256 291f3f9ad31ea206…</p></article>
+    <article class="card"><h3>MultiTrail</h3><p>Two proved residuals under one shared account and equity proof: account-wide request IDs, one whole-account read that must name both confirmed stops, and no netting of one leg’s locked profit against the other’s risk.</p><p class="meta"><a href="OfflineMultiTrail/Tickframe-Two-Position-Trailing.html">open walkthrough</a> · <a href="../Documentation/Testing/OfflineMultiTrailChecks.md">checks</a></p><p class="digest">299,921 bytes · sha256 4c48ecce6cd4ff78…</p></article>
+    <article class="card"><h3>TrailingStop</h3><p>Adaptive trailing suggestions derived from recorded quotes on one residual, where a suggestion only ever becomes a price and never a moved stop.</p><p class="meta"><a href="OfflineTrailingStop/Tickframe-Adaptive-Trailing.html">open walkthrough</a> · <a href="../Documentation/Testing/OfflineTrailingStopChecks.md">checks</a></p><p class="digest">211,847 bytes · sha256 8b09ed6fad58ed9d…</p></article>
+    <article class="card"><h3>StopCloseRace</h3><p>A stop proposal, its receipt, a follow-on close and residual stop proof kept as separate records on one residual; only joined deals change open volume.</p><p class="meta"><a href="OfflineStopCloseRace/Tickframe-Stop-Close-Race.html">open walkthrough</a> · <a href="../Documentation/Testing/OfflineStopCloseRaceChecks.md">checks</a></p><p class="digest">213,432 bytes · sha256 172166c622052a47…</p></article>
+    <article class="card"><h3>StopRecovery</h3><p>One moved-stop recovery fixture on a fixed residual across a restart.</p><p class="meta"><a href="OfflineStopRecovery/Tickframe-Stop-Recovery.html">open walkthrough</a> · <a href="../Documentation/Testing/OfflineStopRecoveryChecks.md">checks</a></p><p class="digest">166,145 bytes · sha256 a85e4842c0e4ca9c…</p></article>
+    <article class="card"><h3>PositionContinuity</h3><p>A single observed close joined to a verified entry, preserving the other reserve across a restart.</p><p class="meta"><a href="OfflinePositionContinuity/Tickframe-Position-Continuity.html">open walkthrough</a> · <a href="../Documentation/Testing/OfflinePositionContinuityChecks.md">checks</a></p><p class="digest">161,534 bytes · sha256 5c02e8f13786a013…</p></article>
+    <article class="card"><h3>PairedOrders</h3><p>Two simultaneous mock intents with a separate account read and equity observation, neither inferred from the other.</p><p class="meta"><a href="OfflinePairedOrders/Tickframe-Paired-Order-Review.html">open walkthrough</a> · <a href="../Documentation/Testing/OfflinePairedOrdersChecks.md">checks</a></p><p class="digest">171,706 bytes · sha256 d0afdef4b61433a4…</p></article>
+    <article class="card"><h3>EntryHistory</h3><p>Delayed or disputed history across a restart for one mock order, joined only on attested deals.</p><p class="meta"><a href="OfflineEntryHistory/Tickframe-Late-fill-Recovery.html">open walkthrough</a> · <a href="../Documentation/Testing/OfflineEntryHistoryChecks.md">checks</a></p><p class="digest">150,257 bytes · sha256 63c8bc20b61ac4e3…</p></article>
+    <article class="card"><h3>ExecutionLab</h3><p>A mock execution lab over a single ordered intent: rejections, delayed and partial fills, wrong symbol and ticket, bad volume and stop, retries and cancellation races.</p><p class="meta"><a href="OfflineExecutionLab/Tickframe-Execution-Workbench.html">open walkthrough</a> · <a href="../Documentation/Testing/OfflineExecutionChecks.md">checks</a></p><p class="digest">611,330 bytes · sha256 c67ced6491e5d9c0…</p></article>
+    <article class="card"><h3>ShadowReplay</h3><p>A shadow evaluation path over replayed decisions, so a rule change can be watched against the decisions it would have altered.</p><p class="meta"><a href="OfflineShadowReplay/Tickframe-Paper-Replay.html">open walkthrough</a> · <a href="../Documentation/Testing/OfflineShadowReplayChecks.md">checks</a></p><p class="digest">84,808 bytes · sha256 fadd485bdfd93e25…</p></article>
+    <article class="card"><h3>RecoveryLab</h3><p>Checkpoint and recovery ledgers with digest-bound restores and a tamper-sealed journal.</p><p class="meta"><a href="OfflineRecoveryLab/Tickframe-Recovery-Notebook.html">open walkthrough</a> · <a href="../Documentation/Testing/OfflineRecoveryChecks.md">checks</a></p><p class="digest">27,735 bytes · sha256 585cd971df76f45c…</p></article>
+    <article class="card"><h3>Workbench</h3><p>The v0.8 seeded six-minute synthetic replay: quoted tape, equity, decisions and coverage, saveable on your own machine.</p><p class="meta"><a href="OfflineWorkbench/Tickframe-Offline-Workbench.html">open walkthrough</a> · <a href="../Documentation/Testing/OfflineWorkbenchChecks.md">checks</a></p><p class="digest">576,405 bytes · sha256 ce0e6a221f7c5e24…</p></article>
+  </div>
+
+  <h2>What remains open, and the evidence each item needs</h2>
+  <table>
+      <tr><td>Stage 1</td><td>four unchecked boxes: ten observed specifications, crypto weekend sessions, broker entity and collection terms, hedging mode and opposite-position permission</td></tr>
+      <tr><td>Stage 2</td><td>native EA skeleton compiling in MetaEditor on Windows with retained build output</td></tr>
+      <tr><td>Stage 3</td><td>engines on real 1/5/10 s bars, look-ahead-free</td></tr>
+      <tr><td>Stage 5</td><td>broker scope clear before any guarded demo order test</td></tr>
+      <tr><td>Stage 8</td><td>real-tick historical runs, out-of-sample evidence</td></tr>
+      <tr><td>Stage 9</td><td>forward-demo benchmarking per account type</td></tr>
+      <tr><td>Stage 10</td><td>the GO/NO-GO document on all of the above; NO-GO is acceptable</td></tr>
+  </table>
+
+  <h2>Operator tasks issued for your Windows PC</h2>
+  <table>
+      <tr><td>T0</td><td>independent reproduction on your PC</td><td>no MT5, no network</td></tr>
+      <tr><td>T1</td><td>server clock and offset, one paired timestamp</td><td>read-only</td></tr>
+      <tr><td>T2</td><td>the ten account-specific specifications, observed</td><td>read-only</td></tr>
+      <tr><td>T3</td><td>crypto availability and weekend sessions, two days</td><td>read-only, no probe</td></tr>
+      <tr><td>T4</td><td>broker entity and the terms for collection and demo orders</td><td>desk work; gates all automation</td></tr>
+      <tr><td>T5</td><td>hedging mode and opposite-position permission</td><td>read-only, no offsetting order</td></tr>
+      <tr><td>T6</td><td>midnight-reset evidence, kept separate from swap</td><td>history viewing only</td></tr>
+      <tr><td>T7</td><td>MetaEditor compile of the native skeleton</td><td>compile only; the .ex5 is never run</td></tr>
+  </table>
+  <p class="note">No task places an order, runs a probe or a collector, or executes a compiled
+     <code>.ex5</code>. Tick capture, guarded demo order tests and the forward stages stay locked
+     until T4 records the applicable terms and the Stage 5 boundary tests pass here. Captures land
+     in <code>Documentation/Evidence/Stage1/</code>, sanitised.</p>
+
+  <h2>Re-verify everything</h2>
+  <p>From the repository root: <code>sha256sum -c LocalData/DELIVERABLE-DIGESTS.sha256</code> for the
+     eighteen digests, the offline suite sweep for the 986 tests, the two mutation batteries, and the
+     committed Chromium checkers against the published files. The full command list lives in
+     <a href="../Documentation/Testing/OfflineClosureAndHandoff.md">the closure and handoff
+     record</a>.</p>
+</main>
+<footer>
+  Synthetic evidence only. Stages 1, 4, 6 and 7 remain open; no stage is signed off by anything on
+  this page. Private GitHub backup stays paused until the owner asks.
+</footer>
+</body>
+</html>

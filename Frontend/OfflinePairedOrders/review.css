@@ -1,0 +1,36 @@
+.paired-hero{min-height:194px}
+#see-split{margin-top:13px;min-height:36px;display:inline-flex;align-items:center;gap:7px;border:1px solid #c7aef8;border-radius:8px;padding:5px 10px;background:#eadeff;color:#332054;font-size:12px;font-weight:720}
+#see-split:hover{background:#fff}
+#see-split:focus-visible{outline-color:#f5eaff}
+.paired-example .hero-clocks>span{color:#d7c1fb;font-size:19px}
+.order-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.order{overflow:hidden}
+.order .panel-head{padding-bottom:10px}
+.order.sell .eyebrow{color:#7042b6}
+.order.buy .eyebrow{color:#1b785b}
+.order .amounts{padding-top:7px;padding-bottom:8px}
+.order .amount strong{font-size:clamp(19px,2.75vw,28px)}
+.order .amount small{font-size:10px}
+.order .split-mini{height:5px;margin-inline:15px;border-radius:6px;overflow:hidden;display:flex;gap:2px}
+.split-mini span{flex:1;background:#d6c3f6}
+.split-mini span[data-part="held"]{background:#66af93}
+.split-mini span[data-part="withdrawn"]{background:#d8d2df}
+.order .badge{white-space:normal}
+.order-foot{font-size:11px;color:var(--muted);padding:6px 14px 8px;border-top:1px solid var(--line);background:#fcfbfe}
+.order-foot strong{color:var(--ink)}
+.budget .panel-head{padding-bottom:5px}
+.risk-copy{color:var(--muted);font-size:11.5px;padding:0 15px 9px}
+.budget-meters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:0 15px 10px}
+.meter{border:1px solid var(--line);background:#fcfbfe;border-radius:9px;min-width:0;padding:7px 9px 8px}
+.meter h3{font-size:11px;font-weight:660;color:var(--muted)}
+.meter p{font:700 clamp(16px,2.25vw,23px)/1.15 var(--space);letter-spacing:-.025em;margin-top:2px;white-space:normal}
+.meter p small{font:580 11px/1.25 Inter;color:var(--muted);letter-spacing:0}
+.track{margin-top:7px;height:5px;background:#e9e2f2;border-radius:8px;overflow:hidden}
+.track span{display:block;height:100%;background:#8157c5;border-radius:8px}
+.meter.over{border-color:#efd7ad;background:#fffbf4}
+.meter.over .track span{background:#ba7951}
+.gate-list{display:flex;flex-wrap:wrap;gap:4px 5px;padding:0 15px 11px;list-style:none}
+.gate-list .badge{font-size:10px}
+@media(max-width:900px){.order .panel-head{align-items:flex-start;flex-wrap:wrap}.meter p small{display:block;margin-top:2px}}
+@media(max-width:690px){.paired-hero{min-height:0}.order .panel-head{flex-wrap:nowrap}.risk-copy,.budget-meters,.gate-list{padding-inline:12px}}
+@media(max-width:515px){.paired-example{display:none}.order-cards{grid-template-columns:minmax(0,1fr);gap:8px}.order .amount strong{font-size:24px}.order .amounts{padding-bottom:10px}.budget-meters{gap:4px}.meter{padding:6px}.meter h3{font-size:10px}.meter p{font-size:18px}#candidate{font-size:10px}}

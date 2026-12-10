@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Tickframe · Paired-order review</title>
+<style>__WORKBENCH_CSS__</style>
+</head>
+<body>
+<svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <symbol id="pulse" viewBox="0 0 24 24"><path d="M3 13h4l3-8 4 14 3-8h4"/></symbol>
+  <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h15m-6-6 6 6-6 6"/></symbol>
+  <symbol id="lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4m-4 4v2"/></symbol>
+</svg>
+<header class="top"><div class="shell bar">
+  <div class="brand"><span class="logomark"><svg class="icon" aria-hidden="true"><use href="#pulse"/></svg></span><span><strong>tickframe<span>.</span></strong><small>OFFLINE ACCOUNT LAB</small></span></div>
+  <span class="badge violet"><span class="dot"></span> Synthetic data</span>
+</div></header>
+<main class="shell">
+  <section class="hero paired-hero" aria-labelledby="review-title">
+    <div class="hero-copy"><p class="eyebrow">TWO ORDERS · ONE JOURNAL <span> / </span> D-032</p><h1 id="review-title">Paired-order review</h1><p>Resolve one order without freeing the other’s reserve. See how two opposite EURUSD intents count toward the same fictional account limits across a restart.</p><button type="button" id="see-split">See the split <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></button></div>
+    <div class="hero-card paired-example" aria-label="Two distinct EURUSD orders, no netting">
+      <p class="eyebrow">ALWAYS COUNT SEPARATELY</p>
+      <div class="hero-clocks"><div><strong>01</strong><small>Sell intent</small></div><span aria-hidden="true">+</span><div><strong>02</strong><small>Buy intent</small></div></div>
+    </div>
+  </section>
+  <noscript><p class="empty">Enable JavaScript to inspect the precomputed snapshots. This is an offline read-only file.</p></noscript>
+  <section aria-labelledby="scenarios-title" class="case-section">
+    <div class="section-head"><div><p class="eyebrow">TEST SCENARIOS</p><h2 id="scenarios-title">Choose a walkthrough</h2></div><span class="small" id="case-count"></span></div>
+    <nav id="cases" class="cases" aria-label="Account review scenarios"></nav><p id="case-note" class="intro"></p>
+  </section>
+  <div class="workspace" id="workspace">
+    <aside class="panel timeline" aria-labelledby="timeline-title">
+      <div class="panel-head"><div><p class="eyebrow">COMBINED JOURNAL</p><h2 id="timeline-title">Event timeline</h2></div><span class="badge ghost" id="counter"></span></div>
+      <ol id="steps"></ol><label class="jump" for="jump">Jump to event<select id="jump"></select></label>
+      <p class="timeline-foot">Each event updates one order or observes the shared account. Funding, execution and history are fictional.</p>
+    </aside>
+    <div class="review">
+      <article class="panel event" aria-labelledby="event-title">
+        <div class="event-top"><span class="eyebrow" id="arrival"></span><span class="badge" id="status"></span></div>
+        <div aria-live="polite"><h2 id="event-title" tabindex="-1"></h2><p id="event-note" class="intro"></p></div>
+        <div class="event-bottom"><code id="event-code"></code><div class="pager"><button type="button" id="previous">Previous</button><button type="button" id="next" class="primary">Next <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></button></div></div>
+      </article>
+      <section id="order-cards" class="order-cards" aria-label="Separate order reserves and confirmed positions"></section>
+      <article class="panel details budget" aria-labelledby="budget-title">
+        <div class="panel-head"><div><p class="eyebrow">CANDIDATE NOT BOOKED</p><h2 id="budget-title">Projected account limits</h2></div><span class="badge violet" id="candidate"></span></div>
+        <p id="base-risk" class="risk-copy"></p>
+        <div class="budget-meters" id="budget-meters"></div>
+        <ul class="gate-list" id="gates" aria-label="Assessment reasons"></ul>
+      </article>
+      <div class="detail-grid">
+        <article class="panel details"><div class="panel-head"><div><p class="eyebrow">INDEPENDENT EQUITY</p><h2>Mark, cash and fees</h2></div><span class="tile"><svg class="icon" aria-hidden="true"><use href="#pulse"/></svg></span></div><dl id="mark-list"></dl></article>
+        <article class="panel details"><div class="panel-head"><div><p class="eyebrow">INCLUDED IN EVERY EVENT</p><h2>Other fixture positions</h2></div><span class="tile"><svg class="icon" aria-hidden="true"><use href="#lock"/></svg></span></div><dl id="carry-list"></dl></article>
+      </div>
+      <p class="boundary"><svg class="icon" aria-hidden="true"><use href="#lock"/></svg><span><strong>No order path.</strong> This read-only review cannot arm MT5 or book the candidate. All quantities and dollar amounts are modeled.</span></p>
+    </div>
+  </div>
+  <footer><span>TICKFRAME · STANDALONE EVIDENCE</span><span>Offline only · No operator action needed</span></footer>
+</main>
+<!-- Embedded typefaces and redistribution notices:
+__WORKBENCH_FONT_LICENSES__
+-->
+<script type="application/json" id="pair-data">__WORKBENCH_DATA__</script>
+<script>__WORKBENCH_JS__</script>
+</body>
+</html>

@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Tickframe · Stop and close race</title>
+<style>__WORKBENCH_CSS__</style>
+</head>
+<body>
+<svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+ <symbol id="pulse" viewBox="0 0 24 24"><path d="M3 13h4l3-8 4 14 3-8h4"/></symbol>
+ <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h15m-6-6 6 6-6 6"/></symbol>
+ <symbol id="shield" viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4-2 7-7 10-5-3-7-6-7-10V6l7-3zM9 12l2 2 4-5"/></symbol>
+</svg>
+<header class="top"><div class="shell bar">
+ <div class="brand"><span class="logomark"><svg class="icon" aria-hidden="true"><use href="#pulse"/></svg></span><span><strong>tickframe<span>.</span></strong><small>OFFLINE POSITION LAB</small></span></div>
+ <span class="badge violet"><span class="dot"></span> Synthetic data</span>
+</div></header>
+<main class="shell">
+ <section class="hero" aria-labelledby="title">
+  <div class="hero-copy"><p class="eyebrow">POSITION MANAGEMENT <span> / </span> D-035</p><h1 id="title">Stop &amp; close race</h1><p class="hero-description">A stop proposal and a partial close can change the same residual. Follow both through a restart without turning a receipt, old-size read or crossed quote into proof.</p><button type="button" id="see-race">See the restart <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></button></div>
+  <div class="hero-card" aria-label="The confirmed residual changes from 0.02 to 0.01 lots only after a matched close deal"><p class="eyebrow">PROVED RESIDUAL · FICTIONAL</p><div class="hero-clocks"><div><strong>0.02</strong><small>Before close proof</small></div><svg class="icon" aria-hidden="true"><use href="#arrow"/></svg><div><strong>0.01</strong><small>After joined deal</small></div></div></div>
+ </section>
+ <noscript><p class="empty">Enable JavaScript to inspect the precomputed snapshots. This file cannot send trading commands.</p></noscript>
+ <section class="case-section" aria-labelledby="cases-title">
+  <div class="section-head"><div><p class="eyebrow">EVIDENCE ORDER</p><h2 id="cases-title">Choose a scenario</h2></div><span class="small" id="case-count"></span></div>
+  <nav id="cases" class="cases" aria-label="Stop and close scenarios"></nav>
+ </section>
+ <div class="workspace">
+  <aside class="panel timeline" aria-labelledby="timeline-title"><div class="panel-head"><div><p class="eyebrow">OBSERVATION JOURNAL</p><h2 id="timeline-title">Event timeline</h2></div><span class="badge ghost" id="counter"></span></div><ol id="steps"></ol><label class="jump" for="jump">Jump to event<select id="jump"></select></label><p class="timeline-foot">Every item is a supplied fictional fact. No stop, close or entry is sent.</p></aside>
+  <div class="review">
+   <article class="panel event" aria-labelledby="event-title">
+    <div class="event-top"><span class="eyebrow" id="arrival"></span><span class="badge caution" id="status"></span></div>
+    <div aria-live="polite"><h2 id="event-title" tabindex="-1"></h2><p id="event-note" class="intro"></p></div>
+    <div class="event-bottom"><code id="event-code"></code><div class="pager"><button type="button" id="previous">Previous</button><button type="button" id="next" class="primary">Next <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></button></div></div>
+   </article>
+   <article class="panel register" aria-labelledby="stop-title">
+    <div class="panel-head"><div><p class="eyebrow" id="sell-label"></p><h2 id="stop-title">Protective stop record</h2></div><span id="stop-status" class="badge caution"></span></div>
+    <div id="stop-values" class="stop-values"></div><div id="quote-note" class="quote-note"></div>
+   </article>
+   <div class="detail-grid">
+    <article class="panel details" aria-labelledby="position-title"><div class="panel-head"><div><p class="eyebrow">QUANTITY PARTITION</p><h2 id="position-title">Position and close facts</h2></div><span class="tile"><svg class="icon" aria-hidden="true"><use href="#shield"/></svg></span></div><dl id="position-list"></dl><div class="table-scroll"><table><thead><tr><th>Close</th><th>Plan / status</th><th>Exit deal IDs</th></tr></thead><tbody id="close-rows"></tbody></table></div><p class="card-note">Only joined deals change open volume. A below-minimum confirmed fragment stays visible; it is not rounded away.</p></article>
+    <article class="panel details" aria-labelledby="cost-title"><div class="panel-head"><div><p class="eyebrow">CASH ≠ EQUITY</p><h2 id="cost-title">Accounting and costs</h2></div><span class="tile"><svg class="icon" aria-hidden="true"><use href="#pulse"/></svg></span></div><dl id="cost-list"></dl><p class="card-note">The modeled fallback is an estimate, not a loss ceiling. Stops do not guarantee fills.</p></article>
+   </div>
+   <article class="panel budget" aria-labelledby="risk-title"><div class="panel-head"><div><p class="eyebrow">EXISTING FICTIONAL EXPOSURE</p><h2 id="risk-title">Residual risk &amp; independent reads</h2></div><span class="badge ghost">No entry evaluated</span></div><p id="risk-note"></p><div id="meters" class="meters"></div><dl id="account-list" class="account-list"></dl><ul id="gates" class="gate-list" aria-label="Evidence holds"></ul></article>
+   <p class="boundary"><svg class="icon" aria-hidden="true"><use href="#shield"/></svg><span><strong>Read-only evidence.</strong> No close, stop amendment, order or exit can be sent. This workbench never evaluates or authorises a new entry; every price and fee is fictional.</span></p>
+  </div>
+ </div>
+ <footer><span>TICKFRAME · STANDALONE EVIDENCE</span><span>Offline only · No operator action needed</span></footer>
+</main>
+<!-- Embedded typefaces and redistribution notices:
+__WORKBENCH_FONT_LICENSES__
+-->
+<script type="application/json" id="race-data">__WORKBENCH_DATA__</script>
+<script>__WORKBENCH_JS__</script>
+</body>
+</html>

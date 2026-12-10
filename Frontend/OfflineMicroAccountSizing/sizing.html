@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Tickframe · Offline micro-account sizing</title>
+<style>__WORKBENCH_CSS__</style>
+</head>
+<body>
+<svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+ <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h15m-6-6 6 6-6 6"/></symbol>
+ <symbol id="scale" viewBox="0 0 24 24"><path d="M12 4v16M7 8h10M4 8l3 6a3 3 0 0 1-6 0zM20 8l3 6a3 3 0 0 1-6 0z"/></symbol>
+ <symbol id="wallet" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M16 14h2"/></symbol>
+ <symbol id="grid" viewBox="0 0 24 24"><path d="M4 4h16v16H4zM4 10h16M4 15h16M10 4v16"/></symbol>
+ <symbol id="ledger" viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></symbol>
+ <symbol id="stop" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><rect x="9" y="9" width="6" height="6" rx="1"/></symbol>
+</svg>
+<header class="top"><div class="shell bar">
+ <div class="brand"><span class="logomark"><svg class="icon" aria-hidden="true"><use href="#scale"/></svg></span><span><strong>tickframe<span>.</span></strong><small>OFFLINE MICRO-ACCOUNT SIZING</small></span></div>
+ <span class="badge violet"><span class="dot"></span> Synthetic data</span>
+</div></header>
+<main class="shell">
+ <section class="hero" aria-labelledby="title">
+  <div class="hero-copy"><p class="eyebrow">MICRO-ACCOUNT SIZING <span> / </span> D-041</p><h1 id="title">One synthetic ten-dollar account, judged one candidate at a time</h1><p class="hero-description">The smallest account the checklist names is ten dollars, and the checklist answers it with a one-dollar single-entry risk, a four-dollar aggregate risk and a seven-dollar projected margin. This walkthrough replays a fictional week against those caps plus a three-dollar correlated-group sub-limit. Every amount is a whole number of cents in one account currency and every candidate cost is supplied, never priced: no instrument is quoted, no currency is converted, no stop is placed and no cost is re-scaled. Volumes round down to the grid step or the candidate is refused, a minimum lot is never rounded up to make it fit, a deposit in another currency is refused rather than converted at a guessed rate, risk added while another symbol still holds a position is judged against the whole book, and an equity mark that puts an open position over its cap is reported by name and acted on by nothing. Each step answers one question: would this candidate fit every cap right now?</p><button type="button" id="see-limits">See the week refused <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></button></div>
+  <div class="hero-card" aria-label="Standing answer"><p class="eyebrow">RULE OUTPUT · FICTIONAL</p><div class="hero-clocks"><div><strong id="hero-fits">0</strong><small>Candidates that fit every cap</small></div><svg class="icon" aria-hidden="true"><use href="#scale"/></svg><div><strong id="hero-refused">0</strong><small>Candidates refused with a named cap</small></div></div><p class="hero-foot">A shape problem is refused before any cap is read, so it is never counted as a judged candidate. Accepted plus refused always equals judged.</p></div>
+ </section>
+ <noscript><p class="empty">Enable JavaScript to inspect the precomputed snapshots. This file cannot size or send a real order.</p></noscript>
+ <section class="case-section" aria-labelledby="sections-title">
+  <div class="section-head"><div><p class="eyebrow">EVIDENCE ORDER</p><h2 id="sections-title">Choose a part of the week</h2></div><span class="small" id="section-count"></span></div>
+  <nav id="cases" class="cases" aria-label="Micro-account sizing week sections"></nav>
+ </section>
+ <div class="workspace">
+  <aside class="panel timeline" aria-labelledby="timeline-title"><div class="panel-head"><div><p class="eyebrow">SUPPLIED FACTS</p><h2 id="timeline-title">Sizing timeline</h2></div><span class="badge ghost" id="counter"></span></div><ol id="steps"></ol><label class="jump" for="jump">Jump to fact<select id="jump"></select></label><p class="timeline-foot">Equity marks, deposits, withdrawals, carried risk, closes and explicitly valued candidates are supplied fictional facts. Every answer below is derived from them and is never sent anywhere.</p></aside>
+  <div class="review">
+   <article class="panel event" aria-labelledby="event-title">
+    <div class="event-top"><span class="eyebrow" id="arrival"></span><span class="badge caution" id="status"></span></div>
+    <div aria-live="polite"><h2 id="event-title" tabindex="-1"></h2><p id="event-note" class="intro"></p></div>
+    <div class="event-bottom"><code id="event-code"></code><div class="pager"><button type="button" id="previous">Previous</button><button type="button" id="next" class="primary">Next <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></button></div></div>
+   </article>
+   <article class="panel budget" aria-labelledby="caps-title"><div class="panel-head"><div><p class="eyebrow">STANDING CAPS · READ EVERY STEP</p><h2 id="caps-title">What would refuse a candidate right now</h2></div><span class="tile"><svg class="icon" aria-hidden="true"><use href="#scale"/></svg></span></div><ul id="caps-list" class="limit-list" aria-label="Caps and how much of each is already used"></ul><p id="caps-note" class="card-note"></p></article>
+   <article class="panel details" aria-labelledby="account-title"><div class="panel-head"><div><p class="eyebrow">ACCOUNT</p><h2 id="account-title">Equity, risk already open and margin used</h2></div><span class="tile"><svg class="icon" aria-hidden="true"><use href="#wallet"/></svg></span></div><dl id="account-list" class="account-list"></dl><p id="over-cap" class="over-cap"></p><p id="over-cap-note" class="card-note"></p></article>
+   <article class="panel details" aria-labelledby="candidate-title"><div class="panel-head"><div><p class="eyebrow">SUPPLIED FACT</p><h2 id="candidate-title">What this step supplied, and what it was judged against</h2></div><span class="badge ghost" id="verdict"></span></div><dl id="candidate-list" class="account-list"></dl><ul id="reason-list" class="reason-list" aria-label="Caps or grid rules this step breached"></ul><p id="candidate-note" class="card-note"></p></article>
+   <article class="panel details" aria-labelledby="position-title"><div class="panel-head"><div><p class="eyebrow">EXPOSURE</p><h2 id="position-title">Open positions and carried account risk</h2></div><span class="tile"><svg class="icon" aria-hidden="true"><use href="#ledger"/></svg></span></div><div class="table-scroll"><table><thead><tr><th>Symbol</th><th>Volume</th><th>Risk</th><th>Margin</th><th>Group</th></tr></thead><tbody id="position-rows"></tbody></table></div><div class="table-scroll"><table><thead><tr><th>Carried bucket</th><th>Risk</th><th>Margin</th></tr></thead><tbody id="carried-rows"></tbody></table></div><p class="card-note">Carried risk is account-level exposure this fixture did not open and may never close: it counts against the aggregate cap, the margin cap and its own correlation group, and it is not a position.</p></article>
+   <article class="panel details" aria-labelledby="grid-title"><div class="panel-head"><div><p class="eyebrow">SCOPE AND GRIDS</p><h2 id="grid-title">Three symbols, their volume grids and their groups</h2></div><span class="tile"><svg class="icon" aria-hidden="true"><use href="#grid"/></svg></span></div><div class="table-scroll"><table><thead><tr><th>Symbol</th><th>Minimum</th><th>Step</th><th>Maximum</th><th>Group</th></tr></thead><tbody id="grid-rows"></tbody></table></div><p class="card-note">A wanted volume floors to the step and the floored volume is what every cap is then judged against. Below the minimum is refused rather than raised to it; above the ceiling is refused rather than clamped down. A minimum lot is not safe just because it is the minimum.</p></article>
+   <article class="panel details" aria-labelledby="refusal-title"><div class="panel-head"><div><p class="eyebrow">REFUSALS</p><h2 id="refusal-title">Every refusal so far, with the equity it was judged under</h2></div><span class="badge ghost" id="refusal-badge"></span></div><div class="table-scroll"><table><thead><tr><th>t</th><th>Named</th><th>Wanted</th><th>Floored</th><th>Risk</th><th>Margin</th><th>Equity</th><th>Reason</th></tr></thead><tbody id="refusal-rows"></tbody></table></div><p class="card-note">A candidate refusal lists every cap and grid rule it breached rather than only the first, so a one-cent change can be read against the boundary it crossed. A capital-movement refusal names its own reason and is not counted as a judged candidate.</p></article>
+   <article class="panel details" aria-labelledby="ledger-title"><div class="panel-head"><div><p class="eyebrow">LEDGER</p><h2 id="ledger-title">Applied capital moves, carries and closes</h2></div><span class="tile"><svg class="icon" aria-hidden="true"><use href="#ledger"/></svg></span></div><div class="table-scroll"><table><thead><tr><th>t</th><th>Entry</th><th>Detail</th><th>Equity after</th></tr></thead><tbody id="ledger-rows"></tbody></table></div><p class="card-note">Only a fact that changed the book appears here. A refused deposit, a refused withdrawal, a refused candidate and a refused carry are all absent, which is the point: nothing that was refused left a trace in the account.</p></article>
+   <article class="panel budget" aria-labelledby="count-title"><div class="panel-head"><div><p class="eyebrow">WEEK COUNTERS</p><h2 id="count-title">Every refusal counted by name</h2></div><span class="tile"><svg class="icon" aria-hidden="true"><use href="#stop"/></svg></span></div><div id="meters" class="meters"></div><div class="table-scroll"><table><thead><tr><th>Counter</th><th>Value</th></tr></thead><tbody id="count-rows"></tbody></table></div><p class="card-note">No counter here implies a real account, a real minimum lot, a real margin requirement or a real conversion rate. They count refusals over supplied fictional facts.</p></article>
+   <p class="boundary"><svg class="icon" aria-hidden="true"><use href="#scale"/></svg><span><strong>Read-only evidence.</strong> No order, no stop, no partial close and no margin call is sent for any symbol, and no instrument is priced. The candidates are explicitly valued fictional facts, so nothing here proves any broker minimum lot, contract size, margin rule, correlation or currency conversion.</span></p>
+  </div>
+ </div>
+ <footer><span>TICKFRAME · STANDALONE EVIDENCE</span><span>Offline only · No operator action needed</span></footer>
+</main>
+<!-- Embedded typefaces and redistribution notices:
+__WORKBENCH_FONT_LICENSES__
+-->
+<script type="application/json" id="sizing-data">__WORKBENCH_DATA__</script>
+<script>__WORKBENCH_JS__</script>
+</body>
+</html>
