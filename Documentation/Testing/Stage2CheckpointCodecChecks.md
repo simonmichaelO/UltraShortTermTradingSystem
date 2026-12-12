@@ -120,3 +120,10 @@ compile permission, credential, broker access or purchase is required for furthe
 source work. Do not compile the scaffold or any new native handoff until the applicable operator
 process authorises it; never attach/execute a resulting `.ex5` under a compile-only instruction.
 The product is still incomplete and not ready for demo-order or live deployment.
+
+
+## Subsequent source-level storage increment
+
+The [storage adapter source and mock/host-file harness](Stage2CheckpointStoreChecks.md) now implement
+new-generation write/readback/publication and exact-generation load. The codec itself remains unchanged.
+Those tests do not establish native Windows/MT5 durability, provenance or safe runtime integration.

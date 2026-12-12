@@ -67,3 +67,11 @@ The [safety-gate fixture](../Documentation/Testing/OfflineSafetyGatesChecks.md) 
 `Experts/TickframeFoundation.mq5` is a minimal Stage 2 compile-only scaffold prepared in the 2026-12-12 sandbox handoff. It intentionally refuses to load (`INIT_FAILED`) and contains no broker/account reads, quote collection, network requests, order sending or position changes. It is not a runnable EA.
 
 Its Python static guard is in `Tests/Stage2Foundation/`. That guard is not a MetaEditor compile. Follow `Documentation/Installation/OperatorEvidenceTasks.md`: T0-T2 must land before T7 is issued. Never attach or execute the compiled `.ex5`.
+
+
+## Checkpoint storage adapter source
+
+The [native storage adapter and fault tests](../Documentation/Testing/Stage2CheckpointStoreChecks.md)
+add generation-specific local save/load source and separate mock/host-file tests. This adapter is
+not wired to any EA. Readback checks are not Windows/MT5 durability, power-loss or latency proof.
+The compile-only foundation and operator gates remain unchanged; never attach or run its `.ex5`.

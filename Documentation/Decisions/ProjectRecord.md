@@ -360,3 +360,34 @@ Existing operator tasks/gates remain unchanged; no new credential or approval is
 The owner asked for the existing ZIP snapshot to be advanced in a separate working copy and packaged for reconciliation into the premium-AI workspace. A minimal Stage 2 compile-only MQL5 scaffold was added at `EA/Experts/TickframeFoundation.mq5`. It deliberately returns `INIT_FAILED`, has an empty tick handler, and contains no account, symbol, quote, network, order or position-mutation calls. A Python source guard checks those constraints in `EA/Tests/Stage2Foundation/`; this is static source verification only.
 
 This addition does **not** pass Stage 1, unlock T7, establish a MetaEditor compile, create a runnable EA, or change any broker/collection/order permission. T0-T2 and the documented T7 gate remain in force. No existing offline fixture, release, archive, source backup or broker evidence was modified. This is a handoff-preparation change in the extracted sandbox copy, not a release or remote repository update.
+
+
+## Native checkpoint storage adapter — safe source-level continuation
+
+Added `EA/Include/USTS/Recovery/UstsCheckpointStore.mqh` using the existing checkpoint codec/recovery
+semantics. Save is generation-specific, refuses occupied names, checks exact writes/flush/close,
+compares a closed temporary-file readback, publishes without overwrite, and compares a final-file
+readback before returning `STORE_READBACK_OK`. Load accepts only an exact supplied generation and
+trusted floor; no latest-file guess, partial adoption, silent fallback or automatic deletion.
+No actual recovery state, authorisation or generation floor is changed by these stateless functions.
+
+The adapter is NOT wired to the non-runnable scaffold or any protection loop. The returned readback
+status is not authenticated provenance or power-loss durability. One-writer ownership, native Windows
+filesystem behaviour, trusted persistent floor/catalogue, synchronous I/O stall handling and lifecycle
+fault latches remain unresolved. Private-copy semantic validation exports no integrity proof.
+
+The [storage checker and evidence](../Testing/Stage2CheckpointStoreChecks.md) validate the exact adapter
+through a simulated MQL file API: **198 assertions**, **8/8 mutations caught**. A separate actual host
+scratch-file test wrote two generations, read the latest requested generation in another process,
+independently verified its bytes, rejected 60 truncations/ambiguous partial/missing-file cases, and kept
+the older file unchanged. These are Linux-host and mock semantics, not MT5/Windows or broker proof.
+An empty compile-only handoff exists but was not compiled or run in MetaEditor.
+
+Full regression passed: 986 offline Python + 5 supplied static scaffold tests; Backend 240 passed
+(one telemetry dependency warning); old native checks 46/59/66; mirrors 94/79; exact-source assertions
+814 + 251 + 198 = **1,263**, mutations 28 + 8 + 8 = **44/44**. Pinned digests 18/18 OK. All prior native
+headers and supplied patch payloads remain unchanged. No frontend/browser rerun is claimed here.
+
+No terminal, broker, order, deployment or hosting action occurred. No `.ex5` ran, no risk limit changed
+and no stage gate was signed off. T0–T2, T7 and D-007 remain unchanged. Next safe work is the non-sending
+intent interface and lifecycle/storage fault-latch integration. No new owner action is needed for it.

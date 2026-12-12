@@ -22,6 +22,19 @@ canonical ASCII, safe integer parsing, latch preservation and accidental-corrupt
 8/8 deliberate codec mutations were caught. The codec performs no file I/O or authentication.
 Native disk storage and true restart recovery remain incomplete.
 
+## Latest continuation: native checkpoint storage adapter source
+
+Added a separate [native local-file adapter and fault harness](Stage2CheckpointStoreChecks.md).
+It saves new generation-specific files without overwrite, checks write/flush/close and both
+closed-file readbacks, rejects ambiguous partials and loads only an exact requested generation.
+It does not change runtime authorisation, reconciliation or the trusted generation floor.
+
+**198** storage assertions and **8/8** storage mutations passed. A separate sandbox-host filesystem
+exercise wrote two generations, reopened the second in another process, independently checked bytes,
+rejected all 60 strict truncations and retained the older generation unchanged. This is not native
+Windows/MT5 filesystem, power-loss, locking or latency proof. The adapter is not wired into any EA.
+All earlier native headers and the three supplied handoff payloads remain unchanged.
+
 ## Completed foundation work
 
 1. Added the account detector's synthetic compile-only probe.
@@ -42,6 +55,8 @@ Native disk storage and true restart recovery remain incomplete.
     sections without replacing newer work; retained all three attachments as supplied provenance.
 11. Added the separate checkpoint codec, native synthetic probe and source-guarded portable checker;
     extended the regression runner without weakening earlier tests.
+12. Added `EA/Include/USTS/Recovery/UstsCheckpointStore.mqh`, six files under
+    `EA/Tests/Stage2CheckpointStore/`, storage evidence documentation and runner integration.
 
 ### Files changed
 
@@ -71,8 +86,9 @@ Native disk storage and true restart recovery remain incomplete.
 | Existing portable native checks | 46 / 59 / 66 passed | Not a new MetaEditor build |
 | Account mirror + probe structure | 94 passed | Not exact-source execution by itself |
 | Instrument mirror + structure | 79 passed | Not actual broker mappings |
-| Exact-source C++ fixture assertions | Existing foundation 814 + codec 251: **1,065 passed** | Not MQL5 runtime equivalence |
-| Deliberate safety mutations | Existing 28/28 + codec 8/8: **36/36 caught** | Not exhaustive verification |
+| Exact-source C++ fixture assertions | Foundation 814 + codec 251 + storage 198: **1,263 passed** | Not MQL5 runtime equivalence |
+| Deliberate safety mutations | Foundation 28/28 + codec 8/8 + storage 8/8: **44/44 caught** | Not exhaustive verification |
+| Storage host-process exercise | Two writes, separate-process reopen; 60 truncations, ambiguous partial and missing exact generation refused | Not native Windows/MT5 durability or timing |
 | Supplied compile-only scaffold source guards | **5 passed**, exact supplied tests unchanged | Static text only; scaffold not compiled |
 | Frontend node-only tests, including replay | **19 passed**, rerun during reconciliation | Browser proof not rerun |
 | Frozen deliverable digests | 18/18 OK | Transfer integrity only |
@@ -87,14 +103,14 @@ Reproduce: `python3.13 -B EA/Tests/run_offline_checks.py`, from the repo root wi
 g++ and `Backend/requirements-auth-test.txt` dependencies installed. Details and individual
 commands: [foundation evidence](Stage2FoundationChecks.md), [risk evidence](RiskLimitsChecks.md),
 and [recovery/events evidence](Stage2RecoveryAndEventsChecks.md),
-and [codec evidence](Stage2CheckpointCodecChecks.md).
+and [codec evidence](Stage2CheckpointCodecChecks.md), and [storage evidence](Stage2CheckpointStoreChecks.md).
 
 ## Incomplete work, in roadmap order
 
 | Stage | Honest state / required completion |
 |---|---|
 | 1 — feasibility/preparation | Account-specific specifications, broker clock/day/session evidence, permissions and hedging verification remain open. |
-| 2 — native EA foundation | Helpers partially implemented. Event FIFO and supplied-checkpoint recovery helpers now exist. Still needs durable log/checkpoint storage adapters and actual restart recovery, non-sending order interface, integration shell/production EA entry point, bounded per-symbol terminal ingestion, lifecycle/context handling and MetaEditor compile evidence. |
+| 2 — native EA foundation | Helpers partially implemented. Event FIFO and supplied-checkpoint recovery helpers now exist. Checkpoint file adapter source now exists with mocked/host tests only. Still needs native storage verification, durable log writer, trusted catalogue/floor and actual restart recovery, non-sending order interface, integration shell/production EA entry point, bounded per-symbol terminal ingestion, lifecycle/context handling and MetaEditor compile evidence. |
 | 3 — intelligence + shadow | Independent intelligence engines, explainable scoring, strategy/regime selection, higher-timeframe inputs and native no-send shadow integration remain to implement and validate. |
 | 4 — execution | Existing synthetic reducers are reference evidence, not a production adapter. Native simulated execution/reconciliation must precede any permission-gated broker testing. |
 | 5 — risk/protection | Arithmetic baseline exists; native whole-account enforcement, persistent daily latches/peak, manual positions, stop protection, unresolved outcomes and emergency-policy integration remain. |
@@ -106,10 +122,11 @@ and [codec evidence](Stage2CheckpointCodecChecks.md).
 
 ## Blockers versus safe work
 
-**Safe work remains and is not being presented as operator-blocked:** native checkpoint storage adapters, non-sending intent interfaces, foundation integration
-and portable fault tests. S2-04 now supplies the memory-only event queue, checkpoint validator and codec;
-it does not establish crash-consistent persistence. Highest-priority next increment: **native checkpoint
-storage and interrupted-write/fault handling**, followed by the non-sending intent interface and lifecycle coordinator.
+**Safe work remains and is not being presented as operator-blocked:** non-sending intent interfaces, lifecycle fault-latch integration and portable fault tests. S2-04
+now supplies an event FIFO, checkpoint validator/codec and file-adapter source; native Windows
+crash consistency and nonblocking integration remain unverified. Highest-priority next increment:
+**non-sending intent interface and lifecycle fault-latch coordinator**, preserving management eligibility
+and preventing storage failures or restarts from authorising entries.
 No need for broker credentials or a hosting purchase to build these.
 
 **Cannot be completed here:** native MetaEditor compilation; actual terminal/account observations;
