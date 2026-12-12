@@ -6,9 +6,9 @@ classifies **supplied** account facts into one approved combination or one of fi
 in a fixed order. The portable check
 [`EA/Tests/Stage2AccountDetector/check_account_detector.py`](../../EA/Tests/Stage2AccountDetector/check_account_detector.py)
 mirrors the decision table in Python over 38 synthetic cases and verifies the MQL5 source
-structurally (guard, banned-call scan, required constants, refusal order in code): **78 checks,
+structurally (guard, banned-call scan, required constants, refusal order in code), plus compile-probe structure: **94 checks,
 0 failures**. Run: `python3 EA/Tests/Stage2AccountDetector/check_account_detector.py` →
-`ACCOUNT_DETECTOR_S2 78 checked; 0 failed`, exit 0.
+`ACCOUNT_DETECTOR_S2 94 checked; 0 failed`, exit 0.
 
 ## Semantics
 
@@ -40,6 +40,8 @@ structurally (guard, banned-call scan, required constants, refusal order in code
 
 IMPLEMENTED + UNIT TESTED (portable mirror) — **not COMPILED**: no MetaEditor exists in this
 environment, so the MQL5 source has no native build evidence until the operator runs the T7
-compile-only task; a dedicated `UstsAccountDetectorCheck.mq5` compile probe will accompany the
-next increment. Nothing here is DEMO VERIFIED: the real account's mode, permission and currency
+compile-only task. The dedicated `UstsAccountDetectorCheck.mq5` probe now exists and passes
+24 assertions through the exact-source portable C++ shim; see the
+[foundation check report](Stage2FoundationChecks.md). The original pre-probe mirror result was
+78 checks; the current 94 includes 16 additional probe-structure checks. Nothing here is DEMO VERIFIED: the real account's mode, permission and currency
 remain T5 observations, and a classified fixture approves no account. No stage is signed off.

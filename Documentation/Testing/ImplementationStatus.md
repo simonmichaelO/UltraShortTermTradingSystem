@@ -1,0 +1,98 @@
+# Tickframe — implementation status and completion report
+
+## Bottom line
+
+**The complete trading system is NOT finished. It is not ready for demo-order testing or live
+use.** This implementation increment is complete and regression-tested, but the remaining
+native engine, integration and validation work below is substantial. Passing offline tests
+must not be substituted for those deliverables or broker evidence.
+
+## Completed in this increment
+
+1. Added the account detector's synthetic compile-only probe.
+2. Implemented the ten-instrument supplied mapping and entry-selection book.
+3. Implemented supplied-quote 1/5/10-second aggregation with gap handling and no look-ahead.
+4. Added exact-source portable C++ checks for all three native helpers, using the existing
+   source guard and shim; required 9 deliberate safety mutations to be caught.
+5. Added the authoritative risk arithmetic baseline and 75 boundary/input tests at the
+   actual specification settings. Kept the historical fixture constants/digests untouched.
+6. Added a fail-fast offline regression runner and updated evidence/limitations documentation.
+
+### Files changed
+
+- Native helpers: `EA/Include/USTS/Instruments/UstsInstrumentManager.mqh`,
+  `EA/Include/USTS/Data/UstsTickPipeline.mqh`.
+- Probes: `UstsAccountDetectorCheck.mq5`, `UstsInstrumentManagerCheck.mq5`,
+  `UstsTickPipelineCheck.mq5` under the corresponding `EA/Tests/Stage2*/` directories.
+- Checkers: existing account-detector checker extended; new instrument checker,
+  `EA/Tests/Stage2Foundation/check_native_sources.py`, `EA/Tests/run_offline_checks.py`.
+- Risk baseline: `Backend/app/risk_limits.py`, `Backend/tests/test_risk_limits.py`.
+- Evidence/status: this report, `Stage2FoundationChecks.md`, `RiskLimitsChecks.md`, updated
+  `Stage2AccountDetectorChecks.md`, EA/Backend READMEs, DevelopmentChecklist and ProjectRecord.
+
+## Tests actually run
+
+| Check | Actual outcome | What it does not establish |
+|---|---:|---|
+| Existing offline Python suites | 986 tests passed across 23 suites | No broker or terminal behaviour |
+| Backend, including 75 new risk tests | 240 passed | No native risk enforcement |
+| Existing portable native checks | 46 / 59 / 66 passed | Not a new MetaEditor build |
+| Account mirror + probe structure | 94 passed | Not exact-source execution by itself |
+| Instrument mirror + structure | 79 passed | Not actual broker mappings |
+| Exact-source C++ fixture assertions | Account 24; instrument 98; tick 54, all passed | Not MQL5 runtime equivalence |
+| Deliberate safety mutations | 9/9 caught | Not exhaustive verification |
+| Frontend node-only tests, including replay | 19 passed | Browser proof not rerun |
+| Frozen deliverable digests | 18/18 OK | Transfer integrity only |
+
+Backend emitted one dependency deprecation warning for `opentelemetry._logs`; no assertion
+failed. An initial broad unittest invocation hit the two C++ script directories and returned
+empty-discovery exit 5. The finished unified runner correctly runs those script checks
+separately and passed the complete regression. Native-source testing also caught and corrected
+an instrument enum-name collision before acceptance.
+
+Reproduce: `python3.13 -B EA/Tests/run_offline_checks.py`, from the repo root with Python 3.13,
+g++ and `Backend/requirements-auth-test.txt` dependencies installed. Details and individual
+commands: [foundation evidence](Stage2FoundationChecks.md), [risk evidence](RiskLimitsChecks.md).
+
+## Incomplete work, in roadmap order
+
+| Stage | Honest state / required completion |
+|---|---|
+| 1 — feasibility/preparation | Account-specific specifications, broker clock/day/session evidence, permissions and hedging verification remain open. |
+| 2 — native EA foundation | Helpers partially implemented. Still needs logging, durable local state and restart recovery, non-sending order interface, integration shell/production EA entry point, bounded per-symbol terminal ingestion, lifecycle/context handling and MetaEditor compile evidence. |
+| 3 — intelligence + shadow | Independent intelligence engines, explainable scoring, strategy/regime selection, higher-timeframe inputs and native no-send shadow integration remain to implement and validate. |
+| 4 — execution | Existing synthetic reducers are reference evidence, not a production adapter. Native simulated execution/reconciliation must precede any permission-gated broker testing. |
+| 5 — risk/protection | Arithmetic baseline exists; native whole-account enforcement, persistent daily latches/peak, manual positions, stop protection, unresolved outcomes and emergency-policy integration remain. |
+| 6 — dashboard | React/FastAPI prototypes use fixtures; production authentication, state-confirmed controls, live telemetry and operational persistence remain. |
+| 7 — integration | No operational native EA/API/dashboard bridge or end-to-end fault/recovery proof exists. |
+| 8 — validation | Synthetic/replay tests are not account-data backtests, out-of-sample strategy validation or profitability evidence. |
+| 9 — demo forward | Not started; real permissions, account gates and validated native safety implementation are prerequisites. |
+| 10 — live-readiness | **NO-GO — incomplete software and insufficient evidence.** This is not the final independent readiness review and authorises nothing. |
+
+## Blockers versus safe work
+
+**Safe work remains and is not being presented as operator-blocked:** native local logging and
+checkpoint/recovery scaffolding, non-sending intent interfaces, foundation integration and
+portable fault tests. Highest-priority next increment: **S2-04 structured local events and
+checkpoint/recovery scaffolding**, preserving disarmed restart and management independence.
+No need for broker credentials or a hosting purchase to build these.
+
+**Cannot be completed here:** native MetaEditor compilation; actual terminal/account observations;
+applicable broker-use permission; real session/day-transition verification; permission-gated
+broker behaviour tests and eventual forward-validation evidence. Those require the owner's
+Windows/MT5 access. Synthetic fixtures cannot fill these gaps.
+
+## What is needed from the owner
+
+No new task or credential is requested by this increment. The existing next operator task
+remains **T1 paired clock observation**, followed by the already-issued first T2 specification
+captures under the [read-only run card](../Installation/OperatorEvidenceTasks.md). Keep Algo
+Trading off. Do not run any new probe, attach an EA or place an order. New compile-only probes
+remain subject to T7's prerequisites; their presence is not permission to execute them.
+
+## Delivery and safety
+
+Changes are in the local repository; no GitHub update is claimed. No terminal was accessed,
+no broker-facing network request was made, no `.ex5` was executed, no order was placed and no
+risk ceiling was changed. These helpers do not yet protect an account. Do not deploy them as
+if they were a finished trading system.

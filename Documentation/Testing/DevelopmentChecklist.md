@@ -2,6 +2,12 @@
 
 **Status:** Stage 1 broker verification is in progress. An [offline symbol and lot-size suite](OfflineSymbolSizingChecks.md) tests synthetic boundary cases while broker and quote checks remain open. At the user’s request, the [read-only web status and sample preview](WebSampleChecks.md) and the [separate Access Lab](AuthLabChecks.md) were developed early using fixtures. The [offline SQLite storage exercise](SQLiteStorageChecks.md) verifies synthetic sample persistence and restore; the [separate Sample History view](SampleHistoryChecks.md) reads a verified copy. The [loopback-only Local Workspace](LocalWorkspaceChecks.md) adds that view to the dashboard without creating or seeding a store. None of these completes Stage 6 or bypasses any broker, safety or integration gate. The documentation and local repository are not a broker runtime validation. Items below refer to this project's code and environment, not to a vendor's claims. Record the date, version, result and sanitized evidence with each completed check.
 
+**Implementation update:** [Stage 2 foundation increments](Stage2FoundationChecks.md) now include
+supplied-fact account classification, exact-name selection and supplied-tick aggregation.
+The [authoritative risk arithmetic baseline](RiskLimitsChecks.md) resolves future-code policy
+values, not the persistent Stage 5 enforcement. These are portable-tested helpers only;
+Stage 2 and Stage 5 remain unsigned and no operator gate is bypassed.
+
 ## Stage 1 — exit checklist
 
 - [x] Preserve the master requirements; document architecture, security boundaries and the desired risk settings without changing them.

@@ -190,6 +190,28 @@ for field in ("f.trade_mode == USTS_S2_MODE_UNKNOWN",
               "f.opposite_allowed == USTS_S2_MODE_UNKNOWN"):
     check(f"unknown test present: {field}", field in facts_block)
 
+# ---- compile-probe structural checks (UstsAccountDetectorCheck.mq5) --------
+
+PROBE = HERE / "UstsAccountDetectorCheck.mq5"
+probe = PROBE.read_text() if PROBE.exists() else ""
+
+check("probe exists", PROBE.exists())
+check("probe includes the header",
+      "#include <USTS\\Data\\UstsAccountDetector.mqh>" in probe)
+check("probe has OnStart", "void OnStart()" in probe)
+check("probe prints the summary tag",
+      'Print("ACCOUNT_DETECTOR_MQ5 ", g_checked, " checked; ", g_failed, " failed");' in probe)
+expect_calls = len(re.findall(r"UstsS2Expect\(", probe)) - 1  # minus the helper definition
+check("probe carries 24 mirrored cases", expect_calls == 24)
+PROBE_BANNED = ["OrderSend", "CTrade", "WebRequest", "FileOpen", "FileWrite",
+                "AccountInfo", "TerminalInfo", "SymbolInfo", "SendNotification", "#import"]
+for token in PROBE_BANNED:
+    code_hits = [ln for ln in probe.splitlines()
+                 if token in ln and not ln.strip().startswith("//")]
+    check(f"probe has no {token!r} in code", not code_hits)
+probe_case_names = set(re.findall(r'UstsS2Expect\("([^"]+)"', probe))
+check("probe case names unique", len(probe_case_names) == 24)
+
 # ---- verdict ---------------------------------------------------------------
 
 if FAILURES:

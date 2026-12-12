@@ -1,0 +1,50 @@
+"""Tickframe sandbox-safe regression entry point. No MT5 or broker access.
+
+Run from any directory: python3.13 -B EA/Tests/run_offline_checks.py
+Requires Backend/requirements-auth-test.txt, g++, and Python 3.13.
+No dependency installation or network call is made by this script. Browser
+proofs and actual MetaEditor compilation are deliberately not included.
+"""
+import os
+from pathlib import Path
+import subprocess
+import sys
+
+ROOT = Path(__file__).resolve().parents[2]
+TESTS = ROOT / "EA" / "Tests"
+ENV = dict(os.environ)
+ENV["PYTHONPATH"] = str(ROOT / "Backend")
+
+
+def run(*args):
+    print("\nVERIFY:", " ".join(map(str, args)), flush=True)
+    subprocess.run([sys.executable, "-B", *map(str, args)], cwd=ROOT,
+                   env=ENV, check=True, timeout=180)
+
+
+def main():
+    suites = 0
+    for directory in sorted(TESTS.glob("Offline*")):
+        # The two portable C++ directories are script checkers, NOT unittest
+        # suites. Python 3.13 returns exit 5 for zero discovered tests; run the
+        # actual check scripts below rather than mistaking empty discovery for
+        # either a green suite or a product failure.
+        if directory.is_dir() and any(directory.glob("test*.py")):
+            run("-m", "unittest", "discover", "-s", directory, "-q")
+            suites += 1
+    for relative in (
+        "OfflineSymbolMapping/check_offline_mapping.py",
+        "OfflineSymbolMapping/check_offline_mapping_v2.py",
+        "OfflineNoSendSafety/check_offline_no_send.py",
+        "Stage2AccountDetector/check_account_detector.py",
+        "Stage2InstrumentManager/check_instrument_manager.py",
+        "Stage2Foundation/check_native_sources.py",
+    ):
+        run(TESTS / relative)
+    run("-m", "pytest", "Backend", "-q")
+    print(f"\nOFFLINE_VERIFY PASS: {suites} unittest suites, 6 script checks, Backend pytest.")
+    print("Synthetic/portable evidence ONLY. Not MetaEditor, broker or browser verification.")
+
+
+if __name__ == "__main__":
+    main()

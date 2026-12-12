@@ -2,6 +2,14 @@
 
 There is no runnable EA or order path. `Experts/` is reserved for the future chart-attached entry point. `Include/USTS/` namespaces modules to avoid collisions in an eventual MT5 installation. `Tests/` holds offline fixtures and verification tools.
 
+**New Stage 2 foundation helpers:** the supplied-fact account classifier, ten-instrument
+selection book and 1/5/10-second supplied-quote pipeline are now implemented with portable
+checks and compile-only probes. See [foundation evidence and limitations](../Documentation/Testing/Stage2FoundationChecks.md).
+They are not wired to a terminal and do not implement position protection or order sending.
+The [risk arithmetic baseline](../Documentation/Testing/RiskLimitsChecks.md) is also not execution enforcement.
+Run all Python/portable-native/Backend regression checks with
+`python3.13 -B EA/Tests/run_offline_checks.py` from the repository root (Python test dependencies and g++ required).
+
 The approved first native slice is [offline symbol mapping v0.1](../Documentation/Testing/OfflineSymbolMappingChecks.md). `Include/USTS/Instruments/OfflineSymbolMap.mqh` consumes only explicit synthetic fixture records. `Tests/OfflineSymbolMapping/` contains the check script and the Arena verifier. The operator reported **0 errors, 0 warnings** when compiling the standalone handoff in MetaEditor 5.00 build 6380 on the HP. This was a compile-only check; native runtime is not verified. **Do not run the handoff or attach it to a chart.** No broker data, execution routing or account protection is implemented here.
 
 The target EA now includes BTCUSD and ETHUSD. The separate [ten-symbol mapping v0.2](../Documentation/Testing/OfflineSymbolMappingV2Checks.md) passed 59 portable host checks and its operator-reported HP compile with **0 errors, 0 warnings**. The compiled v0.1 fixture still covers only the original eight. The separate [Python weekend eligibility fixture](../Documentation/Testing/OfflineWeekendEligibilityChecks.md) passed its first synthetic session and minimum-size checks; it is neither native runtime nor broker proof.

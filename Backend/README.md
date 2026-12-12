@@ -1,5 +1,9 @@
 # Tickframe read-only preview API
 
+The separate [`app/risk_limits.py`](app/risk_limits.py) provides a
+[portable-tested authoritative risk arithmetic baseline](../Documentation/Testing/RiskLimitsChecks.md).
+It is stateless, is not wired into these APIs, and does not enforce trading protection.
+
 **Offline Replay v0.8** is an independent application (`app.offline_replay:from_environment` on loopback, `app.offline_replay:arena_preview` for stateless review). It uses generated tapes and a new `LocalData/OfflineReplay/replay-runs.sqlite3` archive created only on Save. See the [replay API and verification](../Documentation/Testing/OfflineReplayChecks.md#api-storage-and-test-boundaries) and [Windows run card](../Documentation/Installation/OfflineReplayWindows.md).
 
 **Local Workspace v0.7** uses the status and sample-delivery routes below alongside the same validated [Sample History](../Documentation/Testing/SampleHistoryChecks.md) GET. The opt-in `app.local_workspace:from_environment` factory serves the separate local UI on loopback only and never seeds or migrates a database. See the [Windows run card](../Documentation/Installation/LocalWorkspaceWindows.md). The rest of this guide describes the unchanged standalone v0.4 dashboard service.
