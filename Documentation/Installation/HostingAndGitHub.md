@@ -12,7 +12,7 @@ A private source repository does **not** make a deployed website private. Never 
 
 ## Before the next source update
 
-**Paused at the owner's request.** Continue development offline. Do not run the D-029 transfer handoff, configure a destination or request sign-in until the owner asks to resume. The verified bundle remains unchanged; it predates the Execution Workbench.
+**Resumed and completed 2026-12-10 at the owner's request.** The D-044 closure commit `d3d097f` was shipped as a verified source-only Git bundle (`tickframe-backup-d044-closure.bundle`, SHA-256 `0f7be0f70b4e836a3b00a644b683dddf3c4577effbd249a08ccac5c85587ac06`, 2,325,504 bytes) and the operator pushed it on Windows by cloning the bundle and running a normal fast-forward (`2ff16c5..d3d097f main -> main`) to the existing Private repository. No force-push, no credentials in chat. The earlier D-029 bundle is superseded by this one. One deliberate exception to the LocalData exclusion was owner-approved for this transfer: the eighteen synthetic walkthrough HTML files under `LocalData/Offline*`, the digest manifest and the project overview page are force-added; databases, sample archives, zips and everything else under `LocalData/` remain ignored. Future transfers continue on request without a fresh unpause.
 
 The [living project record](../Decisions/ProjectRecord.md) records that the repository was publicly readable at the last audit. The owner has since confirmed the existing repository is **Private**. Arena did not access the private repository or independently verify the setting. Recheck the badge before any later push; if it is Public again, stop.
 
