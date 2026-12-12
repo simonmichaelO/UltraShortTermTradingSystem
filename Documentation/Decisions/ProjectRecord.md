@@ -353,3 +353,10 @@ is signed off, risk limit changed, broker contacted, terminal accessed, `.ex5` r
 Native MetaEditor/demo/live verification for these new sources remains absent. Next safe work:
 checkpoint codec/storage fault tests, then non-sending intent interface/lifecycle integration.
 Existing operator tasks/gates remain unchanged; no new credential or approval is required here.
+
+
+## Sandbox handoff preparation · 2026-12-12
+
+The owner asked for the existing ZIP snapshot to be advanced in a separate working copy and packaged for reconciliation into the premium-AI workspace. A minimal Stage 2 compile-only MQL5 scaffold was added at `EA/Experts/TickframeFoundation.mq5`. It deliberately returns `INIT_FAILED`, has an empty tick handler, and contains no account, symbol, quote, network, order or position-mutation calls. A Python source guard checks those constraints in `EA/Tests/Stage2Foundation/`; this is static source verification only.
+
+This addition does **not** pass Stage 1, unlock T7, establish a MetaEditor compile, create a runnable EA, or change any broker/collection/order permission. T0-T2 and the documented T7 gate remain in force. No existing offline fixture, release, archive, source backup or broker evidence was modified. This is a handoff-preparation change in the extracted sandbox copy, not a release or remote repository update.

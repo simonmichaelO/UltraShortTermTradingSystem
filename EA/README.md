@@ -60,3 +60,10 @@ The [account-protection fixture](../Documentation/Testing/OfflineAccountProtecti
 The [safety-gate fixture](../Documentation/Testing/OfflineSafetyGatesChecks.md) is the slice that decides whether anything may be evaluated at all, and it sends nothing. One reducer walks six fictional server days over a supplied session table and answers a single question per step, naming every closed gate: session mode (the stricter of the table and the feed always wins, and a disagreement is reported), clock soundness (a rollback, a leap or a non-integer second disarms the week until a monotonic resync), the arming permission, the config bundle, the audit trail, the daily drawdown and target latches, digest-bound backup/restore and fixed caps. An exit is deliberately judged on a shorter list than an entry, so a latch, a missing audit row or a revoked permission stops new risk without trapping the position already on the book. Every fact is supplied fiction: no broker session, specification, clock or account capability is verified.
 
 [Offline symbol and lot-size checks](../Documentation/Testing/OfflineSymbolSizingChecks.md) in `Tests/OfflineSymbolSizing/` remain synthetic Python reference tests only. Their sizing logic and risk limits are unchanged and have not been ported in this slice.
+
+
+## Compile-only foundation handoff
+
+`Experts/TickframeFoundation.mq5` is a minimal Stage 2 compile-only scaffold prepared in the 2026-12-12 sandbox handoff. It intentionally refuses to load (`INIT_FAILED`) and contains no broker/account reads, quote collection, network requests, order sending or position changes. It is not a runnable EA.
+
+Its Python static guard is in `Tests/Stage2Foundation/`. That guard is not a MetaEditor compile. Follow `Documentation/Installation/OperatorEvidenceTasks.md`: T0-T2 must land before T7 is issued. Never attach or execute the compiled `.ex5`.

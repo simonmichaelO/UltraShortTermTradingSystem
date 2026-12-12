@@ -32,6 +32,8 @@ def main():
         if directory.is_dir() and any(directory.glob("test*.py")):
             run("-m", "unittest", "discover", "-s", directory, "-q")
             suites += 1
+    # Keep the reconciled compile-only scaffold guarded on every full run.
+    run("-m", "unittest", "discover", "-s", TESTS / "Stage2Foundation", "-q")
     for relative in (
         "OfflineSymbolMapping/check_offline_mapping.py",
         "OfflineSymbolMapping/check_offline_mapping_v2.py",
@@ -42,7 +44,7 @@ def main():
     ):
         run(TESTS / relative)
     run("-m", "pytest", "Backend", "-q")
-    print(f"\nOFFLINE_VERIFY PASS: {suites} unittest suites, 6 script checks, Backend pytest.")
+    print(f"\nOFFLINE_VERIFY PASS: {suites} offline unittest suites, foundation static suite, 6 script checks, Backend pytest.")
     print("Synthetic/portable evidence ONLY. Not MetaEditor, broker or browser verification.")
 
 
