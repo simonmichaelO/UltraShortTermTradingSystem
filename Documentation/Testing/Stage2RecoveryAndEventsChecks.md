@@ -168,3 +168,11 @@ LIVE VERIFIED. The next safe work is a native checkpoint codec/storage adapter w
 corruption, disk-failure and restart tests, plus a non-sending intent interface and lifecycle
 coordinator. Stage 2 is still partial. No operator credential, broker access or purchase is needed
 for the next sandbox-safe implementation work.
+
+
+## Subsequent safe continuation
+
+The [checkpoint codec](Stage2CheckpointCodecChecks.md) now implements the bounded daily-state
+envelope with 251 portable assertions and 8 additional caught mutations. It does not replace
+the trust requirements above or implement filesystem durability. The reconciled compile-only
+foundation scaffold remains non-runnable; its five supplied source tests also pass unchanged.

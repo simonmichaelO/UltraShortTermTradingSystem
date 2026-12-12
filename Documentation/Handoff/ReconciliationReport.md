@@ -93,3 +93,41 @@ trusted generation floors and the future non-sending intent/lifecycle integratio
 work. No new operator action, broker credential or approval is needed for that sandbox-safe work.
 The already-issued read-only T1/T2 evidence task remains unchanged; no new probe or compile task is
 issued here.
+
+
+## Completed safe continuation after the patch commit
+
+Reconciliation was committed locally as `ebc7cc4`. Then, without changing the three exact supplied
+files or any pre-existing native header, added:
+
+- `EA/Include/USTS/Recovery/UstsCheckpointCodec.mqh`: bounded canonical in-memory checkpoint
+  encoding/decoding with safe integer parsing and Adler-32 accidental-corruption detection.
+- `EA/Tests/Stage2CheckpointCodec/UstsCheckpointCodecCheck.mq5`: a separate compile-only synthetic
+  probe; it is not the foundation scaffold and was not compiled or executed by MetaEditor.
+- `EA/Tests/Stage2CheckpointCodec/check_checkpoint_codec.py`: source allowlist, exact-source portable
+  C++ check, independent Python zlib vectors and eight deliberate safety mutations.
+- `Documentation/Testing/Stage2CheckpointCodecChecks.md`: exact format/trust contract and evidence.
+- Regression-runner integration and current status/evidence documentation updates.
+
+Additional actual command:
+
+```sh
+python3.13 -B EA/Tests/Stage2CheckpointCodec/check_checkpoint_codec.py
+# 251 assertions passed; 8/8 mutations caught; independent zlib vectors 2/2
+python3.13 -B -m unittest discover -s EA/Tests/Stage2Foundation -p test_compile_only_source.py -v
+# 5 supplied tests passed again after development
+python3.13 -B EA/Tests/run_offline_checks.py
+# complete rerun passed: 986 offline tests + 5 static tests; 7 script checkers
+# Backend 240; exact-source foundation 814 + codec 251 = 1,065
+# original mutations 28/28 + codec mutations 8/8 = 36/36
+```
+
+Rechecked the three patch source/test/README payloads against the upload: **still 3/3 exact**.
+Every pre-existing native header is byte-identical to the pre-reconciliation commit. Archived
+attachments remain byte-identical to their uploads. The pinned manifest remains **18/18 OK**.
+Adler-32 is not authentication, and successful decode is not native durable-write evidence.
+No scaffold runtime, native MetaEditor compile, broker contact or stage-gate bypass occurred.
+
+Next safe development is the native storage adapter and fault harness; actual filesystem durability
+and trusted context/generation ownership are not yet implemented. The non-sending intent interface
+and lifecycle coordinator follow. No new owner action is required for those source-level tasks.

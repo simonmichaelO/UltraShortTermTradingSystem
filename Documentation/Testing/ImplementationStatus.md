@@ -7,7 +7,22 @@ use.** This implementation increment is complete and regression-tested, but the 
 native engine, integration and validation work below is substantial. Passing offline tests
 must not be substituted for those deliverables or broker evidence.
 
-## Completed in this increment
+## Latest reconciliation and continuation
+
+Read and safely applied the three attached handoff documents against the newer workspace.
+[Exact target dispositions and current-run evidence](../Handoff/ReconciliationReport.md) distinguish
+supplied historical audit results from tests actually rerun here. The added
+`EA/Experts/TickframeFoundation.mq5` deliberately returns `INIT_FAILED` and has an empty tick
+handler. It is **not** the production EA, and no existing helper was replaced to add it.
+All five supplied static guards pass unchanged; T0–T2, T7 and D-007 remain in force.
+
+Continued in a separate module with the [bounded checkpoint codec](Stage2CheckpointCodecChecks.md):
+canonical ASCII, safe integer parsing, latch preservation and accidental-corruption detection.
+251 portable assertions passed, including truncated/corrupted payloads and signed-long limits;
+8/8 deliberate codec mutations were caught. The codec performs no file I/O or authentication.
+Native disk storage and true restart recovery remain incomplete.
+
+## Completed foundation work
 
 1. Added the account detector's synthetic compile-only probe.
 2. Implemented the ten-instrument supplied mapping and entry-selection book.
@@ -23,6 +38,10 @@ must not be substituted for those deliverables or broker evidence.
    sticky audit faults, overflow refusal and sequence exhaustion handling.
 9. Extended portable checks to all five headers and a joined restart/switch/audit scenario.
    These remain memory-only scaffolding, not a native disk adapter or operational lifecycle owner.
+10. Reconciled the non-runnable scaffold, exact supplied five-test guard and two documentation append
+    sections without replacing newer work; retained all three attachments as supplied provenance.
+11. Added the separate checkpoint codec, native synthetic probe and source-guarded portable checker;
+    extended the regression runner without weakening earlier tests.
 
 ### Files changed
 
@@ -36,7 +55,11 @@ must not be substituted for those deliverables or broker evidence.
 - Recovery/events: `EA/Include/USTS/Recovery/UstsRecoveryState.mqh`,
   `EA/Include/USTS/Data/UstsEventQueue.mqh`, probes under `EA/Tests/Stage2Recovery/` and
   `EA/Tests/Stage2Events/`, and `EA/Tests/Stage2Foundation/UstsFoundationScenarioCheck.mq5`.
-- Evidence/status: this report, `Stage2RecoveryAndEventsChecks.md`, `Stage2FoundationChecks.md`, `RiskLimitsChecks.md`, updated
+- Codec: `EA/Include/USTS/Recovery/UstsCheckpointCodec.mqh` and
+  `EA/Tests/Stage2CheckpointCodec/{UstsCheckpointCodecCheck.mq5,check_checkpoint_codec.py}`.
+- Handoff: three exact patch files, original attachments and reconciliation report under
+  `Documentation/Handoff/`, supplied documentation append sections; full target list in that report.
+- Evidence/status: this report, `Stage2CheckpointCodecChecks.md`, `Stage2RecoveryAndEventsChecks.md`, `Stage2FoundationChecks.md`, `RiskLimitsChecks.md`, updated
   `Stage2AccountDetectorChecks.md`, EA/Backend READMEs, DevelopmentChecklist and ProjectRecord.
 
 ## Tests actually run
@@ -48,9 +71,10 @@ must not be substituted for those deliverables or broker evidence.
 | Existing portable native checks | 46 / 59 / 66 passed | Not a new MetaEditor build |
 | Account mirror + probe structure | 94 passed | Not exact-source execution by itself |
 | Instrument mirror + structure | 79 passed | Not actual broker mappings |
-| Exact-source C++ fixture assertions | Account 24; instrument 98; tick 54; recovery 67; events 544; joined scenario 27: **814 passed** | Not MQL5 runtime equivalence |
-| Deliberate safety mutations | 28/28 caught | Not exhaustive verification |
-| Frontend node-only tests, including replay | Prior increment: 19 passed; not rerun for S2-04 (no frontend changes) | Browser proof not rerun |
+| Exact-source C++ fixture assertions | Existing foundation 814 + codec 251: **1,065 passed** | Not MQL5 runtime equivalence |
+| Deliberate safety mutations | Existing 28/28 + codec 8/8: **36/36 caught** | Not exhaustive verification |
+| Supplied compile-only scaffold source guards | **5 passed**, exact supplied tests unchanged | Static text only; scaffold not compiled |
+| Frontend node-only tests, including replay | **19 passed**, rerun during reconciliation | Browser proof not rerun |
 | Frozen deliverable digests | 18/18 OK | Transfer integrity only |
 
 Backend emitted one dependency deprecation warning for `opentelemetry._logs`; no assertion
@@ -62,7 +86,8 @@ an instrument enum-name collision before acceptance.
 Reproduce: `python3.13 -B EA/Tests/run_offline_checks.py`, from the repo root with Python 3.13,
 g++ and `Backend/requirements-auth-test.txt` dependencies installed. Details and individual
 commands: [foundation evidence](Stage2FoundationChecks.md), [risk evidence](RiskLimitsChecks.md),
-and [recovery/events evidence](Stage2RecoveryAndEventsChecks.md).
+and [recovery/events evidence](Stage2RecoveryAndEventsChecks.md),
+and [codec evidence](Stage2CheckpointCodecChecks.md).
 
 ## Incomplete work, in roadmap order
 
@@ -81,10 +106,10 @@ and [recovery/events evidence](Stage2RecoveryAndEventsChecks.md).
 
 ## Blockers versus safe work
 
-**Safe work remains and is not being presented as operator-blocked:** native checkpoint encoding/storage adapters, non-sending intent interfaces, foundation integration
-and portable fault tests. S2-04 now supplies the memory-only event queue and checkpoint validator;
-it does not establish crash-consistent persistence. Highest-priority next increment: **checkpoint
-codec/storage fault handling**, followed by the non-sending intent interface and lifecycle coordinator.
+**Safe work remains and is not being presented as operator-blocked:** native checkpoint storage adapters, non-sending intent interfaces, foundation integration
+and portable fault tests. S2-04 now supplies the memory-only event queue, checkpoint validator and codec;
+it does not establish crash-consistent persistence. Highest-priority next increment: **native checkpoint
+storage and interrupted-write/fault handling**, followed by the non-sending intent interface and lifecycle coordinator.
 No need for broker credentials or a hosting purchase to build these.
 
 **Cannot be completed here:** native MetaEditor compilation; actual terminal/account observations;
