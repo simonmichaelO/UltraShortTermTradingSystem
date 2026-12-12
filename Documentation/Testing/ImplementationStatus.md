@@ -17,6 +17,12 @@ must not be substituted for those deliverables or broker evidence.
 5. Added the authoritative risk arithmetic baseline and 75 boundary/input tests at the
    actual specification settings. Kept the historical fixture constants/digests untouched.
 6. Added a fail-fast offline regression runner and updated evidence/limitations documentation.
+7. Added S2-04 supplied-checkpoint recovery state: exact scope/schema/integrity/generation checks,
+   retained high-water and latches, restart proof invalidation and explicit reconciliation prerequisites.
+8. Added a bounded structured event FIFO: scoped ordered verified-write acknowledgements,
+   sticky audit faults, overflow refusal and sequence exhaustion handling.
+9. Extended portable checks to all five headers and a joined restart/switch/audit scenario.
+   These remain memory-only scaffolding, not a native disk adapter or operational lifecycle owner.
 
 ### Files changed
 
@@ -27,7 +33,10 @@ must not be substituted for those deliverables or broker evidence.
 - Checkers: existing account-detector checker extended; new instrument checker,
   `EA/Tests/Stage2Foundation/check_native_sources.py`, `EA/Tests/run_offline_checks.py`.
 - Risk baseline: `Backend/app/risk_limits.py`, `Backend/tests/test_risk_limits.py`.
-- Evidence/status: this report, `Stage2FoundationChecks.md`, `RiskLimitsChecks.md`, updated
+- Recovery/events: `EA/Include/USTS/Recovery/UstsRecoveryState.mqh`,
+  `EA/Include/USTS/Data/UstsEventQueue.mqh`, probes under `EA/Tests/Stage2Recovery/` and
+  `EA/Tests/Stage2Events/`, and `EA/Tests/Stage2Foundation/UstsFoundationScenarioCheck.mq5`.
+- Evidence/status: this report, `Stage2RecoveryAndEventsChecks.md`, `Stage2FoundationChecks.md`, `RiskLimitsChecks.md`, updated
   `Stage2AccountDetectorChecks.md`, EA/Backend READMEs, DevelopmentChecklist and ProjectRecord.
 
 ## Tests actually run
@@ -39,9 +48,9 @@ must not be substituted for those deliverables or broker evidence.
 | Existing portable native checks | 46 / 59 / 66 passed | Not a new MetaEditor build |
 | Account mirror + probe structure | 94 passed | Not exact-source execution by itself |
 | Instrument mirror + structure | 79 passed | Not actual broker mappings |
-| Exact-source C++ fixture assertions | Account 24; instrument 98; tick 54, all passed | Not MQL5 runtime equivalence |
-| Deliberate safety mutations | 9/9 caught | Not exhaustive verification |
-| Frontend node-only tests, including replay | 19 passed | Browser proof not rerun |
+| Exact-source C++ fixture assertions | Account 24; instrument 98; tick 54; recovery 67; events 544; joined scenario 27: **814 passed** | Not MQL5 runtime equivalence |
+| Deliberate safety mutations | 28/28 caught | Not exhaustive verification |
+| Frontend node-only tests, including replay | Prior increment: 19 passed; not rerun for S2-04 (no frontend changes) | Browser proof not rerun |
 | Frozen deliverable digests | 18/18 OK | Transfer integrity only |
 
 Backend emitted one dependency deprecation warning for `opentelemetry._logs`; no assertion
@@ -52,14 +61,15 @@ an instrument enum-name collision before acceptance.
 
 Reproduce: `python3.13 -B EA/Tests/run_offline_checks.py`, from the repo root with Python 3.13,
 g++ and `Backend/requirements-auth-test.txt` dependencies installed. Details and individual
-commands: [foundation evidence](Stage2FoundationChecks.md), [risk evidence](RiskLimitsChecks.md).
+commands: [foundation evidence](Stage2FoundationChecks.md), [risk evidence](RiskLimitsChecks.md),
+and [recovery/events evidence](Stage2RecoveryAndEventsChecks.md).
 
 ## Incomplete work, in roadmap order
 
 | Stage | Honest state / required completion |
 |---|---|
 | 1 — feasibility/preparation | Account-specific specifications, broker clock/day/session evidence, permissions and hedging verification remain open. |
-| 2 — native EA foundation | Helpers partially implemented. Still needs logging, durable local state and restart recovery, non-sending order interface, integration shell/production EA entry point, bounded per-symbol terminal ingestion, lifecycle/context handling and MetaEditor compile evidence. |
+| 2 — native EA foundation | Helpers partially implemented. Event FIFO and supplied-checkpoint recovery helpers now exist. Still needs durable log/checkpoint storage adapters and actual restart recovery, non-sending order interface, integration shell/production EA entry point, bounded per-symbol terminal ingestion, lifecycle/context handling and MetaEditor compile evidence. |
 | 3 — intelligence + shadow | Independent intelligence engines, explainable scoring, strategy/regime selection, higher-timeframe inputs and native no-send shadow integration remain to implement and validate. |
 | 4 — execution | Existing synthetic reducers are reference evidence, not a production adapter. Native simulated execution/reconciliation must precede any permission-gated broker testing. |
 | 5 — risk/protection | Arithmetic baseline exists; native whole-account enforcement, persistent daily latches/peak, manual positions, stop protection, unresolved outcomes and emergency-policy integration remain. |
@@ -71,10 +81,10 @@ commands: [foundation evidence](Stage2FoundationChecks.md), [risk evidence](Risk
 
 ## Blockers versus safe work
 
-**Safe work remains and is not being presented as operator-blocked:** native local logging and
-checkpoint/recovery scaffolding, non-sending intent interfaces, foundation integration and
-portable fault tests. Highest-priority next increment: **S2-04 structured local events and
-checkpoint/recovery scaffolding**, preserving disarmed restart and management independence.
+**Safe work remains and is not being presented as operator-blocked:** native checkpoint encoding/storage adapters, non-sending intent interfaces, foundation integration
+and portable fault tests. S2-04 now supplies the memory-only event queue and checkpoint validator;
+it does not establish crash-consistent persistence. Highest-priority next increment: **checkpoint
+codec/storage fault handling**, followed by the non-sending intent interface and lifecycle coordinator.
 No need for broker credentials or a hosting purchase to build these.
 
 **Cannot be completed here:** native MetaEditor compilation; actual terminal/account observations;

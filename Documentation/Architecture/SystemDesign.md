@@ -5,6 +5,11 @@
 
 **Implemented offline slice:** [Offline Replay v0.8](../Testing/OfflineReplayChecks.md) computes reproducible synthetic results in `Backend/app/replay/`, outside all MT5 pathways. It has one open position per run and a bounded local-only SQLite archive. The separate stateless Arena profile has no storage route. That offline qualification is not the native EA architecture described below.
 
+**Native foundation implementation (partial):** supplied account/instrument/quote helpers and
+[supplied-checkpoint recovery + an in-memory event outbox](../Testing/Stage2RecoveryAndEventsChecks.md)
+now have portable source tests. They do not implement native disk persistence, a chart-attached
+EA, independent position protection or the operational command path described in this design.
+
 ## Ownership of decisions
 
 | Component | Owns | Does not own |

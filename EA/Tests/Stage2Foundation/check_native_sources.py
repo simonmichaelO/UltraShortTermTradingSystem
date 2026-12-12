@@ -16,6 +16,10 @@ EA = TESTS.parent
 sys.path.insert(0, str(TESTS / "OfflineSymbolMapping"))
 from check_offline_mapping import CPP_SHIM, check_source
 
+# MQL5 long is 64-bit. Fail explicitly on hosts whose C++ long is narrower;
+# otherwise the exact-source counter tests would exercise the wrong width.
+CPP_SHIM += '\nstatic_assert(sizeof(long) == 8, "This shim requires a 64-bit C++ long");\n'
+
 CASES = {
     "account": {
         "header": "Data/UstsAccountDetector.mqh",
@@ -63,6 +67,48 @@ CASES = {
              "w.skipped_now = 0;"),
         ],
     },
+    "recovery": {
+        "header": "Recovery/UstsRecoveryState.mqh",
+        "probe": "Stage2Recovery/UstsRecoveryStateCheck.mq5",
+        "guard": "USTS_S2_RECOVERY_STATE_MQH",
+        "calls": {"UstsS2InitCheckpoint", "UstsS2InitRecovery", "UstsS2RestartRecovery",
+                  "UstsS2RestoreCheckpoint", "UstsS2RecoveryConnection", "UstsS2ReconcileRecovery",
+                  "UstsS2RecoveryPrerequisites", "UstsS2RExpect", "UstsS2RFixture",
+                  "OnStart", "Print", "if", "return"},
+        "expected": "RECOVERY_STATE_MQ5 67 checked; 0 failed",
+        "mutations": [
+            ("ignore target readiness lock", "&& !s.retained.target_latched", "&& true"),
+            ("ignore drawdown readiness lock", "&& !s.retained.drawdown_latched", "&& true"),
+            ("restore without spending reconciliation", "s.checkpoint_ok = false;\n   s.reconciled = false;\n   if(s.context < 1 || c.version", "s.checkpoint_ok = false;\n   if(s.context < 1 || c.version"),
+            ("skip integrity", "if(!integrity_verified)", "if(false)"),
+            ("accept stale checkpoint", "if(c.generation < s.minimum_generation)", "if(false)"),
+            ("lose target latch", "s.retained = c;", "s.retained = c; s.retained.target_latched = false;"),
+            ("lose drawdown latch", "s.retained = c;", "s.retained = c; s.retained.drawdown_latched = false;"),
+            ("reuse context", "new_context <= s.context", "new_context < s.context"),
+            ("ignore pending intents", "unresolved_intents != 0 || unprotected_positions != 0", "unprotected_positions != 0"),
+            ("ignore unprotected", "unresolved_intents != 0 || unprotected_positions != 0", "unresolved_intents != 0"),
+            ("permit checkpoint day reset", "c.server_day != s.retained.server_day", "false"),
+        ],
+    },
+    "events": {
+        "header": "Data/UstsEventQueue.mqh",
+        "probe": "Stage2Events/UstsEventQueueCheck.mq5",
+        "guard": "USTS_S2_EVENT_QUEUE_MQH",
+        "calls": {"UstsS2InitEvents", "UstsS2AppendEvent", "UstsS2PeekEvent",
+                  "UstsS2AcknowledgeEvent", "UstsS2EventsDrained", "UstsS2EExpect",
+                  "OnStart", "Print", "if", "for", "return"},
+        "expected": "EVENT_QUEUE_MQ5 544 checked; 0 failed",
+        "mutations": [
+            ("accept cross-account ack", "account_scope != q.account_scope", "false"),
+            ("accept cross-environment ack", "environment != q.environment", "false"),
+            ("accept wrong-config ack", "config_version != q.config_version", "false"),
+            ("skip durable ack", "if(!durable_write_verified)", "if(false)"),
+            ("accept old-context ack", "context != q.context", "false"),
+            ("accept out-of-order ack", "sequence != q.events[q.head].sequence", "false"),
+            ("heal audit fault by draining", "q.count--;", "q.count--; q.audit_fault = false;"),
+            ("skip event time rollback", "observed_msc < q.last_msc", "false"),
+        ],
+    },
 }
 
 
@@ -79,6 +125,10 @@ def combine(case):
             "#define USTS_S2_TRADE_REAL        2", "#define USTS_S2_MARGIN_RETAIL_NETTING   0",
             "#define USTS_S2_MARGIN_EXCHANGE         1", "#define USTS_S2_MARGIN_RETAIL_HEDGING   2",
             "#define USTS_S2_MAX_LEVERAGE      3000", "#define USTS_S2_CURRENCY_LEN      16"],
+        "USTS_S2_RECOVERY_STATE_MQH": ["#define USTS_S2_RECOVERY_STATE_MQH",
+            "#define USTS_S2_CHECKPOINT_VERSION 1", "#define USTS_S2_RECOVERY_MAX_COUNTER 2147483647"],
+        "USTS_S2_EVENT_QUEUE_MQH": ["#define USTS_S2_EVENT_QUEUE_MQH",
+            "#define USTS_S2_EVENT_CAPACITY 32", "#define USTS_S2_EVENT_MAX_SEQUENCE 2147483647"],
         "USTS_S2_TICK_PIPELINE_MQH": ["#define USTS_S2_TICK_PIPELINE_MQH",
             "#define USTS_S2_TICK_COUNT_MAX 2147483647"],
         "USTS_S2_INSTRUMENT_MANAGER_MQH": ["#define USTS_S2_INSTRUMENT_MANAGER_MQH",
@@ -94,6 +144,25 @@ def combine(case):
     if not description.startswith('#property description "') or lines.count(include) != 1:
         raise SystemExit("Unexpected probe preamble")
     combined = "\n".join(lines[1:]).replace(include, header, 1)
+    return CPP_SHIM + combined + "\nint main() { OnStart(); }\n"
+
+
+def combine_scenario():
+    # Called only after every component has passed combine()'s source guard.
+    probe = (TESTS / "Stage2Foundation/UstsFoundationScenarioCheck.mq5").read_text()
+    lines = probe.splitlines()
+    includes = ["#include <USTS\\" + case["header"].replace("/", "\\") + ">"
+                for case in CASES.values()]
+    calls = {"UstsS2FExpect"}
+    for case in CASES.values():
+        calls.update(case["calls"])
+    check_source(probe, [lines[0], *includes], calls)
+    combined = "\n".join(lines[1:])
+    for include, case in zip(includes, CASES.values()):
+        if lines.count(include) != 1:
+            raise AssertionError("Scenario include is not unique")
+        header = (EA / "Include/USTS" / case["header"]).read_text()
+        combined = combined.replace(include, header, 1)
     return CPP_SHIM + combined + "\nint main() { OnStart(); }\n"
 
 
@@ -132,6 +201,12 @@ def main():
                 if "FAILED " not in output or re.search(r"; 0 failed$", output):
                     raise AssertionError(f"{label}: mutation survived")
                 mutations += 1
+        scenario = combine_scenario()
+        actual = run_cpp(scenario, args.cxx, Path(temp), "joined scenario")
+        expected = "FOUNDATION_SCENARIO_MQ5 27 checked; 0 failed"
+        if actual != expected:
+            raise AssertionError(f"Scenario: expected {expected!r}, got {actual!r}")
+        print(f"Portable joined scenario (NOT MT5): {actual}")
     print(f"S2_NATIVE_SOURCE mutations caught {mutations}/{mutations}")
 
 

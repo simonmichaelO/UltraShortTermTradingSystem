@@ -5,6 +5,9 @@ There is no runnable EA or order path. `Experts/` is reserved for the future cha
 **New Stage 2 foundation helpers:** the supplied-fact account classifier, ten-instrument
 selection book and 1/5/10-second supplied-quote pipeline are now implemented with portable
 checks and compile-only probes. See [foundation evidence and limitations](../Documentation/Testing/Stage2FoundationChecks.md).
+The later [S2-04 recovery/events increment](../Documentation/Testing/Stage2RecoveryAndEventsChecks.md)
+adds a supplied-checkpoint validator and a memory-only structured event outbox; durable native
+storage and the lifecycle coordinator are still missing.
 They are not wired to a terminal and do not implement position protection or order sending.
 The [risk arithmetic baseline](../Documentation/Testing/RiskLimitsChecks.md) is also not execution enforcement.
 Run all Python/portable-native/Backend regression checks with

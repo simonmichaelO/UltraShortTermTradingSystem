@@ -321,3 +321,35 @@ checkpoint persistence or operational bridge. Stages 3–10 remain unaccepted. N
 terminal accessed, broker contacted or order placed. No native compile/demo/live verification is
 claimed for these new sources. Operator T1/T2 remain the next read-only evidence task; this work
 unlocks no broker gate. All changes are local until a separately verified GitHub transfer.
+
+
+## S2-04 continuation — recovery prerequisites and structured event outbox
+
+Implemented `UstsRecoveryState.mqh` and `UstsEventQueue.mqh` without broker, terminal, disk,
+network or order calls. Recovery validates a supplied checkpoint against schema, exact scope,
+asserted integrity and a trusted generation floor; it rejects reduced peaks/cleared latches,
+changed day/baseline and repeated-generation conflicts. Restart spends ephemeral proofs and
+retains known durable facts; the helper has no arming method. Reconciliation requires supplied
+whole-account/coverage verification and no unresolved intents or unprotected positions.
+
+The bounded 32-record memory FIFO distinguishes queued events from separately verified durable
+writes. Acknowledgements bind account/environment/context/config/oldest sequence. Wrong,
+unverified or duplicate acknowledgements retain data and latch an audit fault. Overflow cannot
+overwrite existing records; draining cannot heal a fault. This is not durable logging, an
+integrity codec or a completed lifecycle/recovery implementation. Initialisers are fresh-instance
+constructors, not production fault resets. A future coordinator must enforce that ownership.
+
+Added two compile-only probes and a joined scenario compiling all five foundation headers together.
+Exact-source portable assertions now pass **24/98/54/67/544/27 = 814**; deliberate mutations caught
+**28/28**. The C++ shim now explicitly requires a 64-bit `long`, matching MQL5 rather than silently
+accepting narrower host semantics. Full regression passed: **986 offline Python tests**, old C++
+**46/59/66**, mirror checks **94/79**, Backend **240 passed** (one dependency deprecation warning).
+Pinned manifest **18/18 OK**. Frontend/browser checks were not rerun in this increment.
+
+[Detailed contracts and limitations](../Testing/Stage2RecoveryAndEventsChecks.md) and the updated
+[completion report](../Testing/ImplementationStatus.md) distinguish this safe implementation from
+still-missing native disk storage, actual broker reconciliation and position protection. No stage
+is signed off, risk limit changed, broker contacted, terminal accessed, `.ex5` run or order placed.
+Native MetaEditor/demo/live verification for these new sources remains absent. Next safe work:
+checkpoint codec/storage fault tests, then non-sending intent interface/lifecycle integration.
+Existing operator tasks/gates remain unchanged; no new credential or approval is required here.

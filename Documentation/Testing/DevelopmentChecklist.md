@@ -4,6 +4,8 @@
 
 **Implementation update:** [Stage 2 foundation increments](Stage2FoundationChecks.md) now include
 supplied-fact account classification, exact-name selection and supplied-tick aggregation.
+[S2-04 recovery/events scaffolding](Stage2RecoveryAndEventsChecks.md) adds supplied-checkpoint
+validation and an in-memory event FIFO, not crash-consistent native persistence.
 The [authoritative risk arithmetic baseline](RiskLimitsChecks.md) resolves future-code policy
 values, not the persistent Stage 5 enforcement. These are portable-tested helpers only;
 Stage 2 and Stage 5 remain unsigned and no operator gate is bypassed.

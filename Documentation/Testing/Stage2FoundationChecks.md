@@ -11,6 +11,11 @@ This increment extends [S2-01](Stage2AccountDetectorChecks.md) with an instrumen
 a quote-aggregation foundation, and exact-source portable checks. It does not replace the
 existing offline reducers or modify any digest-pinned walkthrough.
 
+**Subsequent S2-04 increment:** [recovery and event-outbox checks](Stage2RecoveryAndEventsChecks.md)
+now add supplied-checkpoint validation, a bounded memory-only event FIFO and a joined five-header
+scenario. The original counts below describe S2-01–03; current exact-source totals are **814
+assertions and 28/28 mutations caught**. Durable native storage is still not implemented.
+
 ## Acceptance criteria and implementation
 
 ### S2-01 compile-only source
