@@ -47,10 +47,11 @@ def main():
         "Stage2LifecycleSnapshot/check_lifecycle_snapshot.py",
         "Stage2DurableLifecycle/check_durable_lifecycle.py",
         "Stage2DurableAudit/check_durable_audit.py",
+        "Stage2AuditHistory/check_audit_history.py",
     ):
         run(TESTS / relative)
     run("-m", "pytest", "Backend", "-q")
-    print(f"\nOFFLINE_VERIFY PASS: {suites} offline unittest suites, foundation static suite, 12 script checks, Backend pytest.")
+    print(f"\nOFFLINE_VERIFY PASS: {suites} offline unittest suites, foundation static suite, 13 script checks, Backend pytest.")
     print("Synthetic/portable evidence ONLY. Not MetaEditor, broker or browser verification.")
 
 

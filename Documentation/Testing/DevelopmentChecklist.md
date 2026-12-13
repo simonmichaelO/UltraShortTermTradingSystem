@@ -15,7 +15,10 @@ mutations passed. The [Off-only persistence owner](Stage2DurableLifecycleChecks.
 no-send transitions with commit-before-publication and process-death tests (212 assertions, 10/10
 mutations). The [independent audit writer/drain](Stage2DurableAuditChecks.md) now logs before committing
 queue removal (234 assertions, 9/9 mutations). Full lifecycle integration, trusted context/floor
-allocation, acknowledged-history completeness and native Windows verification remain open.
+allocation and native Windows verification remain open. The [bounded history catalogue](Stage2AuditHistoryChecks.md)
+now verifies up to 64 consecutive acknowledged records from genesis, including empty-queue recovery
+(257 assertions, 10/10 mutations). Mandatory integration, authenticated roots and larger segmented
+archives remain open; history gaps/capacity exhaustion block rather than reset.
 See the [completion handoff](CompletionHandoff.md) for the final offline-batch status; no trading
 readiness or stage completion is implied.
 The [authoritative risk arithmetic baseline](RiskLimitsChecks.md) resolves future-code policy

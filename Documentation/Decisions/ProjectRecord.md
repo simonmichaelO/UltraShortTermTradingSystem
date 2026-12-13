@@ -533,3 +533,39 @@ not wholly blocked on the owner.
 No terminal/account/quote read, broker/order, `.ex5`, deployment, purchase or GitHub action occurred.
 No risk setting or T0–T2/T7, D-007, demo G1/G2/G3 or stage sign-off changed. No new owner command or
 credential is requested. The complete system remains unfinished and must not be deployed.
+
+
+## Stage 2 — bounded audit-history catalogue and recovered-prefix verification
+
+Added `UstsAuditHistory.mqh` without changing earlier native headers or the scaffold. TFAH1 records
+up to 64 consecutive expected events from sequence 1; catalogue generation equals count plus one.
+Each new immutable catalogue appends one exact record and cannot rewrite earlier coverage. Exact
+loads require trusted supplied identity/generation/floors/provenance; no scan, fallback or unknown-
+prefix genesis is inferred. The capacity is a local data bound, not a position or risk-policy limit.
+
+The verifier binds covered history to the queue's acknowledged prefix and reads every historical
+independent `.evt` file even when the queue is empty. Exactly one pending head may already be indexed
+after an interrupted acknowledgement; it must match the original context/payload. Missing/corrupt/
+partial/mismatched records, rollback, overshoot and unknown prefixes refuse. Indexed draining orders
+log -> new catalogue -> queue-removal snapshot before acknowledgement, freezes on failure and retains
+faults/IDs/proposals/daily facts. At capacity it blocks with no eviction/reset. The older drain remains
+unchanged; mandatory integration must prevent callers bypassing the new verification.
+
+[Evidence](../Testing/Stage2AuditHistoryChecks.md): 257 exact-source assertions, 10/10 compiling mutations,
+normal completion plus five host process-death/reply-loss windows and independent zlib index bytes.
+New-process recovery of an empty queue detects deletion of an old acknowledged log and freezes with
+zero acknowledgement. Initial portable sanitizer failure exposed unused uninitialised catalogue
+booleans; added explicit production initialisation before copies and reran successfully. A mutation's
+test-only indentation was fixed before counting it; compiler failure never counts as detection.
+Full regression: 986 offline + 5 unchanged scaffold guards, 13 script checkers and Backend 240 passed,
+one existing telemetry dependency warning. Cumulative exact-source assertions **3,300**, mutations
+**103/103**. Ephemeral dependencies restored from unchanged requirements after preflight. Frozen
+digests 18/18, supplied payloads 3/3 and 25 prior native headers remain exact; no current browser or
+MetaEditor evidence is claimed. The empty native type-check handoff has not run.
+
+This is bounded corruption/coverage evidence, not authenticated trust or an unlimited archive.
+External trusted generation/context/floor reservation and writer exclusion, archive authentication/
+segmentation/retention/backup, mandatory lifecycle integration and native Windows verification remain.
+No terminal/account/quote/broker/order/`.ex5`/purchase/deployment/GitHub action occurred. No risk setting,
+T0–T2/T7, D-007, demo G1/G2/G3 or stage sign-off changed. Safe source work needs no new owner task or
+credential. The complete trading system remains unfinished and must not be deployed.

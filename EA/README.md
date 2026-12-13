@@ -115,3 +115,14 @@ IDs or authorisation are reset. This remains source-only and is not a complete h
 The [completion handoff](../Documentation/Testing/CompletionHandoff.md) separates finished offline
 work from remaining recovery ownership, audit completeness, native integration and operator evidence.
 The complete trading system is not finished or safe to deploy; no order/probe gate changed.
+
+
+## Bounded acknowledged audit history
+
+The [TFAH1 catalogue/verifier](../Documentation/Testing/Stage2AuditHistoryChecks.md) covers up to 64
+consecutive event sequences from genesis. It checks the full expected independent files even after
+the FIFO is empty; indexed draining saves log, catalogue then queue. Unknown prehistory, partials,
+missing/conflicting records and capacity exhaustion refuse with no eviction/reset. This is source-only;
+no EA invokes it and older lower-level APIs remain unchanged. External trusted provenance/floors,
+authenticated roots, archive segmentation and native storage/integration still need implementation
+or evidence. No operator, risk or order gate is changed.

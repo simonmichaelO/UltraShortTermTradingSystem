@@ -2,7 +2,7 @@
 
 ## Final status of this work batch
 
-**The offline foundation/persistence batch is complete and regression-tested. The full trading system is not complete, not demo-order ready and not live ready.** There is still substantial permitted source work; the project is not being described as wholly blocked on the owner.
+**The current offline foundation/persistence source is regression-tested. The full trading system is not complete, not demo-order ready and not live ready.** There is still substantial permitted source work; the project is not being described as wholly blocked on the owner.
 
 The current source now contains:
 
@@ -11,6 +11,7 @@ The current source now contains:
 - Cold recovery that retains IDs, unresolved proposals, simulated outcomes, counters, daily high-water/latches, pending storage and faults, while revoking runtime authority.
 - A limited Off-only owner that saves supported transitions before publishing their committed result, freezes on I/O ambiguity and refuses automatic retries.
 - Independent TFAL1 audit records and a log-before-queue-removal protocol. Exact existing records are verified idempotently; faults remain sticky.
+- A TFAH1 catalogue covering up to 64 consecutive audit events from sequence 1. The new verifier checks acknowledged files even after queue removal; the indexed drain saves log, catalogue and queue in that order. Gaps, unknown prehistory and capacity exhaustion refuse rather than inventing coverage.
 
 These helpers are **not connected to an operational EA**. The supplied `TickframeFoundation.mq5` still returns `INIT_FAILED` and has an empty tick handler. No real account protection, native order sender or production dashboard bridge is delivered by these helpers.
 
@@ -20,15 +21,15 @@ These helpers are **not connected to an operational EA**. The supplied `Tickfram
 |---|---:|
 | Offline Python suites | 986 tests / 23 suites passed |
 | Supplied scaffold static guards | 5 passed, unchanged |
-| Script checkers | 12 passed |
-| Cumulative exact-source portable assertions | **3,043 passed** |
-| Compiling deliberate safety mutations | **93/93 caught** |
+| Script checkers | 13 passed |
+| Cumulative exact-source portable assertions | **3,300 passed** |
+| Compiling deliberate safety mutations | **103/103 caught** |
 | Backend tests | 240 passed; one existing dependency warning |
 | Frozen standalone deliverable digests | 18/18 unchanged |
 | Supplied patch payloads | 3/3 exact |
-| Earlier native headers | 24 unchanged by the audit increment |
+| Earlier native headers | 25 unchanged by the history increment |
 
-Separate-process tests cover explicit save/cold restore, five owner publication/reply-loss windows and five audit/dequeue windows. These are synthetic/portable host observations, **not Windows/MT5 compilation, broker behaviour, real market performance or power-loss durability evidence**. Frontend/browser checks were not rerun in this batch.
+Separate-process tests cover explicit save/cold restore, five owner publication/reply-loss windows five audit/dequeue windows and five log/catalogue/queue windows, including new-process detection of deleted acknowledged records with an empty queue. These are synthetic/portable host observations, **not Windows/MT5 compilation, broker behaviour, real market performance or power-loss durability evidence**. Frontend/browser checks were not rerun in this batch.
 
 Reproduce the offline regression from the repository root with the existing Python 3.13, g++ and Backend test dependencies:
 
@@ -36,14 +37,14 @@ Reproduce the offline regression from the repository root with the existing Pyth
 python3.13 -B EA/Tests/run_offline_checks.py
 ```
 
-Detailed evidence: [snapshots](Stage2LifecycleSnapshotChecks.md), [persistence owner](Stage2DurableLifecycleChecks.md), [audit writer/drain](Stage2DurableAuditChecks.md). The [implementation status](ImplementationStatus.md) and [development checklist](DevelopmentChecklist.md) remain the detailed roadmap.
+Detailed evidence: [snapshots](Stage2LifecycleSnapshotChecks.md), [persistence owner](Stage2DurableLifecycleChecks.md), [audit writer/drain](Stage2DurableAuditChecks.md) and [bounded history](Stage2AuditHistoryChecks.md). The [implementation status](ImplementationStatus.md) and [development checklist](DevelopmentChecklist.md) remain the detailed roadmap.
 
 ## Remaining work — source versus external evidence
 
 | Area | Source work still required | Evidence/approval not supplied by offline tests |
 |---|---|---|
 | Trusted recovery ownership | Durable context/generation reservation; anti-rollback floor handoff; exact recovery selection; single-writer exclusion; failure repair protocol | Native Windows/MT5 crash, file/locking and restart behaviour |
-| Audit completeness | Trusted acknowledged-history index, missing-record detection, authentication/integrity policy, backup/retention and bounded scheduling | Real filesystem failure/recovery and operational audit review |
+| Audit completeness | Bounded catalogue/record verification now exists; still needs mandatory lifecycle integration, authenticated root, archive segmentation, backup/retention and bounded scheduling | Real filesystem failure/recovery and operational audit review |
 | Native foundation/integration | Production lifecycle shell, bounded terminal ingestion, fresh-data/account/specification qualification and lifecycle ownership beyond current Off-only wrappers | Gated MetaEditor compile and read-only terminal/account observations |
 | Intelligence/shadow | Native explainable engines, strategy/regime selection, scoring and no-send shadow integration | Real-data quality, replay/out-of-sample validation; no profitability claim from fixtures |
 | Execution | Native mocked request/result/reconciliation path, duplicate/outstanding/partial/unknown outcomes and all prerequisite gates | Permission-gated broker behaviour tests only after applicable approvals |
@@ -63,7 +64,7 @@ No risk setting was changed: the approved ceilings, daily floating-inclusive hig
 6. Repair/backup/restore/new broker day/capital changes need explicit authorised policies and tests. They must not silently clear daily latches, faults, IDs, spent contexts or unresolved requests.
 7. Native emergency position protection must not wait for this persistence owner, dashboard, API, alert sink or a healthy entry gate. That independent management plane still requires implementation and validation.
 
-These requirements define further permitted offline implementation and tests. They are **not a claim of a trusted allocator, authenticated catalogue, automatic history verification or operational safety today**.
+The bounded catalogue now supplies explicit verification of its covered records, but no EA automatically invokes it; older low-level drain APIs remain unchanged. These requirements define further permitted offline work, **not a claim of a trusted allocator, authenticated/unlimited archive or operational safety today**.
 
 ## Owner/operator handoff
 
@@ -73,4 +74,4 @@ The existing operator sequence remains in [Operator Evidence Tasks](../Installat
 
 Demo-order Lane B remains locked by G1/G2/G3 under the [guarded demo protocol](GuardedDemoOrderTestProtocol.md). No stage is signed off by synthetic evidence. No terminal/account/quote read, broker request, order, deployment, purchase or GitHub push was performed in this batch. All commits are local; no remote update is claimed.
 
-**Do not deploy this as a finished trading system.** The next safe engineering priority is trusted recovery/floor ownership and audit-history completeness, followed by the remaining native lifecycle, protection and integration work—not an order test.
+**Do not deploy this as a finished trading system.** The next safe engineering priority is trusted recovery/floor ownership and mandatory authenticated/segmented audit-history integration, followed by the remaining native lifecycle, protection and integration work—not an order test.
