@@ -13,8 +13,11 @@ execution adapter or a protection loop.
 state across separate host processes with authority revoked; 1,068 additional assertions and 16/16
 mutations passed. The [Off-only persistence owner](Stage2DurableLifecycleChecks.md) now wraps limited
 no-send transitions with commit-before-publication and process-death tests (212 assertions, 10/10
-mutations). Full lifecycle integration, trusted context/floor allocation, independent audit logging
-and native Windows storage verification remain open.
+mutations). The [independent audit writer/drain](Stage2DurableAuditChecks.md) now logs before committing
+queue removal (234 assertions, 9/9 mutations). Full lifecycle integration, trusted context/floor
+allocation, acknowledged-history completeness and native Windows verification remain open.
+See the [completion handoff](CompletionHandoff.md) for the final offline-batch status; no trading
+readiness or stage completion is implied.
 The [authoritative risk arithmetic baseline](RiskLimitsChecks.md) resolves future-code policy
 values, not the persistent Stage 5 enforcement. These are portable-tested helpers only;
 Stage 2 and Stage 5 remain unsigned and no operator gate is bypassed.

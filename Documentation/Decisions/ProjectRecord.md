@@ -497,3 +497,39 @@ remain prerequisites. Next safe work: independent structured audit writer/commit
 formal floor/context handoff tests. No new owner action is needed for offline source work. No terminal,
 broker/order, `.ex5`, purchase, deployment or GitHub action occurred; no risk setting, T0–T2/T7, D-007,
 demo G1/G2/G3 or stage sign-off changed. The trading system remains incomplete and must not be deployed.
+
+
+## Stage 2 — independent structured audit writer and completion handoff
+
+Added `UstsDurableAudit.mqh` and four portable test/handoff files without changing earlier native
+headers, TFLS1/TFCP1 or the non-runnable scaffold. Separately versioned TFAL1 records bind account/
+environment/config/original audit context and exact event sequence/time/kind/reason/instrument.
+They are bounded, canonical, checksum-checked and immutable; partial ambiguity or conflicting payload
+refuses. An existing final file is idempotent only after its full readback matches expected bytes.
+
+Drain logs/verifies the oldest event first, then acknowledges only in a candidate queue and commits
+that snapshot before emitting success/sequence. Either save failure freezes the owner, retains old
+committed queue facts and emits no acknowledgement; the independent log is retained after a later
+queue-save failure. Old-context events retain their identity. Sticky faults, daily latches, IDs and
+non-authorising state are preserved. This is not a broker acknowledgement or an emergency-management
+prerequisite, and no EA invokes the wrapper.
+
+[Evidence](../Testing/Stage2DurableAuditChecks.md): 234 exact-source assertions, 9/9 compiling mutations,
+normal completion plus five host process-death/reply-loss windows across log/queue publication,
+independent zlib fixture bytes and original files unchanged. Full regression: 986 offline + 5 supplied
+scaffold guards, 12 script checkers and Backend 240 passed; one existing telemetry dependency warning.
+Cumulative exact-source assertions **3,043**, mutations **93/93**. Ephemeral FastAPI dependencies were
+restored from the unchanged requirements after preflight. Frozen digests 18/18, supplied payloads 3/3
+and 24 prior native headers remain exact. No current browser/MetaEditor evidence is claimed.
+
+The [completion handoff](../Testing/CompletionHandoff.md) explicitly closes this offline source batch,
+not the full trading system. Trusted durable generation/context/floor allocation, authenticated audit
+history/index and missing-record detection, backup/retention, bounded native I/O, actual protection,
+intelligence/execution/dashboard integration and real validation remain. Empty recovered queues do
+not prove all historical acknowledged log files still exist. A floor/context protocol is documented
+as requirements, not falsely claimed implemented. Further safe source work remains; the project is
+not wholly blocked on the owner.
+
+No terminal/account/quote read, broker/order, `.ex5`, deployment, purchase or GitHub action occurred.
+No risk setting or T0–T2/T7, D-007, demo G1/G2/G3 or stage sign-off changed. No new owner command or
+credential is requested. The complete system remains unfinished and must not be deployed.

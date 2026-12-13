@@ -104,3 +104,14 @@ It saves before publishing successful decisions, freezes on I/O ambiguity and re
 Separate-process death/reply-loss tests do not establish Windows/MT5 or power-loss durability. No EA
 invokes it. Trusted generation/context/floor allocation, independent audit logging and full native
 lifecycle integration remain open. No mode/arming interface or change to operator gates is added.
+
+
+## Independent audit records and batch handoff
+
+The [TFAL1 audit writer/drain](../Documentation/Testing/Stage2DurableAuditChecks.md) logs the exact
+oldest pending event before committing its queue removal. Partial/conflicting records refuse;
+matching complete records are verified idempotently after an ambiguous acknowledgement. No faults,
+IDs or authorisation are reset. This remains source-only and is not a complete historical audit index.
+The [completion handoff](../Documentation/Testing/CompletionHandoff.md) separates finished offline
+work from remaining recovery ownership, audit completeness, native integration and operator evidence.
+The complete trading system is not finished or safe to deploy; no order/probe gate changed.
