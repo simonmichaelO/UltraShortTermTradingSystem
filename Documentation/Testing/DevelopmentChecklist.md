@@ -38,6 +38,12 @@ synthetic commands, cold-recovers Off, retains exposure/reservations and rejects
 Forty workspace tests, eight executable Python mutations and ten browser flows pass. This is not
 native account recovery, authenticated anti-rollback evidence or a stage sign-off.
 
+The [integrated Paper operator-access profile](PaperOperatorAccessChecks.md) now gates the working
+Paper app with password/TOTP, persistent sessions, CSRF/origin checks, logout and fresh-enable checks.
+**38 access tests / 9 Python mutations and 19 total browser flows** pass. This opt-in POSIX profile
+is **not Stage 6/7 completion**, Windows/remote approval or an authenticated native bridge. The hosted
+preview remains explicit public fiction; no real owner credential or provisioning task is requested.
+
 The [supplied-clock daily-risk profile](NativePaperDayChecks.md) now integrates exact-boundary
 proof, unknown coverage, preserved peak/latches, segregated unapplied capital facts and a Daily risk
 view with Paper execution/replay. **77 native assertions / 11 mutations and 37 API tests** are

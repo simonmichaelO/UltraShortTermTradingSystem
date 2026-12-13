@@ -131,3 +131,11 @@ same native execution/workspace path. Exact supplied midnight and fresh reconcil
 restart/missing coverage never silently restores authority. Capital reports remain unapplied under
 an explicit policy hold; no risk-policy approval or stage completion is implied. See that report
 for current suite totals and production limitations; older dataset profiles remain compatible.
+
+## Subsequent integrated operator-access profile
+
+The [local Paper access report](PaperOperatorAccessChecks.md) adds an opt-in password/authenticator/
+session/CSRF boundary ahead of the existing actual workspace/archive/native subprocess. Auth expiry
+and fresh-verification refusal preserve the exact pending request without automatically resending it.
+No kernel/source digest change or new data migration is introduced. Public fiction remains explicitly
+separate; production native command authentication and Windows/deployment/recovery remain open.

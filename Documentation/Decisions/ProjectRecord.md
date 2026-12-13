@@ -831,3 +831,60 @@ execution, funding, purchase, migration, deployment or GitHub push occurred.
 Final documentation verification: **528 relative README/Documentation Markdown file links resolved,
 zero broken; whitespace checks passed**. No source was changed after the final successful full
 regression, browser/build and native-kernel smoke checks.
+
+## Continued implementation — operator access connected to the actual Paper application
+
+The owner requested continued work. Implemented an explicit opt-in local Paper operator-access store
+and integrated it into the existing FastAPI/workspace/archive/React path, not a detached login mock.
+The single locally provisioned operator uses Argon2id passphrase and TOTP challenge; authenticator
+secrets are AES-GCM encrypted with a separate owner-only key. Server sessions are cookie-bound,
+digest-stored, expiring/revocable and invalidated on service startup. Consumed TOTP steps, budgets and
+access history persist. Fixed origin/host/peer, CSRF and bounded inputs gate authenticated mutations.
+A stale 120-second verification returns 428 before applying a Paper-enable command. Off with a valid
+session and logout remain available when fresh verification/audit admission is unavailable. Audit-full
+logout explicitly reports that its extra access row was not retained; no silent truncation or false
+logging claim. Existing native protection remains independent of web authentication.
+
+The React access gate checks the server's profile before loading any workspace. Password/challenge/
+CSRF stay memory-only and session cookie is HttpOnly. 401 hides controls but preserves browser pending
+bytes. Re-login reads durable state without resending a command. A 428 keeps the live snapshot/exact
+pending nonce; re-verification sends no command, and explicit retry uses the same payload/revision.
+Logout revokes API access, not broker exposure/Paper state or requests already authorized in flight.
+No instantaneous cross-database revocation/commit or native command authentication is claimed.
+
+Provisioning has no HTTP endpoint/default credential; the local interactive helper refuses existing
+folders, noninteractive/piped input and source-repository locations. Actual owner credentials were not
+created/requested in the sandbox. Tests used disposable known fixture identities in temporary private
+folders. Windows ACL/storage/recovery are deliberately refused/unvalidated. The public preview remains
+explicitly PUBLIC FICTION PREVIEW with no configured real operator, no account or broker controls;
+failed secured configuration cannot fall back to public mode.
+
+Executed final evidence: **38 new integration/security tests, 9/9 compiling executable Python security
+mutations, 465 full Backend tests, 986 offline tests in 23 suites, 5 protected guards, 19 script
+checkers, 21 Paper JavaScript unit tests, 19 Chromium flows (14 prior + 2 day + 3 access), production
+build passed**. Two dependency deprecation warnings remain. Existing native day 77/11, execution
+137/12, research 163/13, core 64/8 and workspace 8 mutations retained. Browser tests exercised real
+native-workspace flows, expiry/re-login, exact-request re-verification and no automatic replay. Desktop
+operator-history/mobile refusal screenshots were inspected. Initial tests caught the installed OTP
+library's keyword-only enrollment argument; corrected before final full regression. Standard
+`cryptography==51.0.1` was pinned/installed for AES-GCM and tested; no custom encryption or security
+certification claim. No owner install/task is requested by this developer dependency addition.
+
+All **22 prior native headers plus protected scaffold** remain byte-exact against `7f21568`; all
+**18 frozen standalone digests passed**. No native kernel/source changed. Reused the exact day kernel
+and same SQLite files in the restarted preview, smoke-verified public-fiction status and unchanged
+kernel digest. All **six** datasets were retained: **one compatible** recovered Off/deselected, with
+**five** older source-bound datasets still preserved/frozen. No new source freeze, migration, deletion,
+replacement or automatic resend was introduced.
+
+The [access report](../Testing/PaperOperatorAccessChecks.md) states limitations: POSIX/single-operator
+only; no actual TLS/private-tunnel proof, Windows ACL/key recovery/rotation/backups, recovery codes,
+malicious-storage rollback protection, production roles or native authenticated command/telemetry
+bridge. Production native lifecycle/protection/recovery/day/cash policy, qualified intelligence,
+packaging and staged evidence remain unfinished. No stage/risk/policy change or new operator task;
+T0–T2/T7, D-007 and G1/G2/G3 unchanged. No terminal/account read, collector/probe, broker send/order,
+`.ex5` execution, real funding, purchase, migration, deployment or GitHub push occurred.
+
+Final delivery checks: **536 relative README/Documentation Markdown links resolved / zero broken**;
+whitespace clean. No source changed after the successful final regression/browser build and live
+preview smoke. The commit is local; no GitHub update is claimed.

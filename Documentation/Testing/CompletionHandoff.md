@@ -1,5 +1,32 @@
 # Tickframe — completion handoff
 
+## Current continuation: operator access integrated with the working Paper app
+
+The [Paper operator-access report](PaperOperatorAccessChecks.md) is the newest evidence reference.
+An opt-in POSIX local profile now gates the actual workspace/archive/API/UI with Argon2id password,
+persistent encrypted authenticator, cookie sessions, CSRF/origin checks, revocation, bounded audit/
+rate limits and fresh verification before Paper-enable commands. A 428 refuses before commit; login/
+re-verification never automatically resends a retained workspace request. A valid session can still
+request Off without fresh two-factor verification. This is not the authenticated native MT5 bridge.
+
+The hosted preview deliberately remains **PUBLIC FICTION PREVIEW**, with no real operator configured,
+no account/credentials and no broker controls. The secured profile was tested with disposable local
+credentials; it has no public enrollment or insecure fallback from failed security configuration.
+Windows key custody/recovery/backup/roles, native signed commands, production hardening and external
+TLS/private-network approval remain open. No real owner credential or new owner task is requested.
+
+Evidence: **38 new access tests / 9 executable Python security mutations; 465 full Backend tests;
+986 offline units / 23 suites; 5 protected guards; 19 script checkers; 21 Paper JavaScript unit tests;
+19 browser flows; production build passed**. Two dependency warnings remain. All 22 prior native
+headers/scaffold and 18 frozen deliverables are unchanged. The exact native kernel digest is unchanged:
+actual-preview recovery retained all six datasets (one compatible recovered Off/deselected, five older
+frozen), with no migration, replacement, deletion or automatic resend.
+
+**The full MT5 project remains unfinished.** Production native ownership/recovery/protection/day/
+cash-flow reconciliation, qualified strategies, signed bridge, Windows/operational packaging and
+staged validation still need implementation/evidence. No risk setting, policy, stage/demo gate,
+terminal/probe/EX5/order permission or GitHub push changed. Earlier sections are historical increments.
+
 ## Current continuation: supplied-clock daily-risk integration
 
 The [daily-risk replay report](NativePaperDayChecks.md) is the newest source/evidence reference.

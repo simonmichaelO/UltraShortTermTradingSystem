@@ -48,3 +48,7 @@ Thumbs.db
 
 # Process-held lock beside opt-in synthetic workspace SQLite.
 *.sqlite3.writer.lock
+
+# Local Paper operator secrets must never enter source control.
+operator.key
+access.sqlite3*

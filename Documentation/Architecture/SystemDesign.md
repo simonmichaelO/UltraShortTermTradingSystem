@@ -179,3 +179,20 @@ capital facts and trigger an entry hold; no cash, equity, peak, target or strate
 Midnight/restart cannot approve that policy. The native/API/workspace/UI all retain this distinction.
 Production deal/balance/currency reconciliation and an approved cash-flow-neutral risk method remain
 required; no historical fixture formula or general continuation is treated as owner approval.
+
+## Integrated local Paper operator-access profile
+
+The [Paper access implementation](../Testing/PaperOperatorAccessChecks.md) now protects the actual
+Paper API/workspace/archive and UI in an explicit opt-in POSIX local profile. Local-only provisioning,
+Argon2id password, AES-GCM-encrypted TOTP, durable consumed-code counter, HttpOnly sessions, fixed-origin/
+CSRF checks, revocation/rate limits and fresh verification before Paper-enable requests are implemented.
+401 hides controls; 428 retains the exact pending workspace bytes until explicit retry. Off remains
+available to a valid authenticated session without fresh verification. Login/logout/re-verification
+do not claim native order state, disarm an EA, cancel an in-flight command or restore entry authority.
+
+The public-fiction preview remains deliberately separate and labelled, with no configured real
+operator. A configured secured store fails closed; it never silently becomes anonymous. Native mailbox
+signing/sequence/context trust is still required: HTTP authentication does not authenticate an EA.
+Windows ACL/recovery/backup/identity lifecycle, production multi-role isolation, malicious-storage
+anti-rollback, deployment hardening and approved TLS/private-network evidence remain unimplemented/
+unvalidated. No actual account or credential belongs in the public-fiction profile or the sandbox.

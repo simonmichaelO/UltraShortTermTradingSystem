@@ -21,7 +21,7 @@ from uuid import uuid4
 
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import FileResponse, JSONResponse
-from pydantic import BaseModel, ConfigDict, Field, StrictInt, model_validator
+from pydantic import BaseModel, ConfigDict, Field, StrictInt, SecretStr, model_validator
 from starlette.concurrency import run_in_threadpool
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -183,7 +183,9 @@ class Archive:
             raise HTTPException(409, 'Saved experiment integrity/source/replay mismatch') from None
 
 
-def create_paper_app(executable: Path, frontend_dir: Path = DIST, archive_path: Path | None = None, workspace_path: Path | None = None):
+def create_paper_app(executable: Path, frontend_dir: Path = DIST, archive_path: Path | None = None, workspace_path: Path | None = None, access=None):
+    if access is not None and workspace_path is None:
+        raise ValueError('Secured Paper requires durable workspaces')
     kernel = NativePaper(executable)
     archive = Archive(archive_path) if archive_path is not None else None
     @asynccontextmanager
@@ -198,6 +200,8 @@ def create_paper_app(executable: Path, frontend_dir: Path = DIST, archive_path: 
         finally:
             if store is not None:
                 store.close()
+            if access is not None:
+                access.close()
 
     app = FastAPI(title='Tickframe Native Paper Workbench', docs_url=None, redoc_url=None, openapi_url=None, lifespan=lifespan)
     dist = frontend_dir.resolve()
@@ -214,16 +218,53 @@ def create_paper_app(executable: Path, frontend_dir: Path = DIST, archive_path: 
         except ValueError:
             return False
 
+    def session_token(request):
+        values = request.headers.getlist('cookie')
+        matches = re.findall(r'(?:^|;\s*)'+re.escape(access.cookie)+r'=([^;]*)', '; '.join(values))
+        return matches[0] if len(matches) == 1 else None
+
+    if access is not None:
+        from .security.paper_access import AccessError
+
+        @app.exception_handler(AccessError)
+        async def access_error(request, error):
+            return JSONResponse({'detail': error.message}, status_code=error.status)
+
     @app.middleware('http')
     async def boundary(request: Request, call_next):
-        if request.method not in ('GET', 'HEAD', 'POST'):
-            response = JSONResponse({'detail': 'Method not available'}, status_code=405)
-        elif request.method == 'POST' and not same_origin(request):
-            response = JSONResponse({'detail': 'Same-origin requests required'}, status_code=403)
-        else:
-            response = await call_next(request)
-        response.headers.update({'Cache-Control': 'no-store', 'Content-Security-Policy': POLICY,
+        try:
+            if request.method not in ('GET', 'HEAD', 'POST'):
+                response = JSONResponse({'detail': 'Method not available'}, status_code=405)
+            elif access is not None and (request.url.netloc != access.netloc or request.url.scheme != ('https' if access.secure else 'http')
+                  or (not access.secure and (request.client is None or request.client.host not in ('127.0.0.1','::1')))):
+                response = JSONResponse({'detail': 'Configured access origin required'}, status_code=403)
+            elif request.method == 'POST' and (not same_origin(request) or (access is not None and request.headers.get('origin') != access.origin)):
+                response = JSONResponse({'detail': 'Same-origin requests required'}, status_code=403)
+            elif access is not None and request.headers.get('origin') is not None and request.headers.getlist('origin') != [access.origin]:
+                response = JSONResponse({'detail': 'Configured access origin required'}, status_code=403)
+            else:
+                if access is not None and request.url.path.startswith('/api/paper/') and request.url.path not in (
+                    '/api/paper/access/status','/api/paper/access/login','/api/paper/access/verify'):
+                    token = session_token(request)
+                    request.state.operator = await run_in_threadpool(access.authorize, token)
+                    request.state.access_token = token
+                    if request.method == 'POST':
+                        from hmac import compare_digest
+                        csrf = request.headers.getlist('x-paper-csrf')
+                        if len(csrf) != 1 or re.fullmatch(r'[a-f0-9]{64}', csrf[0]) is None or not compare_digest(csrf[0], access.csrf(token)):
+                            raise AccessError('CSRF verification required', 403)
+                response = await call_next(request)
+        except Exception as error:
+            if access is not None and isinstance(error, AccessError):
+                response = JSONResponse({'detail': error.message}, status_code=error.status)
+            elif isinstance(error, (sqlite3.Error, OSError)):
+                response = JSONResponse({'detail': 'Paper storage/access unavailable; no anonymous fallback'}, status_code=503)
+            else:
+                raise
+        response.headers.update({'Cache-Control': 'no-store', 'Content-Security-Policy': POLICY + ("; frame-ancestors 'none'" if access is not None else ''),
                                  'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer'})
+        if access is not None:
+            response.headers['X-Frame-Options'] = 'DENY'
         return response
 
     @app.exception_handler(sqlite3.Error)
@@ -243,10 +284,75 @@ def create_paper_app(executable: Path, frontend_dir: Path = DIST, archive_path: 
         except (ValueError, TypeError):
             raise HTTPException(422, 'Invalid bounded synthetic experiment') from None
 
+    async def fresh_entry(request, actions):
+        if access is not None and any(a.kind == 'mode' and a.value == 1 for a in actions):
+            await run_in_threadpool(access.authorize, request.state.access_token, recent=True)
+
+    @app.get('/api/paper/access/status')
+    async def access_status(request: Request):
+        if access is None:
+            return {'enabled': False, 'profile': 'public_fiction', 'authenticated': False}
+        token = session_token(request)
+        try:
+            identity = await run_in_threadpool(access.authorize, token)
+        except AccessError as error:
+            if error.status != 401:
+                raise
+            return {'enabled': True, 'authenticated': False, 'profile': 'local_operator'}
+        return {'enabled': True, 'authenticated': True, 'profile': 'local_operator',
+                **identity, 'csrf': access.csrf(token)}
+
+    if access is not None:
+        class LoginInput(BaseModel):
+            model_config = ConfigDict(extra='forbid', strict=True)
+            username: str = Field(min_length=1, max_length=32, pattern=r'^[a-z0-9_.-]+$')
+            password: SecretStr = Field(min_length=16, max_length=128)
+
+        class VerifyInput(BaseModel):
+            model_config = ConfigDict(extra='forbid', strict=True)
+            challenge: str = Field(pattern=r'^[A-Za-z0-9_-]{43}$')
+            code: str = Field(pattern=r'^[0-9]{6}$')
+
+        class CodeInput(BaseModel):
+            model_config = ConfigDict(extra='forbid', strict=True)
+            code: str = Field(pattern=r'^[0-9]{6}$')
+
+        @app.post('/api/paper/access/login')
+        async def access_login(request: Request):
+            data = await parse(request, LoginInput)
+            challenge = await run_in_threadpool(access.login, data.username, data.password.get_secret_value())
+            return {'challenge': challenge, 'second_factor_required': True}
+
+        @app.post('/api/paper/access/verify')
+        async def access_verify(request: Request):
+            data = await parse(request, VerifyInput)
+            token = await run_in_threadpool(access.complete, data.challenge, data.code)
+            identity = await run_in_threadpool(access.authorize, token)
+            response = JSONResponse({'authenticated': True, **identity, 'csrf': access.csrf(token)})
+            response.set_cookie(access.cookie, token, max_age=1800, secure=access.secure, httponly=True, samesite='strict', path='/')
+            return response
+
+        @app.post('/api/paper/access/reauthenticate')
+        async def access_reauthenticate(request: Request):
+            data = await parse(request, CodeInput)
+            await run_in_threadpool(access.reauthenticate, request.state.access_token, data.code)
+            return {'verified': True, **await run_in_threadpool(access.authorize, request.state.access_token)}
+
+        @app.post('/api/paper/access/logout')
+        async def access_logout(request: Request):
+            logged = await run_in_threadpool(access.logout, request.state.access_token)
+            response = JSONResponse({'revoked': True, 'security_audit_recorded': logged})
+            response.delete_cookie(access.cookie, path='/', secure=access.secure, httponly=True, samesite='strict')
+            return response
+
+        @app.get('/api/paper/access/history')
+        async def access_history(request: Request):
+            return {'events': await run_in_threadpool(access.history, request.state.access_token)}
+
     @app.get('/api/paper/config')
     def config():
         return {'data_source': 'synthetic_native_paper', 'kernel_sha256': kernel.digest, 'archive_available': archive is not None, 'workspace_available': workspace_path is not None,
-                'decision_profiles': ['baseline', 'multiframe_research'], 'instruments': NAMES, 'scenarios': SCENARIOS, 'modes': ['Off', 'Paper'], 'order_capability': False,
+                'decision_profiles': ['baseline', 'multiframe_research'], 'instruments': NAMES, 'scenarios': SCENARIOS, 'modes': ['Off', 'Paper'], 'order_capability': False, 'operator_access': access is not None,
                 'limits': {'individual_percent': 10, 'aggregate_percent': 40, 'margin_percent': 70, 'drawdown_percent': 40,
                            'target_multiple': 16, 'positions': 5, 'intent_rows': 32, 'commands': 64, 'seconds': 1800},
                 'qualification': 'Supplied-data baseline/research profiles only; no qualified strategy, calibrated probability or performance claim.'}
@@ -254,6 +360,7 @@ def create_paper_app(executable: Path, frontend_dir: Path = DIST, archive_path: 
     @app.post('/api/paper/evaluate')
     async def evaluate(request: Request):
         experiment = await parse(request)
+        await fresh_entry(request, experiment.actions)
         return await run_in_threadpool(kernel.evaluate, experiment)
 
     if archive is not None:
@@ -301,6 +408,7 @@ def create_paper_app(executable: Path, frontend_dir: Path = DIST, archive_path: 
         @app.post('/api/paper/workspace/{identity}/commands')
         async def apply_workspace(identity: str, request: Request):
             command = await parse(request, WorkspaceCommand)
+            await fresh_entry(request, command.actions)
             return await run_in_threadpool(app.state.paper_workspace.apply, workspace_id(identity), command)
 
     @app.get('/')
@@ -328,9 +436,21 @@ def main():
     parser.add_argument('--port', type=int, default=5188)
     parser.add_argument('--archive', type=Path)
     parser.add_argument('--workspace', type=Path, help='Opt-in Linux supplied-fiction durable workspace journal')
+    parser.add_argument('--access-db', type=Path, help='Opt-in provisioned POSIX local operator database')
+    parser.add_argument('--access-key', type=Path, help='Owner-only AES-GCM key file, never a password argument')
+    parser.add_argument('--access-origin', help='Exact approved security origin; HTTP only on 127.0.0.1')
     args = parser.parse_args()
+    configured = (args.access_db is not None, args.access_key is not None, args.access_origin is not None)
+    if any(configured) and not all(configured):
+        parser.error('All access options are required; no insecure fallback')
+    access = None
+    if all(configured):
+        if args.host != '127.0.0.1' or args.workspace is None:
+            parser.error('Secured local Paper must bind loopback and use durable workspaces')
+        from .security.paper_access import PaperAccess
+        access = PaperAccess(args.access_db, args.access_key, args.access_origin)
     import uvicorn
-    uvicorn.run(create_paper_app(args.kernel, archive_path=args.archive, workspace_path=args.workspace), host=args.host, port=args.port)
+    uvicorn.run(create_paper_app(args.kernel, archive_path=args.archive, workspace_path=args.workspace, access=access), host=args.host, port=args.port)
 
 
 if __name__ == '__main__':

@@ -3,12 +3,14 @@ import {createRoot} from 'react-dom/client';
 import './style.css';
 import {capitalCents} from './input.js';
 import {WorkspaceClient} from './workspace-client.js';
+import {paperApi} from './access-client.js';
+import {AccessGate} from './AccessGate.jsx';
 const money=v=>new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'}).format(v/100);
 const time=v=>`${Math.floor(v/60000).toString().padStart(2,'0')}:${Math.floor(v/1000%60).toString().padStart(2,'0')}`;
 const nice=v=>String(v).replaceAll('_',' ');
 const events=['','Mode requested','Instrument selected','Candidate evaluated','Paper position opened','Paper position closed','Restart simulated','Prerequisite changed','Outcome unresolved','Synthetic reconciliation'];
 const gates=['Paper ready','Off','Not selected','Feed offline','Day unverified','Daily drawdown','Daily target','Audit fault','Storage fault','Unresolved outcome','Warming / gap','Spread cost','No breakout','Below minimum unit','Individual risk','Aggregate risk','Margin','Position limit','Intent capacity','Numeric bounds','Frame warmup / gap','Unsuitable regime','M1 / M3 disagreement','Tick disagreement','Target / costs','H1 conflict','Micro warmup','Micro disagreement','Pending for instrument','Reserved','Execution fault','Reserved position limit','Execution capacity','Stale exposure mark','Rejected setup'];
-async function api(path,body){const r=await fetch(`/api/paper/${path}`,body===undefined?{}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});const d=await r.json();if(!r.ok)throw Error(d.detail||'Service unavailable');return d;}
+const api=paperApi;
 function Panel({title,subtitle,action,children,className=''}){return <section className={`panel ${className}`}><div className="panel-head"><div><h3>{title}</h3><small>{subtitle}</small></div>{action}</div>{children}</section>;}
 function Table({heads,rows,empty='No records yet.'}){return <div className="scroll"><table><thead><tr>{heads.map(h=><th key={h}>{h}</th>)}</tr></thead><tbody>{rows.length?rows.map((row,i)=><tr key={i}>{row.map((v,j)=><td key={j}>{v}</td>)}</tr>):<tr><td colSpan={heads.length} className="empty">{empty}</td></tr>}</tbody></table></div>;}
 function Chart({points,start}){const vals=points.map(p=>p[1]),lo=Math.min(start,...vals),hi=Math.max(start,...vals),span=Math.max(100,hi-lo);const x=i=>20+i/Math.max(1,points.length-1)*900,y=v=>195-(v-lo)/span*145,line=points.map((p,i)=>`${x(i)},${y(p[1])}`).join(' ');return <div className="chart"><div className="chart-label"><span>{money(hi)}</span><span>FLOATING-INCLUSIVE · FICTIONAL USD</span></div><svg viewBox="0 0 940 228" role="img" aria-label="Synthetic marked equity curve"><defs><linearGradient id="area" x1="0" y1="0" x2="0" y2="1"><stop stopColor="#49d4b9" stopOpacity=".25"/><stop offset="1" stopColor="#49d4b9" stopOpacity="0"/></linearGradient></defs>{[45,95,145,195].map(y=><line key={y} x1="20" x2="920" y1={y} y2={y} stroke="#28354a" strokeDasharray="3 6"/>)}<line x1="20" x2="920" y1={y(start)} y2={y(start)} stroke="#5b718e" strokeDasharray="5 6"/>{points.length>1?<><polygon points={`20,205 ${line} 920,205`} fill="url(#area)"/><polyline points={line} fill="none" stroke="#49d4b9" strokeWidth="2.5"/></>:<text x="470" y="115" textAnchor="middle" fill="#869cb8" fontSize="14">Start Paper, then advance the supplied tape.</text>}<text x="20" y="225" fill="#7085a2" fontSize="11">00:00</text><text x="920" y="225" fill="#7085a2" textAnchor="end" fontSize="11">{time(points.at(-1)?.[0]||0)} simulated</text></svg></div>;}
@@ -57,4 +59,4 @@ function App(){
  <footer><span>● NATIVE-SOURCE PAPER · NO ORDER PATH</span><span>{experiment.actions.length}/64 commands · {Math.floor(s.now_msc/1000)}/1800 seconds · kernel {result.kernel_sha256.slice(0,12)}</span></footer></>}
  </main></div></div>;
 }
-createRoot(document.getElementById('root')).render(<App/>);
+createRoot(document.getElementById('root')).render(<AccessGate><App/></AccessGate>);

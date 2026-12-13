@@ -14,6 +14,11 @@ is now journalled before acknowledgement, survives browser/service restarts, rej
 commands, and recovers Off without losing supplied exposure or unresolved reservations. Ten Chromium
 flows and the full regression pass. This is synthetic continuity, not operational MT5 account recovery.
 
+**Newest access integration:** [local Paper operator login](Documentation/Testing/PaperOperatorAccessChecks.md)
+adds an opt-in password/authenticator/session/CSRF boundary to the working app. **The hosted preview
+remains explicitly public fiction**, not a provisioned secured deployment or authenticated MT5 bridge.
+No real credentials are needed in chat or for current automated tests.
+
 **Newest daily-risk integration:** [supplied-clock boundary replay](Documentation/Testing/NativePaperDayChecks.md)
 adds proved-vs-unknown daily baselines, preserved locks through restart/outage, separate unapplied capital
 reports and a Daily risk view. It is opt-in fiction, **not broker day authority or approved cash rebasing**.

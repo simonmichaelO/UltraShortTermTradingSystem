@@ -1,2 +1,4 @@
 -r requirements-test.txt
 -r requirements-auth.txt
+
+-r requirements-paper-access.txt
