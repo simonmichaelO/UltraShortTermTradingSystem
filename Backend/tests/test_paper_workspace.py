@@ -358,3 +358,18 @@ def test_recovery_budget_freezes_instead_of_reset(kernel, tmp_path):
         assert read(c, initial['workspace']['id']).status_code == 503
     with sqlite3.connect(path) as db:
         assert db.execute('SELECT count(*) FROM paper_workspace_journal').fetchone()[0] == 65
+
+
+def test_cold_bad_head_is_not_recovered_or_rewritten(kernel, tmp_path):
+    path = tmp_path/'workspace.sqlite3'
+    with service(kernel, path) as c:
+        initial = new(c)
+    with sqlite3.connect(path) as db:
+        db.execute('UPDATE paper_workspace_heads SET digest=?', ('f'*64,))
+    before = path.read_bytes()
+    with service(kernel, path) as c:
+        assert read(c, initial['workspace']['id']).status_code == 503
+        with sqlite3.connect(path) as db:
+            assert db.execute('SELECT count(*) FROM paper_workspace_journal').fetchone()[0] == 1
+            assert db.execute('SELECT revision FROM paper_workspace_heads').fetchone()[0] == 0
+    assert path.read_bytes() == before

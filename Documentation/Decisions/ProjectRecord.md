@@ -888,3 +888,67 @@ T0–T2/T7, D-007 and G1/G2/G3 unchanged. No terminal/account read, collector/pr
 Final delivery checks: **536 relative README/Documentation Markdown links resolved / zero broken**;
 whitespace clean. No source changed after the successful final regression/browser build and live
 preview smoke. The commit is local; no GitHub update is claimed.
+
+## Continued implementation — fail-closed persistence connected to the working Paper application
+
+The owner requested continuation. Audited the actual workspace/archive path rather than adding a
+new disconnected storage mock. Found that runtime SQLite could recreate a missing workspace file;
+archive CREATE IF NOT EXISTS could repair a missing table; archive connections were not explicitly
+closed and the archive lacked writer exclusion. Neither store had an independent running reference
+for already committed registry/inventory state.
+
+Implemented a shared POSIX file lease with retained database descriptor, no-follow regular owned
+single-link file checks, unchanged ancestor/writer/database identities and sidecar alias refusals.
+Existing ancestors are validated before creating missing child folders. Runtime SQLite uses URI
+mode=rw, so disappearance cannot create a blank file. A retained sibling writer witness prevents
+cold creation after missing-store loss. First-use files reserve exclusively; original schemas remain
+unchanged and are verified exactly with quick check/columns/unique keys/allowed objects/version,
+not repaired. Archive now excludes another process writer. Connections/descriptors/leases close on
+exit/failure. No native source/kernel change, schema migration or archive eviction occurred.
+
+Both stores compare running committed head/inventory references, advance them only after known commit,
+and latch schema/file/registry/unknown-commit failure. Known pre-commit rollback preserves the previous
+state without an acknowledgement. 503 never proves an in-flight transaction did not commit. An
+archive fault remains independent of a healthy workspace. Login/Off/native protection semantics are
+not replaced by these file checks. Cold whole-store rollback/deletion of every witness, malicious
+same-owner races/OS compromise and trusted Windows/account backup/restore remain unproved.
+
+Added access-protected GET storage status and a dashboard panel available even without a workspace
+snapshot. It reports bounded current file/schema/registry observations, not a backup or full replay.
+A workspace fault locks mutations and disables a separate blank dataset; exact pending bytes survive
+reload and explicit retry uses the same body. No auto command replay, stateless fallback or repair
+endpoint. Browser tests remove/restore real **disposable** files through a loopback-only fixture,
+never damage the actual preview. Desktop/mobile failure screenshots were inspected.
+
+Executed **62 new storage tests + one cold-head preservation case; 10/10 compiling/executing storage
+mutations; prior workspace 8/8 and access 9/9 retained. Full 528 Backend tests, 986 offline tests in
+23 suites, 5 protected scaffold guards, 20 script checkers, 25 Paper JS unit tests, 20 Chromium flows
+and production build passed**. Two dependency deprecation warnings remain. Archive process-death
+checks prove before/after commit rollback/retention, not power-loss/Windows/broker recovery or archive
+save deduplication. A descriptor-count test confirms repeated reads close connections. Prior archive
+reopen test now closes the first service to honor writer exclusion; live tamper now returns a latched
+503 instead of just a per-record 409. Head-digest mutation detection uses a cold corrupted head and
+also verifies no recovery write: the new running floor otherwise masks the older in-process probe.
+
+Initial browser failures were fixture assumptions (a health read before empty-workspace creation and
+missing Origin header on destructive test POSTs); fixed tests, not the origin boundary. Further review
+caught bad SQLite headers failing before schema validation: that path now latches even if old bytes
+are put back. The complete final regression was rerun after the source changes.
+
+All **22 previous native headers plus protected scaffold** remain byte-exact against `8d4fbd4`; all
+**18 frozen deliverable digests passed**. Restarted the existing public-fiction preview using the
+exact same day kernel and SQLite paths. Smoke retained all **six** workspaces: **one compatible**
+recovered Off/deselected, **five** older individually frozen preserved. All **62 pre-restart journal
+rows** retain exact entry/digest bytes; only **one normal recovery row** added. Archive (zero saved
+records at smoke) remained byte-exact. No source mismatch, migration, reset, replacement or auto-resend.
+
+[Storage continuity report](../Testing/PaperStorageContinuityChecks.md) documents behavior and limits.
+Full product remains unfinished: trusted floors, native independent ownership/protection/recovery/day/
+cash reconciliation, authenticated native bridge, qualified strategies, Windows packaging/recovery
+and staged native/demo evidence remain open. No owner task/credential, risk ceiling/policy/stage
+change, terminal/account read, collector/probe, broker send/order, EX5 execution, real funding,
+purchase, production deployment or GitHub push. T0–T2/T7, D-007 and G1/G2/G3 unchanged.
+
+Final delivery checks: **546 relative README/Documentation Markdown links resolved / zero broken**;
+whitespace clean. No executable source changed after the successful final regression/browser build
+and actual-preview smoke. This increment is committed locally; no GitHub update is claimed.

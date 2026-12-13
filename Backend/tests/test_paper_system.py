@@ -98,19 +98,21 @@ def test_content_boundary(client):
 def test_refused_native_command_is_not_success(client):
     assert post(client,inputs(command('discard_unknown'))).status_code==409
 
-def test_archive_reopen_and_replay(client,kernel):
-    saved=client.post('/api/paper/archive',json=run(),headers=ORIGIN)
-    assert saved.status_code==200
-    identity=saved.json()['id'];assert len(client.get('/api/paper/archive').json()['runs'])==1
-    read=client.get('/api/paper/archive/'+identity);assert read.status_code==200 and read.json()['replay_verified']
-    assert read.json()['result_sha256']==saved.json()['result_sha256']
-    with TestClient(create_paper_app(kernel,archive_path=client.db_path)) as reopened:
+def test_archive_reopen_and_replay(kernel,tmp_path):
+    path=tmp_path/'runs.sqlite3'
+    with TestClient(create_paper_app(kernel,archive_path=path)) as client:
+        saved=client.post('/api/paper/archive',json=run(),headers=ORIGIN)
+        assert saved.status_code==200
+        identity=saved.json()['id'];assert len(client.get('/api/paper/archive').json()['runs'])==1
+        read=client.get('/api/paper/archive/'+identity);assert read.status_code==200 and read.json()['replay_verified']
+        assert read.json()['result_sha256']==saved.json()['result_sha256']
+    with TestClient(create_paper_app(kernel,archive_path=path)) as reopened:
         assert reopened.get('/api/paper/archive/'+identity).json()['replay_verified']
 
 def test_archive_tamper_refused(client):
     identity=client.post('/api/paper/archive',json=run(),headers=ORIGIN).json()['id']
     with sqlite3.connect(client.db_path) as db:db.execute('UPDATE paper_runs SET result=? WHERE id=?',('{}',identity))
-    assert client.get('/api/paper/archive/'+identity).status_code==409
+    assert client.get('/api/paper/archive/'+identity).status_code==503
 
 def test_no_archive_routes_without_opt_in(kernel):
     with TestClient(create_paper_app(kernel)) as c:

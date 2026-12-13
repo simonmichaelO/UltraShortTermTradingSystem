@@ -18,6 +18,7 @@ from fastapi import HTTPException
 from pydantic import BaseModel, ConfigDict, Field, StrictInt
 
 from .paper_system import Action, Experiment, ReplayExperiment, canonical, unique_object
+from .paper_storage import PaperFile, verify_schema
 
 MAX_WORKSPACES = 16
 MAX_USER_COMMANDS = 64
@@ -48,39 +49,16 @@ class WorkspaceCommand(BaseModel):
 
 class WorkspaceStore:
     def __init__(self, path: Path, kernel):
-        import fcntl
         self.kernel = kernel
-        self.path = path.resolve()
-        self.path.parent.mkdir(parents=True, exist_ok=True)
-        self.lock = open(str(self.path) + '.writer.lock', 'a+b')
-        try:
-            fcntl.flock(self.lock.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
-        except OSError:
-            self.lock.close()
-            raise RuntimeError('Paper workspace already has a writer; refusing second service') from None
+        self.file = PaperFile(path, 'Paper workspace')
+        self.path = self.file.path
+        self.heads = None
         self.boot_id = uuid4().hex
         self.faults = {}
         self.global_fault = ''
-        existed = self.path.exists()
         try:
-            with self.transaction() as db:
-                if not existed:
-                    db.executescript('''
-                      CREATE TABLE paper_workspace_heads (
-                        id TEXT PRIMARY KEY, revision INTEGER NOT NULL, digest TEXT NOT NULL,
-                        create_key TEXT NOT NULL UNIQUE, create_request TEXT NOT NULL);
-                      CREATE TABLE paper_workspace_journal (
-                        id TEXT NOT NULL, revision INTEGER NOT NULL, request_id TEXT NOT NULL,
-                        entry TEXT NOT NULL, digest TEXT NOT NULL,
-                        PRIMARY KEY(id,revision), UNIQUE(id,request_id));
-                      PRAGMA user_version=1;
-                    ''')
-                if db.execute('PRAGMA user_version').fetchone()[0] != 1 or db.execute('PRAGMA quick_check').fetchone()[0] != 'ok':
-                    raise ValueError('Unknown or damaged workspace database')
+            with self.transaction(initialise=self.file.created) as db:
                 ids = {r[0] for r in db.execute('SELECT id FROM paper_workspace_heads')}
-                journal_ids = {r[0] for r in db.execute('SELECT DISTINCT id FROM paper_workspace_journal')}
-                if ids != journal_ids or len(ids) > MAX_WORKSPACES:
-                    raise ValueError('Workspace registry/journal coverage mismatch')
             for identity in sorted(ids):
                 try:
                     with self.transaction() as db:
@@ -97,29 +75,81 @@ class WorkspaceStore:
                                     'recovery', self.boot_id, {'boot_id': self.boot_id}, result)
                 except (ValueError, TypeError, KeyError, HTTPException) as error:
                     self.faults[identity] = self.safe_error(error)
-        except (sqlite3.Error, ValueError, TypeError, KeyError) as error:
+        except (sqlite3.Error, ValueError, TypeError, KeyError, HTTPException) as error:
             self.global_fault = self.safe_error(error)
+        except BaseException:
+            self.close()
+            raise
 
     @staticmethod
     def safe_error(error):
         return str(error.detail) if isinstance(error, HTTPException) else str(error)
 
     def close(self):
-        self.lock.close()
+        self.file.close()
+
+    def registry(self, db):
+        verify_schema(db, {
+            'paper_workspace_heads': (
+                [('id','TEXT',0,None,1),('revision','INTEGER',1,None,0),('digest','TEXT',1,None,0),
+                 ('create_key','TEXT',1,None,0),('create_request','TEXT',1,None,0)],
+                [('id',),('create_key',)]),
+            'paper_workspace_journal': (
+                [('id','TEXT',1,None,1),('revision','INTEGER',1,None,2),('request_id','TEXT',1,None,0),
+                 ('entry','TEXT',1,None,0),('digest','TEXT',1,None,0)],
+                [('id','revision'),('id','request_id')])}, 1)
+        rows = db.execute('SELECT id,revision,digest,create_key,create_request FROM paper_workspace_heads LIMIT 17').fetchall()
+        heads = {r[0]: tuple(r[1:]) for r in rows}
+        ids = {r[0] for r in db.execute('SELECT DISTINCT id FROM paper_workspace_journal')}
+        if set(heads) != ids or len(heads) > MAX_WORKSPACES:
+            raise ValueError('Workspace registry/journal coverage mismatch')
+        return heads
 
     @contextmanager
-    def transaction(self):
-        db = sqlite3.connect(self.path, timeout=2)
-        try:
-            db.execute('PRAGMA synchronous=FULL')
-            db.execute('BEGIN IMMEDIATE')
-            yield db
-            db.commit()
-        except BaseException:
-            db.rollback()
-            raise
-        finally:
-            db.close()
+    def transaction(self, initialise=False):
+        with self.file.mutex:
+            self.available()
+            self.file.check()
+            db = None
+            committing = False
+            validated = False
+            try:
+                db = self.file.open()
+                db.execute('PRAGMA synchronous=FULL')
+                db.execute('BEGIN IMMEDIATE')
+                if initialise:
+                    db.execute('CREATE TABLE paper_workspace_heads (id TEXT PRIMARY KEY, revision INTEGER NOT NULL, digest TEXT NOT NULL, create_key TEXT NOT NULL UNIQUE, create_request TEXT NOT NULL)')
+                    db.execute('CREATE TABLE paper_workspace_journal (id TEXT NOT NULL, revision INTEGER NOT NULL, request_id TEXT NOT NULL, entry TEXT NOT NULL, digest TEXT NOT NULL, PRIMARY KEY(id,revision), UNIQUE(id,request_id))')
+                    db.execute('PRAGMA user_version=1')
+                try:
+                    before = self.registry(db)
+                    if self.heads is not None and before != self.heads:
+                        raise ValueError('Workspace committed registry changed outside service')
+                except (ValueError, sqlite3.DatabaseError):
+                    self.file.refuse('schema/registry continuity mismatch')
+                validated = True
+                yield db
+                after = self.registry(db)
+                self.file.check()
+                committing = True
+                db.commit()
+                self.file.check()
+                self.heads = after
+            except BaseException as error:
+                if db is not None:
+                    try:
+                        db.rollback()
+                    except sqlite3.Error:
+                        self.file.fault = 'rollback outcome unavailable'
+                if committing:
+                    self.file.fault = self.file.fault or 'commit outcome unavailable; reconcile retained request'
+                if (not validated and isinstance(error, sqlite3.Error)
+                        and getattr(error, 'sqlite_errorcode', None) not in (sqlite3.SQLITE_BUSY, sqlite3.SQLITE_LOCKED)):
+                    self.file.refuse('database open/schema unavailable')
+                raise
+            finally:
+                if db is not None:
+                    db.close()
 
     def available(self, identity=None):
         if self.global_fault or identity in self.faults:

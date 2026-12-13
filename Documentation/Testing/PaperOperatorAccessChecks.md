@@ -106,3 +106,18 @@ At the smoke check **six** workspaces were retained: **one compatible workspace*
 - Complete production native lifecycle/execution/protection/day/cash-flow reconciliation, qualified intelligence, packaging and staged native/demo/readiness evidence.
 
 The full project is unfinished; no stage is signed off. No terminal/account read, collector/probe, order/broker send, `.ex5` execution, real funding, purchase, migration, deployment or GitHub push occurred. No risk ceiling, cash-flow policy, emergency procedure, T0–T2/T7, D-007 or G1/G2/G3 changed.
+
+## Subsequent storage-continuity correction in the working app
+
+The [Paper storage report](PaperStorageContinuityChecks.md) supersedes prior storage implementation
+and regression totals. Runtime `mode=rw`, retained file/lease descriptors, exact schema checks,
+per-process committed registry/inventory references and explicit connection closure now protect both
+workspace and archive. Archive now excludes another writer and never repairs an existing schema.
+Missing database beside a retained writer witness refuses startup; runtime faults and uncertain
+commit freeze the affected store. No migration/reset/restore endpoint or trusted cold-rollback claim.
+
+Storage status is inside the same access boundary. The dashboard preserves last state/exact pending
+bytes; mobile reload sends no command and does not create a blank/stateless replacement. Final totals:
+**528 Backend / 986 offline / 5 scaffold guards / 20 scripts / 25 Paper JS / 20 browser / build passed**,
+with two dependency warnings. Same native kernel and six retained datasets preserved (one compatible
+Off/deselected, five prior frozen). No new owner task, risk change, native/demo approval or GitHub push.

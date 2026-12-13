@@ -56,8 +56,9 @@ def main():
         run(TESTS / relative)
     run(ROOT / "Backend/tests/check_paper_workspace_mutations.py")
     run(ROOT / "Backend/tests/check_paper_access_mutations.py")
+    run(ROOT / "Backend/tests/check_paper_storage_mutations.py")
     run("-m", "pytest", "Backend", "-q")
-    print(f"\nOFFLINE_VERIFY PASS: {suites} offline unittest suites, foundation static suite, 19 script checks, Backend pytest.")
+    print(f"\nOFFLINE_VERIFY PASS: {suites} offline unittest suites, foundation static suite, 20 script checks, Backend pytest.")
     print("Synthetic/portable evidence ONLY. Not MetaEditor, broker or browser verification.")
 
 

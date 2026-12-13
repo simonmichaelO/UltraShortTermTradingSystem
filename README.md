@@ -14,6 +14,11 @@ is now journalled before acknowledgement, survives browser/service restarts, rej
 commands, and recovers Off without losing supplied exposure or unresolved reservations. Ten Chromium
 flows and the full regression pass. This is synthetic continuity, not operational MT5 account recovery.
 
+**Newest continuity correction:** [fail-closed Paper storage](Documentation/Testing/PaperStorageContinuityChecks.md)
+prevents missing/replaced stores from silently creating new data, adds running registry/inventory
+checks and dashboard storage status, and preserves pending requests without automatic replay.
+No schema migration, trusted cold anti-rollback, Windows recovery or production-completion claim.
+
 **Newest access integration:** [local Paper operator login](Documentation/Testing/PaperOperatorAccessChecks.md)
 adds an opt-in password/authenticator/session/CSRF boundary to the working app. **The hosted preview
 remains explicitly public fiction**, not a provisioned secured deployment or authenticated MT5 bridge.

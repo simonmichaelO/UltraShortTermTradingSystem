@@ -10,7 +10,7 @@ export class PaperTransport {
   const data=await response.json();
   if(!response.ok){
    if(!path.startsWith('access/')&&(response.status===401||response.status===428))this.onRequired?.(response.status);
-   const error=Error(data.detail||'Paper service unavailable');error.status=response.status;throw error;
+   const error=Error(data.detail||'Paper service unavailable');error.status=response.status;if(['workspace','archive'].includes(data.storage_fault))error.storageFault=data.storage_fault;throw error;
   }
   return data;
  }

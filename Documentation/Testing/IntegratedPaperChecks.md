@@ -139,3 +139,18 @@ session/CSRF boundary ahead of the existing actual workspace/archive/native subp
 and fresh-verification refusal preserve the exact pending request without automatically resending it.
 No kernel/source digest change or new data migration is introduced. Public fiction remains explicitly
 separate; production native command authentication and Windows/deployment/recovery remain open.
+
+## Subsequent storage-continuity correction in the working app
+
+The [Paper storage report](PaperStorageContinuityChecks.md) supersedes prior storage implementation
+and regression totals. Runtime `mode=rw`, retained file/lease descriptors, exact schema checks,
+per-process committed registry/inventory references and explicit connection closure now protect both
+workspace and archive. Archive now excludes another writer and never repairs an existing schema.
+Missing database beside a retained writer witness refuses startup; runtime faults and uncertain
+commit freeze the affected store. No migration/reset/restore endpoint or trusted cold-rollback claim.
+
+Storage status is inside the same access boundary. The dashboard preserves last state/exact pending
+bytes; mobile reload sends no command and does not create a blank/stateless replacement. Final totals:
+**528 Backend / 986 offline / 5 scaffold guards / 20 scripts / 25 Paper JS / 20 browser / build passed**,
+with two dependency warnings. Same native kernel and six retained datasets preserved (one compatible
+Off/deselected, five prior frozen). No new owner task, risk change, native/demo approval or GitHub push.

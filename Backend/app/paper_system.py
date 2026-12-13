@@ -7,7 +7,7 @@ archive accepts synthetic experiments only and is NOT production authentication.
 from __future__ import annotations
 
 import argparse
-from contextlib import asynccontextmanager
+from contextlib import asynccontextmanager, contextmanager
 from hashlib import sha256
 import json
 from pathlib import Path
@@ -140,20 +140,59 @@ class NativePaper:
             self.slots.release()
 
 
+from .paper_storage import PaperFile, PaperStorageError, verify_schema
+
+
 class Archive:
     def __init__(self, path: Path):
-        self.path = path.resolve()
-        self.path.parent.mkdir(parents=True, exist_ok=True)
-        with self.connect() as db:
-            db.execute('CREATE TABLE IF NOT EXISTS paper_runs (id TEXT PRIMARY KEY, inputs TEXT NOT NULL, result TEXT NOT NULL, digest TEXT NOT NULL, kernel TEXT NOT NULL)')
+        self.file = PaperFile(path, 'Paper archive')
+        self.path = self.file.path
+        self.inventory = None
+        try:
+            with self.connect(initialise=self.file.created):
+                pass
+        except BaseException:
+            self.close()
+            raise
 
-    def connect(self):
-        return sqlite3.connect(self.path, timeout=2)
+    def close(self):
+        self.file.close()
+
+    def registry(self, db):
+        verify_schema(db, {'paper_runs': (
+            [('id','TEXT',0,None,1),('inputs','TEXT',1,None,0),('result','TEXT',1,None,0),
+             ('digest','TEXT',1,None,0),('kernel','TEXT',1,None,0)], [('id',)])}, 0)
+        rows = db.execute('SELECT id,inputs,result,digest,kernel FROM paper_runs LIMIT 33').fetchall()
+        if len(rows) > 32:
+            raise ValueError('Archive capacity mismatch')
+        for row in rows:
+            if (not all(isinstance(v, str) for v in row) or re.fullmatch('[a-f0-9]{32}', row[0]) is None
+                    or len(row[1]) > 32768 or len(row[2]) > 512000
+                    or any(re.fullmatch('[a-f0-9]{64}', value) is None for value in row[3:])):
+                raise ValueError('Archive row contract mismatch')
+            ReplayExperiment.model_validate(json.loads(row[1], object_pairs_hook=unique_object))
+        return {r[0]: sha256(canonical(r).encode()).hexdigest() for r in rows}
+
+    @contextmanager
+    def connect(self, initialise=False):
+        with self.file.mutex:
+            def validate(db):
+                try:
+                    before = self.registry(db)
+                    if self.inventory is not None and before != self.inventory:
+                        raise ValueError('Archive inventory changed outside service')
+                except (ValueError, sqlite3.DatabaseError):
+                    self.file.refuse('schema/inventory continuity mismatch')
+            def create(db):
+                db.execute('CREATE TABLE paper_runs (id TEXT PRIMARY KEY, inputs TEXT NOT NULL, result TEXT NOT NULL, digest TEXT NOT NULL, kernel TEXT NOT NULL)')
+            with self.file.transaction(validate, create if initialise else None) as db:
+                yield db
+                after = self.registry(db)
+            self.inventory = after
 
     def save(self, result):
         identity = uuid4().hex
         with self.connect() as db:
-            db.execute('BEGIN IMMEDIATE')
             if db.execute('SELECT count(*) FROM paper_runs').fetchone()[0] >= 32:
                 raise HTTPException(507, 'Synthetic archive full (32); no records were overwritten')
             db.execute('INSERT INTO paper_runs VALUES (?,?,?,?,?)', (identity, canonical(result['experiment']),
@@ -200,6 +239,8 @@ def create_paper_app(executable: Path, frontend_dir: Path = DIST, archive_path: 
         finally:
             if store is not None:
                 store.close()
+            if archive is not None:
+                archive.close()
             if access is not None:
                 access.close()
 
@@ -266,6 +307,10 @@ def create_paper_app(executable: Path, frontend_dir: Path = DIST, archive_path: 
         if access is not None:
             response.headers['X-Frame-Options'] = 'DENY'
         return response
+
+    @app.exception_handler(PaperStorageError)
+    async def continuity_error(request, error):
+        return JSONResponse({'detail': error.detail, 'storage_fault': error.scope}, status_code=503)
 
     @app.exception_handler(sqlite3.Error)
     async def storage_error(request, error):
@@ -356,6 +401,23 @@ def create_paper_app(executable: Path, frontend_dir: Path = DIST, archive_path: 
                 'limits': {'individual_percent': 10, 'aggregate_percent': 40, 'margin_percent': 70, 'drawdown_percent': 40,
                            'target_multiple': 16, 'positions': 5, 'intent_rows': 32, 'commands': 64, 'seconds': 1800},
                 'qualification': 'Supplied-data baseline/research profiles only; no qualified strategy, calibrated probability or performance claim.'}
+
+    @app.get('/api/paper/storage')
+    def storage_status():
+        def probe(store, workspace=False):
+            if store is None:
+                return {'status': 'disabled'}
+            try:
+                rows = store.list()
+                return {'status': 'verified',
+                        'records': len(rows['workspaces']) if workspace else len(rows),
+                        'frozen_datasets': sum(r['frozen'] for r in rows['workspaces']) if workspace else 0}
+            except (HTTPException, sqlite3.Error, OSError, ValueError, TypeError):
+                return {'status': 'frozen', 'reason': 'Storage continuity unavailable; no automatic reset or retry'}
+        return {'scope': 'local_supplied_fiction', 'order_capability': False,
+                'workspace': probe(getattr(app.state, 'paper_workspace', None), True),
+                'archive': probe(archive),
+                'qualification': 'Current file/schema/registry checks only; not full dataset replay, backup or authenticated anti-rollback.'}
 
     @app.post('/api/paper/evaluate')
     async def evaluate(request: Request):

@@ -38,6 +38,13 @@ synthetic commands, cold-recovers Off, retains exposure/reservations and rejects
 Forty workspace tests, eight executable Python mutations and ten browser flows pass. This is not
 native account recovery, authenticated anti-rollback evidence or a stage sign-off.
 
+The [working-app storage-continuity correction](PaperStorageContinuityChecks.md) now refuses missing/
+replaced stores, pins file/writer identity, validates unchanged schemas, closes SQL connections and
+checks running committed registries. Dashboard storage checks preserve exact pending requests without
+reset/replay. **62 new storage tests + 1 cold-head preservation case / 10 new Python mutations** pass;
+final totals are **528 Backend / 25 Paper JS / 20 browser flows**. This is not Windows/native recovery,
+trusted cold anti-rollback, backup/restore approval or stage sign-off. No new owner task is needed.
+
 The [integrated Paper operator-access profile](PaperOperatorAccessChecks.md) now gates the working
 Paper app with password/TOTP, persistent sessions, CSRF/origin checks, logout and fresh-enable checks.
 **38 access tests / 9 Python mutations and 19 total browser flows** pass. This opt-in POSIX profile

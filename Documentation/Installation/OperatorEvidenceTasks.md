@@ -95,3 +95,12 @@ Read the client agreement and public terms; record, per workflow: the legal enti
 - **Real-tick validation (Stage 8), forward demos (Stage 9), the GO/NO-GO (Stage 10)** — unlock only on the outputs of the above; each remains an operator-run stage and none may be signed off by synthetic evidence.
 
 If any task returns "unavailable" or a contradictory answer, record it as such — an explicit unavailability is a complete, usable result and closes the item honestly.
+
+## Working-app storage continuation — no additional owner task
+
+The [Paper storage-continuity checks](../Testing/PaperStorageContinuityChecks.md) were executed on disposable Linux/browser fixtures,
+not on the owner's machine or real preview databases. No storage deletion, witness removal, reset,
+restore, migration, credential provisioning, terminal access or repeat compile is requested from the
+owner. Do not remove database/writer files or use a new path to clear a storage refusal. Production
+Windows key/file custody and trusted restore/native-account recovery still require a future approved
+procedure; these local tests do not satisfy those gates. Existing evidence tasks/gates stay unchanged.

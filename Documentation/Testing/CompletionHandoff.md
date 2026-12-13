@@ -1,5 +1,33 @@
 # Tickframe — completion handoff
 
+## Current continuation: fail-closed storage in the working Paper app
+
+The [Paper storage-continuity report](PaperStorageContinuityChecks.md) is the newest evidence reference.
+The actual workspace and archive now pin file/lease identity, refuse runtime database creation,
+validate their original schema, retain running committed registry/inventory floors, close every SQL
+connection and freeze on disappearance/replacement or uncertain commit. A retained writer witness
+prevents a missing database from silently becoming a new one on startup. No database/schema migration
+or production trusted anti-rollback claim is made.
+
+The dashboard checks storage and explains refusals without silently falling back to a new/stateless
+dataset. Exact pending command bytes survive failure/reload; no command is automatically resent.
+Archive failure remains separate from a healthy workspace. The existing operator access gates apply
+to the new status endpoint. The hosted preview remains **PUBLIC FICTION PREVIEW**, not a secured
+MT5 deployment. No owner action or real credential is required.
+
+Evidence: **62 new storage tests + 1 cold malformed-head test; 10 new compiling/executable Python
+mutations; 528 Backend tests; 986 offline units / 23 suites; 5 protected guards; 20 script checkers;
+25 Paper JavaScript tests; 20 browser flows; production build passed**. Two dependency warnings
+remain. All 22 prior native headers/scaffold and 18 frozen deliverables remain exact. Same-kernel
+preview smoke retained six workspaces (one recovered Off/deselected, five older frozen), all 62 prior
+journal rows plus one normal recovery, and an unchanged archive. No reset, migration or automatic retry.
+
+**The full MT5 project remains unfinished.** Cold whole-store rollback and deletion of every witness
+remain outside this local continuity proof; trusted floors, Windows custody/recovery/backup, native
+ownership/protection/day/cash reconciliation, authenticated bridge, qualified strategies, packaging
+and staged validation remain open. No risk/policy/stage/demo gate, terminal/probe/EX5/order permission
+or GitHub push changed. Earlier sections record previous increments, not the newest totals.
+
 ## Current continuation: operator access integrated with the working Paper app
 
 The [Paper operator-access report](PaperOperatorAccessChecks.md) is the newest evidence reference.

@@ -196,3 +196,29 @@ signing/sequence/context trust is still required: HTTP authentication does not a
 Windows ACL/recovery/backup/identity lifecycle, production multi-role isolation, malicious-storage
 anti-rollback, deployment hardening and approved TLS/private-network evidence remain unimplemented/
 unvalidated. No actual account or credential belongs in the public-fiction profile or the sandbox.
+
+## Fail-closed Paper store continuity
+
+The [storage-continuity implementation](../Testing/PaperStorageContinuityChecks.md) now covers both
+existing stores, including the archive rather than only the durable workspace. A shared POSIX file
+lease pins database/lock identities and a retained descriptor; runtime SQLite uses `mode=rw`, not
+create mode. Missing database beside a retained writer witness refuses cold startup. Existing exact
+schemas/versions/unique indexes are validated without CREATE/repair statements or data migration.
+Both stores serialize transactions and close connections; archive now also excludes another writer.
+
+The coordinator keeps a process-local committed workspace-head registry and archive inventory,
+checking it before each transaction and advancing only after known commit. Local schema/registry/
+file identity faults and uncertain commit latch the affected store; a 503 never proves never applied.
+Rollback known to succeed retains earlier state. Native replay remains the reducer. A healthy
+workspace remains independent of an archive failure; no web storage failure claims native positions
+are flat, protected or cancelled.
+
+The protected `GET /api/paper/storage` reports bounded file/schema/registry observations, not full
+replay or restore authority. Dashboard checks do not retry commands, create/reset datasets or change
+mode. Exact browser pending bytes survive failure/reload. Source-incompatible datasets remain a
+separate per-dataset freeze; the actual six retained datasets were not migrated or overwritten.
+
+This is not a trusted checkpoint floor. Process-local references cannot prove a self-consistent cold
+rollback, and an unused path cannot reveal loss if every witness/reference was also deleted. Same-owner
+malicious filesystem races, OS compromise, Windows custody, authenticated backup/restore and native
+account durability remain open. No HTTP repair/reset endpoint or production deployment approval.

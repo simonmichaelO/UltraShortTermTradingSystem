@@ -48,7 +48,7 @@ def a(kind,value=0):return {'kind':kind,'value':value}
 
 def test_no_http_enrollment_or_default_operator(secured):
  c=secured;s=c.get('/api/paper/access/status');assert s.json()=={'enabled':True,'authenticated':False,'profile':'local_operator'}
- for path in ('config','workspaces','archive','workspace/'+'a'*32,'workspace/'+'a'*32+'/journal','access/history'):
+ for path in ('config','storage','workspaces','archive','workspace/'+'a'*32,'workspace/'+'a'*32+'/journal','access/history'):
   assert c.get('/api/paper/'+path).status_code==401
  for path in ('evaluate','workspaces','archive','access/enroll','workspace/'+'a'*32+'/commands'):
   assert c.post('/api/paper/'+path,json={},headers=HEAD).status_code==401
