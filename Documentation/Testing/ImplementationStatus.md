@@ -62,6 +62,20 @@ missing exact-generation loads refused without changing the older file. Native M
 consistency is unverified. No EA invokes this adapter; automatic transition persistence, a trusted
 floor/context owner and an independently durable audit writer remain unimplemented.
 
+## Latest continuation: Off-only commit-before-publication owner
+
+Added the [limited persistence owner and crash-window tests](Stage2DurableLifecycleChecks.md).
+It saves an advanced-context snapshot before open returns ready and publishes wrapped management
+proposal/receipt/simulated-outcome/audit-queue changes only after snapshot readback. Failure freezes
+the owner, retains the attempted candidate and refuses retries/reopen; no success decision is emitted.
+Old-context audit appends refuse and healthy drained audit rebind is itself saved as a pending event.
+
+212 additional exact-source assertions and 10/10 mutations passed. Separate processes test normal
+commit plus five death/reply-loss windows around flush/publication/readback/return. Complete published
+records recover unresolved without duplicate IDs or restored authority; partials/older floors refuse.
+The owner is Off-only and not connected to an EA. Trusted context/floor allocation, independent audit
+logging, bounded native I/O and full lifecycle integration remain outstanding.
+
 ## Completed foundation work
 
 1. Added the account detector's synthetic compile-only probe.
@@ -89,6 +103,8 @@ floor/context owner and an independently durable audit writer remain unimplement
     `EA/Tests/Stage2IntentLifecycle/`, S2-05 evidence documentation and runner integration.
 14. Added separate lifecycle snapshot/adapter headers, five files under
     `EA/Tests/Stage2LifecycleSnapshot/`, snapshot evidence and the tenth script checker.
+15. Added `UstsDurableLifecycle.mqh`, four files under `EA/Tests/Stage2DurableLifecycle/`,
+    owner/crash evidence and the eleventh script checker.
 
 ### Files changed
 
@@ -118,9 +134,10 @@ floor/context owner and an independently durable audit writer remain unimplement
 | Existing portable native checks | 46 / 59 / 66 passed | Not a new MetaEditor build |
 | Account mirror + probe structure | 94 passed | Not exact-source execution by itself |
 | Instrument mirror + structure | 79 passed | Not actual broker mappings |
-| Exact-source C++ fixture assertions | Existing 1,529 + snapshot codec/restore 914 + adapter 154: **2,597 passed** | Not MQL5 runtime equivalence |
-| Deliberate safety mutations | Existing 58/58 + snapshot 16/16: **74/74 caught** | Not exhaustive verification |
+| Exact-source C++ fixture assertions | Existing 2,597 + limited durable owner 212: **2,809 passed** | Not MQL5 runtime equivalence |
+| Deliberate safety mutations | Existing 74/74 + owner 10/10: **84/84 caught** | Not exhaustive verification |
 | Storage host-process exercises | Daily checkpoint: 60 strict truncations; lifecycle snapshot: 174. Both use separate writer/reader processes and refuse partial ambiguity/missing exact generation | Not native Windows/MT5 durability or timing |
+| Owner crash/reply-loss exercise | Normal commit plus 5 separate-process death/reply-loss windows passed; failed/ambiguous outcomes never acknowledged as successful | Not OS crash or native disk durability |
 | Supplied compile-only scaffold source guards | **5 passed**, exact supplied tests unchanged | Static text only; scaffold not compiled |
 | Frontend node-only tests, including replay | **19 passed**, rerun during reconciliation | Browser proof not rerun |
 | Frozen deliverable digests | 18/18 OK | Transfer integrity only |
@@ -135,14 +152,14 @@ Reproduce: `python3.13 -B EA/Tests/run_offline_checks.py`, from the repo root wi
 g++ and `Backend/requirements-auth-test.txt` dependencies installed. Details and individual
 commands: [foundation evidence](Stage2FoundationChecks.md), [risk evidence](RiskLimitsChecks.md),
 and [recovery/events evidence](Stage2RecoveryAndEventsChecks.md),
-and [codec evidence](Stage2CheckpointCodecChecks.md), [storage evidence](Stage2CheckpointStoreChecks.md), and [intent/lifecycle evidence](Stage2IntentLifecycleChecks.md), and [snapshot evidence](Stage2LifecycleSnapshotChecks.md).
+and [codec evidence](Stage2CheckpointCodecChecks.md), [storage evidence](Stage2CheckpointStoreChecks.md), and [intent/lifecycle evidence](Stage2IntentLifecycleChecks.md), and [snapshot evidence](Stage2LifecycleSnapshotChecks.md) and [owner/crash evidence](Stage2DurableLifecycleChecks.md).
 
 ## Incomplete work, in roadmap order
 
 | Stage | Honest state / required completion |
 |---|---|
 | 1 — feasibility/preparation | Account-specific specifications, broker clock/day/session evidence, permissions and hedging verification remain open. |
-| 2 — native EA foundation | Helpers partially implemented. Event FIFO and supplied-checkpoint recovery helpers now exist. Checkpoint file adapter source now exists with mocked/host tests only. Still needs native storage verification, durable log writer, trusted catalogue/floor and native restart recovery, an automatic commit-before-ack lifecycle owner, integration shell/production EA entry point, bounded per-symbol terminal ingestion, lifecycle/context handling and MetaEditor compile evidence. |
+| 2 — native EA foundation | Helpers partially implemented. Event FIFO and supplied-checkpoint recovery helpers now exist. Checkpoint file adapter source now exists with mocked/host tests only. Still needs native storage verification, durable log writer, trusted catalogue/floor and native restart recovery, a full lifecycle owner beyond the Off-only wrapped transitions, integration shell/production EA entry point, bounded per-symbol terminal ingestion, lifecycle/context handling and MetaEditor compile evidence. |
 | 3 — intelligence + shadow | Independent intelligence engines, explainable scoring, strategy/regime selection, higher-timeframe inputs and native no-send shadow integration remain to implement and validate. |
 | 4 — execution | Existing synthetic reducers are reference evidence, not a production adapter. Native simulated execution/reconciliation must precede any permission-gated broker testing. |
 | 5 — risk/protection | Arithmetic baseline exists; native whole-account enforcement, persistent daily latches/peak, manual positions, stop protection, unresolved outcomes and emergency-policy integration remain. |
@@ -154,12 +171,12 @@ and [codec evidence](Stage2CheckpointCodecChecks.md), [storage evidence](Stage2C
 
 ## Blockers versus safe work
 
-**Safe work remains and is not being presented as operator-blocked:** a non-authorising owner for
-commit-before-ack lifecycle transitions, trusted context/generation/floor ownership and crash-window
-tests; an independently durable structured audit writer. Explicit TFLS1 snapshots and cold-process
-recovery are now portable-tested, but no EA automatically saves transitions. Native Windows crash
-consistency and safe scheduling remain unverified. No broker credentials or hosting purchase are
-needed for that source work.
+**Safe work remains and is not being presented as operator-blocked:** an independent durable
+structured audit writer and commit-before-drain acknowledgements, formal trusted context/floor handoff
+protocol and integration/crash-window tests. A limited Off-only commit-before-publication owner is
+portable-tested, but no EA invokes it and no automatic floor/context allocator is implemented. Native
+Windows crash consistency and safe scheduling remain unverified. No broker credentials or hosting
+purchase are needed for that source work.
 
 **Cannot be completed here:** native MetaEditor compilation; actual terminal/account observations;
 applicable broker-use permission; real session/day-transition verification; permission-gated

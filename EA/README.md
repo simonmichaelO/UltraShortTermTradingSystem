@@ -94,3 +94,13 @@ prove explicit save/load/cold restore while starting Off, deselected, disconnect
 It is not wired into an EA and does not make every lifecycle transition durable. Trusted floor/context
 ownership, commit-before-ack integration, an independent audit writer and Windows/MT5 storage evidence
 remain outstanding. The supplied non-runnable scaffold and every operator/order gate are unchanged.
+
+
+## Off-only persistence owner
+
+The [limited commit-before-publication owner](../Documentation/Testing/Stage2DurableLifecycleChecks.md)
+wraps management proposal bookkeeping, receipts, simulated outcomes and audit queue/rebind changes.
+It saves before publishing successful decisions, freezes on I/O ambiguity and refuses entry proposals.
+Separate-process death/reply-loss tests do not establish Windows/MT5 or power-loss durability. No EA
+invokes it. Trusted generation/context/floor allocation, independent audit logging and full native
+lifecycle integration remain open. No mode/arming interface or change to operator gates is added.

@@ -461,3 +461,39 @@ floor handling and crash-window tests, then an independent durable audit writer.
 needed for offline source work. No terminal/broker/order/`.ex5`/deployment/GitHub action occurred and no
 risk policy changed. T0–T2/T7, D-007, demo G1/G2/G3 and stage sign-offs remain unchanged. The complete
 trading system remains unfinished and must not be deployed.
+
+
+## Stage 2 — limited Off-only persistence owner and crash windows
+
+Added `UstsDurableLifecycle.mqh` without replacing prior native headers or the scaffold. This trusted,
+single-caller source owner loads an exact snapshot, cold-restores it and saves the advanced context
+before open returns ready. Wrapped management proposal/receipt/simulated-outcome/event/rebind changes
+are applied to a candidate, saved under the next generation and only then published. Any failed save
+freezes the owner, retains committed plus pending/attempted facts and refuses retries/reopen—even if
+no file was produced. Entry proposals remain unavailable; there is no mode, arming or proof setter.
+
+Commit status is separate from operation outcome: conflicting/unverified simulated evidence and
+invalid/full audit append faults are persisted without calling them successful actions. Old-context
+audit append refuses; a drained healthy queue may explicitly rebind by committing its pending restart
+event. No independent audit acknowledgement/drain is inferred from snapshot readback.
+
+[Owner evidence and limits](../Testing/Stage2DurableLifecycleChecks.md): 212 exact-source assertions,
+10/10 compiling assertion-failing mutations, normal host commit plus five separate-process death/
+reply-loss windows around flush/publication/readback/return. Pre-publication partials refuse;
+post-publication state recovers unresolved, without duplicate ID acceptance, loss of prior records
+or restored authority. Explicit older generation/floor mismatches refuse and original bytes remain
+unchanged. These are process-death checks, not OS crash, native Windows/MT5 or power-loss evidence.
+
+Full regression: 986 offline + 5 unchanged supplied scaffold guards, 11 script checkers, Backend 240
+passed with one existing telemetry dependency warning. Cumulative exact-source assertions **2,809**,
+mutations **84/84**. A preflight found ephemeral FastAPI packages missing; restored the unchanged
+Backend test requirements before the successful full run. Frozen digests 18/18, supplied payloads
+3/3 and 23 prior native headers remain exact. No current frontend/browser or MetaEditor compile
+is claimed; the empty native type-check handoff has not run.
+
+This does not complete full lifecycle integration or trusted durable generation/context allocation.
+External provenance, spent-context/floor ownership, exact recovery selection and one-writer exclusion
+remain prerequisites. Next safe work: independent structured audit writer/commit-before-drain and
+formal floor/context handoff tests. No new owner action is needed for offline source work. No terminal,
+broker/order, `.ex5`, purchase, deployment or GitHub action occurred; no risk setting, T0–T2/T7, D-007,
+demo G1/G2/G3 or stage sign-off changed. The trading system remains incomplete and must not be deployed.

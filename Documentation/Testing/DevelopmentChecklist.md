@@ -11,8 +11,10 @@ sticky storage/audit prerequisite gates, with independent management eligibility
 execution adapter or a protection loop.
 [TFLS1 snapshot/cold-restore source](Stage2LifecycleSnapshotChecks.md) now preserves explicitly saved
 state across separate host processes with authority revoked; 1,068 additional assertions and 16/16
-mutations passed. Automatic commit-before-ack lifecycle persistence, trusted context/floor ownership,
-an independent audit writer and native Windows storage verification remain open.
+mutations passed. The [Off-only persistence owner](Stage2DurableLifecycleChecks.md) now wraps limited
+no-send transitions with commit-before-publication and process-death tests (212 assertions, 10/10
+mutations). Full lifecycle integration, trusted context/floor allocation, independent audit logging
+and native Windows storage verification remain open.
 The [authoritative risk arithmetic baseline](RiskLimitsChecks.md) resolves future-code policy
 values, not the persistent Stage 5 enforcement. These are portable-tested helpers only;
 Stage 2 and Stage 5 remain unsigned and no operator gate is bypassed.
