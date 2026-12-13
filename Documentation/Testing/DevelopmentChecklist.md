@@ -25,6 +25,14 @@ The [authoritative risk arithmetic baseline](RiskLimitsChecks.md) resolves futur
 values, not the persistent Stage 5 enforcement. These are portable-tested helpers only;
 Stage 2 and Stage 5 remain unsigned and no operator gate is bypassed.
 
+## Integrated Paper implementation evidence — no stage sign-off
+
+The [native-source Paper workbench](IntegratedPaperChecks.md) joins data/features, decisions, risk,
+no-send intents, synthetic positions/protection, controls and archive replay in one application.
+Portable/API/browser verification passes. This does **not** check off native operation, persistent
+account lifecycle, qualified strategy, authenticated production communication, broker execution,
+MT5 validation or any stage gate. T0–T2/T7, D-007 and demo G1/G2/G3 are unchanged.
+
 ## Stage 1 — exit checklist
 
 - [x] Preserve the master requirements; document architecture, security boundaries and the desired risk settings without changing them.

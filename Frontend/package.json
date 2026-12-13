@@ -3,7 +3,9 @@
   "private": true,
   "version": "0.4.0",
   "type": "module",
-  "engines": { "node": "^20.19.0 || >=22.12.0" },
+  "engines": {
+    "node": "^20.19.0 || >=22.12.0"
+  },
   "scripts": {
     "dev": "vite",
     "build": "vite build",
@@ -18,7 +20,10 @@
     "test:local-browser": "playwright test --config playwright.local.config.js",
     "build:replay": "vite build --config OfflineReplay/vite.config.js",
     "test:replay": "node --test OfflineReplay/tests/*.test.js",
-    "test:replay-browser": "playwright test --config playwright.replay.config.js"
+    "test:replay-browser": "playwright test --config playwright.replay.config.js",
+    "build:paper": "vite build --config PaperSystem/vite.config.js",
+    "test:paper-browser": "playwright test --config playwright.paper.config.js",
+    "test:paper": "node --test PaperSystem/tests/input.test.js"
   },
   "dependencies": {
     "lucide-react": "1.76.0",

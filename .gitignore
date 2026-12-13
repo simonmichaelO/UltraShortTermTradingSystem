@@ -42,3 +42,6 @@ build/
 Thumbs.db
 /Frontend/playwright-report/
 /Frontend/test-results/
+
+# Generated portable Paper host, never an MT5 executable.
+/.paper-build/

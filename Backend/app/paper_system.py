@@ -1,0 +1,266 @@
+"""Integrated native-source Paper workbench. No MT5, broker, credentials or live controls.
+
+The API passes bounded integer commands to one fixed portable kernel executable;
+it does not implement the strategy/risk/position engine in Python. Its anonymous
+archive accepts synthetic experiments only and is NOT production authentication.
+"""
+from __future__ import annotations
+
+import argparse
+from hashlib import sha256
+import json
+from pathlib import Path
+import re
+import sqlite3
+import subprocess
+from threading import BoundedSemaphore
+from typing import Literal
+from urllib.parse import urlsplit
+from uuid import uuid4
+
+from fastapi import FastAPI, HTTPException, Request
+from fastapi.responses import FileResponse, JSONResponse
+from pydantic import BaseModel, ConfigDict, Field, StrictInt, model_validator
+from starlette.concurrency import run_in_threadpool
+
+ROOT = Path(__file__).resolve().parents[2]
+DIST = ROOT / 'Frontend/PaperSystem/dist'
+ACTIONS = {'advance': 0, 'mode': 1, 'select': 2, 'restart': 3, 'feed': 4, 'audit_fault': 5,
+           'storage_fault': 6, 'unknown_next': 7, 'discard_unknown': 8, 'unverify_day': 9, 'close_all': 10}
+SCENARIOS = ('trend', 'range', 'shock', 'spread')
+NAMES = ('EURUSD', 'GBPUSD', 'USDJPY', 'USDCHF', 'USDCAD', 'AUDUSD', 'NZDUSD', 'XAUUSD', 'BTCUSD', 'ETHUSD')
+POLICY = "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'"
+
+
+class Action(BaseModel):
+    model_config = ConfigDict(extra='forbid', strict=True)
+    kind: Literal['advance', 'mode', 'select', 'restart', 'feed', 'audit_fault', 'storage_fault', 'unknown_next', 'discard_unknown', 'unverify_day', 'close_all']
+    value: StrictInt = 0
+
+    @model_validator(mode='after')
+    def bounds(self):
+        if self.kind == 'advance':
+            valid = 1 <= self.value <= 60
+        elif self.kind == 'select':
+            valid = 0 <= self.value <= 9
+        elif self.kind in ('mode', 'feed'):
+            valid = self.value in (0, 1)
+        else:
+            valid = self.value == 0
+        if not valid:
+            raise ValueError('Invalid command argument')
+        return self
+
+
+class Experiment(BaseModel):
+    model_config = ConfigDict(extra='forbid', strict=True)
+    scenario: Literal['trend', 'range', 'shock', 'spread'] = 'trend'
+    seed: StrictInt = Field(default=7, ge=0, le=9999)
+    initial_cents: StrictInt = Field(default=100000, ge=100, le=10000000)
+    actions: list[Action] = Field(default_factory=list, max_length=64)
+
+    @model_validator(mode='after')
+    def time_bound(self):
+        if sum(a.value for a in self.actions if a.kind == 'advance') > 1800:
+            raise ValueError('Experiment exceeds 1800 synthetic seconds')
+        return self
+
+
+def canonical(value):
+    return json.dumps(value, sort_keys=True, separators=(',', ':'), allow_nan=False)
+
+
+def unique_object(pairs):
+    result = dict(pairs)
+    if len(result) != len(pairs):
+        raise ValueError('Duplicate key')
+    return result
+
+
+class NativePaper:
+    def __init__(self, executable: Path):
+        self.executable = executable.resolve()
+        self.digest = sha256(self.executable.with_suffix('.cpp').read_bytes()).hexdigest()
+        self.binary_digest = sha256(self.executable.read_bytes()).hexdigest()
+        self.slots = BoundedSemaphore(2)
+
+    def evaluate(self, experiment: Experiment):
+        if not self.slots.acquire(blocking=False):
+            raise HTTPException(429, 'Paper engine busy')
+        try:
+            # Fixed executable only; no shell, path, symbol or source supplied by clients.
+            if sha256(self.executable.read_bytes()).hexdigest() != self.binary_digest:
+                raise HTTPException(503, 'Paper engine changed; restart service')
+            lines = [f'{experiment.initial_cents} {SCENARIOS.index(experiment.scenario)} {experiment.seed} {len(experiment.actions)}']
+            lines += [f'{ACTIONS[a.kind]} {a.value}' for a in experiment.actions]
+            completed = subprocess.run([str(self.executable)], input='\n'.join(lines)+'\n', capture_output=True,
+                                       text=True, timeout=6, check=False)
+            if completed.returncode == 3:
+                raise HTTPException(409, 'Command refused by native Paper state')
+            if completed.returncode or completed.stderr or len(completed.stdout) > 512000:
+                raise HTTPException(503, 'Native Paper check failed')
+            state = json.loads(completed.stdout)
+            if state.get('order_capability') is not False or state.get('broker_connected') is not False:
+                raise HTTPException(503, 'Non-sending contract failed')
+            return {'kernel_sha256': self.digest, 'command_sequence': len(experiment.actions),
+                    'experiment': experiment.model_dump(), 'state': state,
+                    'result_sha256': sha256(canonical(state).encode()).hexdigest()}
+        except subprocess.TimeoutExpired:
+            raise HTTPException(503, 'Native Paper time limit exceeded') from None
+        except (OSError, ValueError):
+            raise HTTPException(503, 'Native Paper unavailable or invalid output') from None
+        finally:
+            self.slots.release()
+
+
+class Archive:
+    def __init__(self, path: Path):
+        self.path = path.resolve()
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        with self.connect() as db:
+            db.execute('CREATE TABLE IF NOT EXISTS paper_runs (id TEXT PRIMARY KEY, inputs TEXT NOT NULL, result TEXT NOT NULL, digest TEXT NOT NULL, kernel TEXT NOT NULL)')
+
+    def connect(self):
+        return sqlite3.connect(self.path, timeout=2)
+
+    def save(self, result):
+        identity = uuid4().hex
+        with self.connect() as db:
+            db.execute('BEGIN IMMEDIATE')
+            if db.execute('SELECT count(*) FROM paper_runs').fetchone()[0] >= 32:
+                raise HTTPException(507, 'Synthetic archive full (32); no records were overwritten')
+            db.execute('INSERT INTO paper_runs VALUES (?,?,?,?,?)', (identity, canonical(result['experiment']),
+                       canonical(result['state']), result['result_sha256'], result['kernel_sha256']))
+        return identity
+
+    def list(self):
+        with self.connect() as db:
+            rows = db.execute('SELECT id,inputs,digest,kernel FROM paper_runs ORDER BY rowid DESC LIMIT 32').fetchall()
+        return [{'id': r[0], 'experiment': json.loads(r[1]), 'result_sha256': r[2], 'kernel_sha256': r[3]} for r in rows]
+
+    def read(self, identity, kernel):
+        with self.connect() as db:
+            row = db.execute('SELECT inputs,result,digest,kernel FROM paper_runs WHERE id=?', (identity,)).fetchone()
+        if not row:
+            raise HTTPException(404, 'Saved experiment not found')
+        try:
+            experiment = Experiment.model_validate(json.loads(row[0]))
+            state = json.loads(row[1])
+            if sha256(canonical(state).encode()).hexdigest() != row[2] or row[3] != kernel.digest:
+                raise ValueError('Integrity/source mismatch')
+            rebuilt = kernel.evaluate(experiment)
+            if canonical(rebuilt['state']) != canonical(state):
+                raise ValueError('Replay mismatch')
+            return dict(rebuilt, archive_id=identity, replay_verified=True)
+        except (ValueError, TypeError, KeyError):
+            raise HTTPException(409, 'Saved experiment integrity/source/replay mismatch') from None
+
+
+def create_paper_app(executable: Path, frontend_dir: Path = DIST, archive_path: Path | None = None):
+    kernel = NativePaper(executable)
+    archive = Archive(archive_path) if archive_path is not None else None
+    app = FastAPI(title='Tickframe Native Paper Workbench', docs_url=None, redoc_url=None, openapi_url=None)
+    dist = frontend_dir.resolve()
+
+    def same_origin(request):
+        try:
+            origins = request.headers.getlist('origin')
+            hosts = request.headers.getlist('host')
+            if len(origins) != 1 or len(hosts) != 1:
+                return False
+            value = urlsplit(origins[0])
+            return (value.scheme in ('http', 'https') and value.netloc == hosts[0]
+                    and not value.path and not value.query and not value.fragment and value.username is None)
+        except ValueError:
+            return False
+
+    @app.middleware('http')
+    async def boundary(request: Request, call_next):
+        if request.method not in ('GET', 'HEAD', 'POST'):
+            response = JSONResponse({'detail': 'Method not available'}, status_code=405)
+        elif request.method == 'POST' and not same_origin(request):
+            response = JSONResponse({'detail': 'Same-origin requests required'}, status_code=403)
+        else:
+            response = await call_next(request)
+        response.headers.update({'Cache-Control': 'no-store', 'Content-Security-Policy': POLICY,
+                                 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer'})
+        return response
+
+    @app.exception_handler(sqlite3.Error)
+    async def storage_error(request, error):
+        return JSONResponse({'detail': 'Synthetic archive unavailable'}, status_code=503)
+
+    async def parse(request):
+        if request.headers.get('content-type', '').split(';')[0] != 'application/json':
+            raise HTTPException(415, 'JSON required')
+        data = bytearray()
+        async for chunk in request.stream():
+            data.extend(chunk)
+            if len(data) > 32768:
+                raise HTTPException(413, 'Experiment input too large')
+        try:
+            return Experiment.model_validate(json.loads(data, object_pairs_hook=unique_object))
+        except (ValueError, TypeError):
+            raise HTTPException(422, 'Invalid bounded synthetic experiment') from None
+
+    @app.get('/api/paper/config')
+    def config():
+        return {'data_source': 'synthetic_native_paper', 'kernel_sha256': kernel.digest, 'archive_available': archive is not None,
+                'instruments': NAMES, 'scenarios': SCENARIOS, 'modes': ['Off', 'Paper'], 'order_capability': False,
+                'limits': {'individual_percent': 10, 'aggregate_percent': 40, 'margin_percent': 70, 'drawdown_percent': 40,
+                           'target_multiple': 16, 'positions': 5, 'intent_rows': 32, 'commands': 64, 'seconds': 1800},
+                'qualification': 'Unvalidated six-closed-bar breakout baseline; fictional contracts/costs, no probability or performance claim.'}
+
+    @app.post('/api/paper/evaluate')
+    async def evaluate(request: Request):
+        experiment = await parse(request)
+        return await run_in_threadpool(kernel.evaluate, experiment)
+
+    if archive is not None:
+        @app.get('/api/paper/archive')
+        def list_archive():
+            return {'runs': archive.list(), 'scope': 'anonymous_synthetic_only', 'capacity': 32}
+
+        @app.post('/api/paper/archive')
+        async def save_archive(request: Request):
+            experiment = await parse(request)
+            result = await run_in_threadpool(kernel.evaluate, experiment)
+            return {'id': await run_in_threadpool(archive.save, result), 'result_sha256': result['result_sha256']}
+
+        @app.get('/api/paper/archive/{identity}')
+        def read_archive(identity: str):
+            if not re.fullmatch('[a-f0-9]{32}', identity):
+                raise HTTPException(404)
+            return archive.read(identity, kernel)
+
+    @app.get('/')
+    def home():
+        path = dist/'index.html'
+        if path.is_symlink() or not path.is_file():
+            raise HTTPException(503, 'Build the PaperSystem frontend first')
+        return FileResponse(path, media_type='text/html')
+
+    @app.get('/assets/{name}')
+    def asset(name: str):
+        if not re.fullmatch(r'[a-zA-Z0-9_-]+\.(js|css|svg|woff2)', name) or (dist/'assets').is_symlink():
+            raise HTTPException(404)
+        path = dist/'assets'/name
+        if path.is_symlink() or not path.is_file():
+            raise HTTPException(404)
+        return FileResponse(path)
+    return app
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--kernel', type=Path, required=True)
+    parser.add_argument('--host', default='127.0.0.1')
+    parser.add_argument('--port', type=int, default=5188)
+    parser.add_argument('--archive', type=Path)
+    args = parser.parse_args()
+    import uvicorn
+    uvicorn.run(create_paper_app(args.kernel, archive_path=args.archive), host=args.host, port=args.port)
+
+
+if __name__ == '__main__':
+    main()

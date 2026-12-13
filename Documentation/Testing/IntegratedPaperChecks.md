@@ -1,0 +1,92 @@
+# Tickframe — integrated native-source Paper workbench
+
+## Delivery status
+
+**A working, end-to-end supplied-fiction Paper application is delivered. The complete trading system is not finished, demo-order ready or live ready.** This is an integration milestone, not a substitute for the master specification or stage evidence. There is still substantial permitted implementation work, not just an owner-side MT5 test.
+
+The live preview runs the React application and FastAPI service against a fixed portable executable built from `UstsPaperSystem.mqh` and three existing native-source modules. Python does not supply an alternative strategy/risk/position engine. The executable is a C++17 compatibility host, **not an MT5 EA, EX5, or MetaEditor compilation result**.
+
+## What works together
+
+| Area | Implemented in this application |
+|---|---|
+| Data | Ten canonical instrument names; `SIM.` bindings; four seeded fictional tapes; bounded tick aggregation and completed one-second bars; missing-quote handling. |
+| Decision path | Six completed-bar breakout, momentum, mean range, tick activity and deviation features; reason-coded gate/candidate log. This is an integration fixture, not the specified qualified strategy. |
+| Controls | Off/Paper requests, exactly one selected entry instrument, separate returned request/effective gate, advance tape, restart and explicit synthetic fault controls. No live mode. |
+| Paper positions | Five slots; floor-sized integer units; explicit fictional spread/fees/margin; stops that only tighten; 2R targets; marked equity and closed-trade accounting. Existing positions are managed independently of selection, Off and entry faults. |
+| Risk | Inclusive 10% individual / 40% aggregate / 70% margin ceilings; prospective entry tested against post-entry fee/spread equity; 40% floating-inclusive peak drawdown and 16× day-start target latches. The fixture seeks 1% risk, not the 10% ceiling. No minimum-unit round-up. |
+| Uncertainty | A lost simulated reply retains an unresolved intent and risk/margin reservation. It does not create a confirmed fill; restart does not release it. Only explicit synthetic reconciliation resolves it. |
+| Restart | In-experiment context advances, mode becomes Off, entry selection and feature warmup are revoked. Existing exposure, unresolved IDs/reservations, day facts and sticky faults remain. This is not durable account recovery. |
+| UI | Responsive Overview, Intelligence, Journal and Experiments; ten-instrument desktop sidebar and mobile selector; risk/positions/trades/equity; returned snapshot retained with an error on service failure. |
+| Archive | Up to 32 immutable experiment rows in SQLite; bounded inputs, source/result hashes and deterministic native replay before reopening; JSON export. This is an experiment archive, not an operational audit/account ledger. |
+
+All money, quotes, fills, day facts and reconciliation evidence here are supplied fiction. A synthetic grid unit is not a broker lot or contract. Profit in a seeded trend fixture says nothing about profitability. Fictional entry/exit fees are two cents per unit per side, stress allowance one additional cent per unit, and margin twenty cents per unit. These constants must not be reused as broker specifications.
+
+### Important safety and capacity behavior
+
+- No terminal/account/symbol collector, credentials, network feed, broker send or order API is present in the integration header or portable host. Source checks allow only reviewed includes/calls.
+- Pausing the feed revokes Paper request state. Reconnecting alone supplies no fresh quote: it cannot manufacture an exit from the retained last mark. A retained equity mark is not a newly verified account balance.
+- There is no daily reset control. An unverified day stays blocked; starting a distinct fictional experiment is not a broker-day rollover or recovery.
+- Bounds: 64 commands, 1,800 fictional seconds, 32 intents/trades, 512 events and five open positions. Capacity faults block new entries, not old-position management; records are not silently evicted.
+- API input is strict JSON with duplicate/extra-key rejection, a 32,768-byte bound and integer argument limits. Only the fixed executable can run; two evaluations at once and a six-second subprocess timeout bound service work. A changed executable is refused until service restart.
+- The anonymous same-origin API/archive is for a disposable local synthetic workbench. It has no production identity/access-control system. Do not expose private data or treat it as a multi-user production deployment. Checksums detect accidental alteration; they are not authentication against an attacker who controls the host/database.
+
+## Verification on the delivered source
+
+| Check | Result |
+|---|---:|
+| New integrated native-source assertions | 64 passed |
+| Deliberate compiling integration mutations | 8/8 detected |
+| New native/API/archive tests | 44 passed |
+| React production build | Passed |
+| New capital-input unit tests | 2 passed |
+| Chromium end-to-end flows | 5 passed |
+| Preserved preview and replay JavaScript tests | 15 + 4 passed |
+
+The browser flows exercise decisions/exposure, selection/Off management/restart, unresolved-result reconciliation, archive replay, mobile controls/overflow and service failure without fabricated success. Desktop and 390-pixel mobile screenshots were inspected. The API tests include malformed requests, origins, archive tampering/capacity and reconnect-without-fresh-quote behavior. These results are host/browser evidence only, not native MT5 compilation, broker-contract or strategy-quality evidence.
+
+The regression runner includes this integration checker alongside all previous suites. The final run and preservation results are recorded in the project record. FastAPI/Starlette dependency deprecation warnings are reported, not hidden.
+
+## Developer reproduction — not a new owner task
+
+Tested platform: Linux sandbox, Python 3.13, g++ with UBSan, Node/npm and Chromium with its Linux system dependencies. Existing `Backend/requirements-auth-test.txt` and `Frontend/package-lock.json` provide the dependency baseline. No Windows installation/launcher, native MQL compilation or executable handoff is implied. Run commands separately from the repository root in an already provisioned development environment:
+
+```sh
+python3.13 -B EA/Tests/IntegratedPaper/build_kernel.py
+```
+
+```sh
+npm --prefix Frontend run build:paper
+```
+
+```sh
+PYTHONPATH=Backend python3.13 -m app.paper_system --kernel .paper-build/paper-kernel --archive LocalData/PaperSystem/experiments.sqlite3
+```
+
+The local service defaults to loopback port 5188. The Arena preview uses an explicitly configured `0.0.0.0` listener for its proxy and a disposable synthetic archive. Generated builds, kernels, dependencies and SQLite are ignored by Git; recreate them from source rather than transferring local runtime state.
+
+Verification commands, also separately:
+
+```sh
+python3.13 -B EA/Tests/run_offline_checks.py
+```
+
+```sh
+npm --prefix Frontend run test:paper
+```
+
+```sh
+npm --prefix Frontend run test:paper-browser
+```
+
+The browser runner compiles a temporary kernel and serves a disposable database on loopback port 5198. It does not use the preview archive or any terminal.
+
+## Work still required for the full requested system
+
+1. **Operational native lifecycle integration:** connect the retained snapshot/owner/audit/history protocol to a native runtime; trusted context/generation/floor allocation, writer exclusion, authenticated archive roots, bounded I/O and independent recovery/management. The earlier durable helpers are not wired into this Paper kernel. Replaying a saved experiment is not account continuity or restoration of authority.
+2. **Specified intelligence and validation:** actual H1/M5/M3/M1 decision pipeline, multi-timeframe/session/news/market-quality integration, evidence-backed selection/probability/calibration and strategy evaluation. The one-second breakout fixture does not fulfill these requirements.
+3. **Broker-aware protection/execution:** verified ten-symbol contract/session/lot/cost/margin behavior; persistent verified broker-day handling; native independent protection, execution/reconciliation, pending/partial/uncertain outcomes and all required race/failure paths. Synthetic outcomes must never become broker confirmations.
+4. **Production control/data boundary:** authenticated native/dashboard command acknowledgement and effective-state bridge, deployment/security/recovery/retention/observability and Windows packaging. This anonymous experiment service must not be promoted into that role.
+5. **Required evidence:** operator-gated MetaEditor/MT5 verification and staged shadow/demo tests, qualified performance/robustness/latency results and readiness review. No synthetic test signs off any stage.
+
+The supplied `EA/Experts/TickframeFoundation.mq5` remains unchanged, returns `INIT_FAILED` and has an empty tick handler. T0–T2/T7, D-007 and demo G1/G2/G3 remain unchanged. No terminal reads, automated probes, EX5 execution, broker orders, live funding, purchase, deployment, GitHub push or stage sign-off occurred in this milestone. No risk-setting change or new owner command is requested.

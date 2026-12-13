@@ -10,6 +10,24 @@ must not be substituted for those deliverables or broker evidence.
 [Completion handoff and remaining work](CompletionHandoff.md) summarises the finished offline batch
 without claiming the complete trading system or native evidence is finished.
 
+## Newest integration: working supplied-fiction Paper application
+
+The [integrated Paper report](IntegratedPaperChecks.md) is the current application/evidence reference.
+Native-source supplied ticks -> completed bars/features -> entry gates -> no-send intents -> synthetic
+positions/protection -> returned dashboard state now work end to end. Off/selection/restart/uncertainty,
+fault controls and hashed experiment replay are available in a responsive UI, not separate notebooks.
+
+Final verification: 64 integration assertions, 8/8 compiling mutations, 44 new API tests, 2 new input
+unit tests and 5 Chromium flows passed. The full preserved regression passed 986 offline tests,
+5 scaffold guards, 14 script checkers and 284 Backend tests; old frontend tests also passed (15 + 4).
+Two existing dependency deprecation warnings remain. Frozen deliverables and earlier tracked native
+headers/scaffold/supplied handoff payloads are unchanged.
+
+This portable host is not MetaEditor/MT5 evidence. It does not wire the durable lifecycle owner/audit
+history into an operational native EA, implement the qualified H1/M5/M3/M1 stack, or supply verified
+contracts, broker execution, an authenticated production command bridge or readiness validation.
+These remain coding/integration work as well as evidence tasks. No stage/gate is signed off.
+
 ## Latest reconciliation and continuation
 
 Read and safely applied the three attached handoff documents against the newer workspace.

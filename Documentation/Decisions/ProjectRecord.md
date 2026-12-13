@@ -569,3 +569,46 @@ segmentation/retention/backup, mandatory lifecycle integration and native Window
 No terminal/account/quote/broker/order/`.ex5`/purchase/deployment/GitHub action occurred. No risk setting,
 T0–T2/T7, D-007, demo G1/G2/G3 or stage sign-off changed. Safe source work needs no new owner task or
 credential. The complete trading system remains unfinished and must not be deployed.
+
+
+## Integrated native-source Paper workbench — end-to-end application milestone
+
+Responded to the owner's request to stop shipping isolated helpers by delivering one usable
+supplied-fiction application: native-source quote aggregation/features -> decision/risk gates ->
+no-send intent lifecycle -> synthetic positions/stops/accounting -> responsive dashboard/control ->
+experiment save/hash/replay. See the [delivery and remaining-work report](../Testing/IntegratedPaperChecks.md).
+The React UI includes ten instruments, Overview/Intelligence/Journal/Experiments, Off/Paper and context
+controls, bounded fault scenarios and mobile selection. FastAPI invokes a fixed UBSan-enabled portable
+executable, not a Python trading-engine replacement; anonymous synthetic archives are bounded to 32.
+
+Final verification executed on the delivered source:
+- Integrated kernel **64 assertions passed**, **8/8 compiling mutations detected**.
+- **44** new API/native/archive tests passed; full Backend suite **284 passed** with two dependency
+  deprecation warnings (FastAPI telemetry and Starlette test client).
+- Preserved **986** offline unit tests / 23 suites and **5** supplied scaffold static guards passed;
+  regression runner now executes **14** script checkers, including the new integration checker.
+- React production build passed; **2** new exact-cent input tests, **5** Chromium end-to-end flows and
+  earlier frontend **15 + 4** tests passed. Desktop/mobile screenshots inspected. Browser launch
+  dependencies were installed only in the ephemeral sandbox. An initial accessible-name locator
+  mismatch was corrected with explicit UI aria labels; those failures are not counted as passes.
+- Review found reconnect could otherwise permit a stale-mark manual close. Native exit/entry checks
+  now require the instrument's fresh experiment timestamp; explicit native/API regression covers
+  reconnect-without-a-new-quote. Restart also clears feature display values, not just warmup flags.
+- **18/18** frozen deliverable digests passed. All tracked pre-integration native `.mqh` files and the
+  scaffold match baseline `35ce822`; three supplied handoff payloads match byte for byte. No frozen
+  artifact or prior implementation was replaced.
+
+The live preview runs the current rebuilt kernel, API and frontend with a fresh disposable synthetic
+archive. Generated executables/builds/SQLite/screenshots are not committed. Developer reproduction is
+Linux-only evidence, not a tested Windows installation or MetaEditor result. No EX5 was generated or
+executed. A separate empty native type-check fixture is source only and has not been run in MT5.
+
+This does **not complete the trading product**. Native durable owner/audit/history integration,
+trusted context/floor management, qualified multi-timeframe intelligence, verified contract-aware
+execution/protection/day handling, authenticated dashboard bridge, packaging and staged validation
+remain. Safe implementation work is still available and is not falsely attributed wholly to operator
+blockers. Synthetic restart and SQLite experiment replay do not implement durable account recovery.
+The 1% fictional sizing goal does not change the 10% individual ceiling; 40% aggregate/70% margin,
+40% daily peak drawdown and 16× day-start target remain. No terminal/account/quote collection, broker
+order, live funding, purchase, deployment or GitHub push occurred. No T0–T2/T7, D-007, demo G1/G2/G3,
+risk approval or stage sign-off changed. No new owner command or credential is requested.

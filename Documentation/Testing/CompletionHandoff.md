@@ -1,6 +1,26 @@
 # Tickframe — completion handoff
 
-## Final status of this work batch
+## Newest handoff — integrated Paper workbench
+
+A functioning [native-source Paper application](IntegratedPaperChecks.md) now supersedes the earlier
+standalone-only application status. It integrates supplied quotes/features, decisions/risk, no-send
+intents, synthetic positions, independent management, dashboard controls and saved-experiment replay.
+The running Arena preview is named **Tickframe Paper workbench**. It is not a broker application.
+
+Final checks: 64 new native-source assertions / 8 compiling mutations; 44 new API tests; React build;
+2 new input tests and 5 browser flows. Full preserved regression: 986 offline tests + 5 scaffold guards,
+14 script checkers and 284 Backend tests; earlier frontend 15 + 4 tests passed. Two dependency warnings
+remain. All 18 frozen deliverable hashes, earlier tracked native headers/scaffold and three supplied
+handoff documents are unchanged.
+
+**The complete project is still unfinished.** In particular, prior durable native lifecycle helpers
+are not connected to this kernel, the specified qualified intelligence/production control bridge is
+not delivered, and broker-aware execution/protection and staged native/demo validation remain. The
+linked report lists the gaps; they are not described as only owner-side blockers. No terminal action,
+credential, order, risk change or gate approval is requested. The earlier handoff below remains a
+historical record of its own batch, not a claim that the new UI lacks browser verification.
+
+## Earlier offline-foundation handoff — historical work batch
 
 **The current offline foundation/persistence source is regression-tested. The full trading system is not complete, not demo-order ready and not live ready.** There is still substantial permitted source work; the project is not being described as wholly blocked on the owner.
 

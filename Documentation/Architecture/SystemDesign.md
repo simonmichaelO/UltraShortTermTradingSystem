@@ -89,3 +89,21 @@ Use SQLite migrations and transactional writes behind a persistence layer. The v
 - Buffer ticks in bounded batches. Checkpoint critical protection state independently of the database and write decisions with deduplicating IDs. Treat every *evaluated candidate* (not every quote) as an auditable row. Rebuild dashboard state from reconciled broker events after an outage.
 - Keep one year of detailed ticks with observed-coverage metadata; accumulate and backfill only when broker data are available. Benchmark bulk-ingest storage, using partitioned tick chunks and SQLite metadata if measured throughput calls for it. Archive older chunks with compression, checksums and a tested restore. Keep decision/trade/strategy/account records indefinitely subject to capacity and backups. Report disk pressure, data loss or retention gaps; never silently pretend history exists. If safety/audit data cannot be persisted, keep protection running and disallow new entries until safe.
 - Use tested encrypted backups, including a transactionally consistent database snapshot. A private repo is for source and clean fixtures, not broker quotes, account records, logs, backups or secrets.
+
+
+## Implemented supplied-fiction integration boundary
+
+The [integrated Paper workbench](../Testing/IntegratedPaperChecks.md) executes reviewed `.mqh` source
+in a fixed C++17 compatibility host. The native-source kernel owns its synthetic quote aggregation,
+features, entry gates, integer-unit sizing, no-send intent ledger, positions, stops and day latches.
+FastAPI accepts bounded experiment descriptions and invokes only that fixed executable; React
+renders returned snapshots and requests synthetic transitions. An acknowledged API response is not a
+broker acknowledgement. A SQLite experiment plus deterministic replay is not durable native account
+recovery, and its result/source hashes are not authenticated archive roots.
+
+The runtime is deliberately separate from `TickframeFoundation.mq5`, which remains non-runnable.
+Prior durable owner/snapshot/audit/history modules are preserved but not wired into this kernel.
+One-second breakout fixtures and fictional fees/contracts are integration inputs, not qualified
+H1/M5/M3/M1 intelligence or account specifications. Operational EA ownership, independent native
+management/recovery, authenticated commands and verified broker execution remain requirements.
+No new deployment or stage authority is conferred by this application.
