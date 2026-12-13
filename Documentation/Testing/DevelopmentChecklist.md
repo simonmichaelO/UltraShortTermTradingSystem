@@ -6,6 +6,9 @@
 supplied-fact account classification, exact-name selection and supplied-tick aggregation.
 [S2-04 recovery/events scaffolding](Stage2RecoveryAndEventsChecks.md) adds supplied-checkpoint
 validation and an in-memory event FIFO, not crash-consistent native persistence.
+[S2-05 no-send intents/lifecycle](Stage2IntentLifecycleChecks.md) adds proposal bookkeeping and
+sticky storage/audit prerequisite gates, with independent management eligibility. It is not an
+execution adapter, a protection loop or durable cold-process recovery.
 The [authoritative risk arithmetic baseline](RiskLimitsChecks.md) resolves future-code policy
 values, not the persistent Stage 5 enforcement. These are portable-tested helpers only;
 Stage 2 and Stage 5 remain unsigned and no operator gate is bypassed.

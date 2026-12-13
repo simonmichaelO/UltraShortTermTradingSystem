@@ -391,3 +391,39 @@ headers and supplied patch payloads remain unchanged. No frontend/browser rerun 
 No terminal, broker, order, deployment or hosting action occurred. No `.ex5` ran, no risk limit changed
 and no stage gate was signed off. T0–T2, T7 and D-007 remain unchanged. Next safe work is the non-sending
 intent interface and lifecycle/storage fault-latch integration. No new owner action is needed for it.
+
+
+## S2-05 — no-send intent interface and lifecycle fault coordination
+
+Implemented `UstsNoSendIntents.mqh` and `UstsFoundationLifecycle.mqh` as separate source-only helpers.
+No existing native header or non-runnable scaffold was replaced. The proposal ledger binds scope,
+environment, config and context; it uses a supplied monotonic ID floor, keeps retired IDs, refuses
+duplicates/capacity exhaustion, and preserves outstanding rows across in-memory restart. Receipts
+never settle requests. Outcomes are explicitly simulated-only; cancellation settlement does not
+settle its parent. No fill, position, stop, cancellation or real risk release can be inferred.
+
+The coordinator records local modes but offers no live authorisation. Its only pass is permission to
+record a Paper entry proposal, subject to storage, audit, existing recovery, outstanding-intent and
+single-instrument prerequisites. Mode toggles/successful later results cannot heal storage faults.
+Storage callbacks bind scope/environment/config/context/attempt/generation. Restart sets Off, withdraws
+proofs, preserves pending storage and retains undrained audit data. A drained healthy queue may rebind
+only by recording and separately acknowledging its new-context restart event. Fault repair remains
+explicit future work. Management eligibility is not conditioned on entry gates; it is not an actual
+position-management loop or automatic emergency-action policy.
+
+[Exact contracts and limitations](../Testing/Stage2IntentLifecycleChecks.md): 235 source assertions,
+31 joined storage/lifecycle assertions and 14/14 additional mutations passed. The joined test feeds
+actual existing adapter failure results through the new coordinator over its fault-model file API.
+Full regression passed: 986 offline + 5 unchanged static scaffold tests, old native 46/59/66, mirrors
+94/79, Backend 240; exact-source total **1,529**, mutations **58/58**. One existing telemetry dependency
+warning remains. The first full run stopped at Backend collection because ephemeral dependencies were
+absent; restored the unchanged `Backend/requirements-auth-test.txt` and reran the complete suite.
+No tests were weakened or removed. Native type-check handoff is empty and has not run or compiled in
+MetaEditor. Frontend/browser checks were not rerun for this native-only increment.
+
+The new ledger/flags/counters are memory-only and not in the daily checkpoint codec. Constructors
+must not be used to erase production state. Next safe work is a separately versioned durable
+intent/lifecycle journal and cold-process recovery with trusted context/ID floors. This does not
+sign off Stage 2, supply broker verification, change risk limits, unlock T7/D-007/order gates, or
+alter the supplied scaffold. No terminal access, order, native EA execution, deployment or hosting
+purchase occurred. No new owner action is required for the next source-level work.

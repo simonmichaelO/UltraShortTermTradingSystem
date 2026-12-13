@@ -35,6 +35,19 @@ rejected all 60 strict truncations and retained the older generation unchanged. 
 Windows/MT5 filesystem, power-loss, locking or latency proof. The adapter is not wired into any EA.
 All earlier native headers and the three supplied handoff payloads remain unchanged.
 
+## Latest continuation: no-send intents and lifecycle fault coordination
+
+Added [S2-05 proposal ledger/lifecycle helpers](Stage2IntentLifecycleChecks.md), separate from the
+non-runnable scaffold. They retain unresolved no-send records/IDs across in-memory restarts, separate
+receipts from simulated outcomes, refuse live modes and gate Paper proposal recording on explicit
+recovery/storage/audit/selection prerequisites. Management eligibility has no entry-gate dependency.
+Storage failures and undrained audit faults cannot be erased by mode toggles or a later successful result.
+
+235 native-source assertions plus 31 joined storage/lifecycle assertions passed; 14 additional
+mutations were caught. The ledger/flags are still memory-only; full cold-process recovery and durable
+intent/lifecycle journalling are not implemented. No real broker outcome, fill, stop or released risk
+can be established by these helpers.
+
 ## Completed foundation work
 
 1. Added the account detector's synthetic compile-only probe.
@@ -57,6 +70,9 @@ All earlier native headers and the three supplied handoff payloads remain unchan
     extended the regression runner without weakening earlier tests.
 12. Added `EA/Include/USTS/Recovery/UstsCheckpointStore.mqh`, six files under
     `EA/Tests/Stage2CheckpointStore/`, storage evidence documentation and runner integration.
+13. Added `EA/Include/USTS/Execution/UstsNoSendIntents.mqh`,
+    `EA/Include/USTS/Recovery/UstsFoundationLifecycle.mqh`, four files under
+    `EA/Tests/Stage2IntentLifecycle/`, S2-05 evidence documentation and runner integration.
 
 ### Files changed
 
@@ -86,8 +102,8 @@ All earlier native headers and the three supplied handoff payloads remain unchan
 | Existing portable native checks | 46 / 59 / 66 passed | Not a new MetaEditor build |
 | Account mirror + probe structure | 94 passed | Not exact-source execution by itself |
 | Instrument mirror + structure | 79 passed | Not actual broker mappings |
-| Exact-source C++ fixture assertions | Foundation 814 + codec 251 + storage 198: **1,263 passed** | Not MQL5 runtime equivalence |
-| Deliberate safety mutations | Foundation 28/28 + codec 8/8 + storage 8/8: **44/44 caught** | Not exhaustive verification |
+| Exact-source C++ fixture assertions | Existing 1,263 + intent/lifecycle 235 + joined storage 31: **1,529 passed** | Not MQL5 runtime equivalence |
+| Deliberate safety mutations | Existing 44/44 + intent/lifecycle 14/14: **58/58 caught** | Not exhaustive verification |
 | Storage host-process exercise | Two writes, separate-process reopen; 60 truncations, ambiguous partial and missing exact generation refused | Not native Windows/MT5 durability or timing |
 | Supplied compile-only scaffold source guards | **5 passed**, exact supplied tests unchanged | Static text only; scaffold not compiled |
 | Frontend node-only tests, including replay | **19 passed**, rerun during reconciliation | Browser proof not rerun |
@@ -103,14 +119,14 @@ Reproduce: `python3.13 -B EA/Tests/run_offline_checks.py`, from the repo root wi
 g++ and `Backend/requirements-auth-test.txt` dependencies installed. Details and individual
 commands: [foundation evidence](Stage2FoundationChecks.md), [risk evidence](RiskLimitsChecks.md),
 and [recovery/events evidence](Stage2RecoveryAndEventsChecks.md),
-and [codec evidence](Stage2CheckpointCodecChecks.md), and [storage evidence](Stage2CheckpointStoreChecks.md).
+and [codec evidence](Stage2CheckpointCodecChecks.md), [storage evidence](Stage2CheckpointStoreChecks.md), and [intent/lifecycle evidence](Stage2IntentLifecycleChecks.md).
 
 ## Incomplete work, in roadmap order
 
 | Stage | Honest state / required completion |
 |---|---|
 | 1 — feasibility/preparation | Account-specific specifications, broker clock/day/session evidence, permissions and hedging verification remain open. |
-| 2 — native EA foundation | Helpers partially implemented. Event FIFO and supplied-checkpoint recovery helpers now exist. Checkpoint file adapter source now exists with mocked/host tests only. Still needs native storage verification, durable log writer, trusted catalogue/floor and actual restart recovery, non-sending order interface, integration shell/production EA entry point, bounded per-symbol terminal ingestion, lifecycle/context handling and MetaEditor compile evidence. |
+| 2 — native EA foundation | Helpers partially implemented. Event FIFO and supplied-checkpoint recovery helpers now exist. Checkpoint file adapter source now exists with mocked/host tests only. Still needs native storage verification, durable log writer, trusted catalogue/floor and actual restart recovery, a durable complete intent/lifecycle journal, integration shell/production EA entry point, bounded per-symbol terminal ingestion, lifecycle/context handling and MetaEditor compile evidence. |
 | 3 — intelligence + shadow | Independent intelligence engines, explainable scoring, strategy/regime selection, higher-timeframe inputs and native no-send shadow integration remain to implement and validate. |
 | 4 — execution | Existing synthetic reducers are reference evidence, not a production adapter. Native simulated execution/reconciliation must precede any permission-gated broker testing. |
 | 5 — risk/protection | Arithmetic baseline exists; native whole-account enforcement, persistent daily latches/peak, manual positions, stop protection, unresolved outcomes and emergency-policy integration remain. |
@@ -122,12 +138,12 @@ and [codec evidence](Stage2CheckpointCodecChecks.md), and [storage evidence](Sta
 
 ## Blockers versus safe work
 
-**Safe work remains and is not being presented as operator-blocked:** non-sending intent interfaces, lifecycle fault-latch integration and portable fault tests. S2-04
-now supplies an event FIFO, checkpoint validator/codec and file-adapter source; native Windows
-crash consistency and nonblocking integration remain unverified. Highest-priority next increment:
-**non-sending intent interface and lifecycle fault-latch coordinator**, preserving management eligibility
-and preventing storage failures or restarts from authorising entries.
-No need for broker credentials or a hosting purchase to build these.
+**Safe work remains and is not being presented as operator-blocked:** a versioned intent/lifecycle
+snapshot or journal, trusted cold-restart context/ID floors and fault-injection tests. The no-send
+proposal/lifecycle source is now implemented, but only in-memory restart is proved. Highest-priority
+next increment: **durable complete intent/lifecycle state and cold-process recovery**, separate from
+the existing daily checkpoint codec. Native Windows crash consistency and safe scheduling remain
+unverified. No broker credentials or hosting purchase are needed for that source work.
 
 **Cannot be completed here:** native MetaEditor compilation; actual terminal/account observations;
 applicable broker-use permission; real session/day-transition verification; permission-gated

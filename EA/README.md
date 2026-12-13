@@ -75,3 +75,12 @@ The [native storage adapter and fault tests](../Documentation/Testing/Stage2Chec
 add generation-specific local save/load source and separate mock/host-file tests. This adapter is
 not wired to any EA. Readback checks are not Windows/MT5 durability, power-loss or latency proof.
 The compile-only foundation and operator gates remain unchanged; never attach or run its `.ex5`.
+
+
+## No-send intents and local lifecycle
+
+The [S2-05 source/evidence](../Documentation/Testing/Stage2IntentLifecycleChecks.md) adds a bounded
+in-memory proposal ledger and Paper-only proposal coordinator. Receipts are not settlements; storage
+faults block candidacy; restarts retain unresolved records and withdraw proofs. On/Auto remain
+unavailable for entries. Management eligibility remains independent, but no position-protection loop
+or actual broker action is implemented. Durable intent/lifecycle snapshots remain outstanding.

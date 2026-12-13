@@ -43,10 +43,11 @@ def main():
         "Stage2Foundation/check_native_sources.py",
         "Stage2CheckpointCodec/check_checkpoint_codec.py",
         "Stage2CheckpointStore/check_checkpoint_store.py",
+        "Stage2IntentLifecycle/check_intent_lifecycle.py",
     ):
         run(TESTS / relative)
     run("-m", "pytest", "Backend", "-q")
-    print(f"\nOFFLINE_VERIFY PASS: {suites} offline unittest suites, foundation static suite, 8 script checks, Backend pytest.")
+    print(f"\nOFFLINE_VERIFY PASS: {suites} offline unittest suites, foundation static suite, 9 script checks, Backend pytest.")
     print("Synthetic/portable evidence ONLY. Not MetaEditor, broker or browser verification.")
 
 
