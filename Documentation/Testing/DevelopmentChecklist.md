@@ -8,7 +8,11 @@ supplied-fact account classification, exact-name selection and supplied-tick agg
 validation and an in-memory event FIFO, not crash-consistent native persistence.
 [S2-05 no-send intents/lifecycle](Stage2IntentLifecycleChecks.md) adds proposal bookkeeping and
 sticky storage/audit prerequisite gates, with independent management eligibility. It is not an
-execution adapter, a protection loop or durable cold-process recovery.
+execution adapter or a protection loop.
+[TFLS1 snapshot/cold-restore source](Stage2LifecycleSnapshotChecks.md) now preserves explicitly saved
+state across separate host processes with authority revoked; 1,068 additional assertions and 16/16
+mutations passed. Automatic commit-before-ack lifecycle persistence, trusted context/floor ownership,
+an independent audit writer and native Windows storage verification remain open.
 The [authoritative risk arithmetic baseline](RiskLimitsChecks.md) resolves future-code policy
 values, not the persistent Stage 5 enforcement. These are portable-tested helpers only;
 Stage 2 and Stage 5 remain unsigned and no operator gate is bypassed.

@@ -427,3 +427,37 @@ intent/lifecycle journal and cold-process recovery with trusted context/ID floor
 sign off Stage 2, supply broker verification, change risk limits, unlock T7/D-007/order gates, or
 alter the supplied scaffold. No terminal access, order, native EA execution, deployment or hosting
 purchase occurred. No new owner action is required for the next source-level work.
+
+
+## Stage 2 — separate lifecycle snapshots and cold-process restore
+
+Added TFLS1 codec/retained-state validation and generation-specific local-file adapter source in
+`UstsLifecycleSnapshot.mqh` / `UstsLifecycleSnapshotStore.mqh`. Existing native headers, TFCP1 and the
+non-runnable scaffold remain unchanged. A snapshot retains daily high-water/latches, all proposal
+identities/rows/simulated outcomes, storage pending/attempt/faults and audit FIFO/sequences/faults.
+A supplied previous snapshot comparison prevents regressing identities/counters/faults or rewriting
+overlapping audit records. Exact-generation reads refuse partial ambiguity and do not guess a fallback.
+
+Cold restore needs a newly constructed target, trusted scope/config/provenance and snapshot/context/
+ID/checkpoint floors plus a strictly advanced context. It starts Off, deselected/unmapped, disconnected,
+unreconciled and storage/checkpoint-unverified. Non-final proposals remain unresolved, pending storage
+becomes faulty and old-context audit rows remain pending. No live authority or broker outcome is restored.
+No automatic lifecycle persistence, durable transition acknowledgement or audit append is implied by
+an explicit snapshot save. External single-writer/trusted-floor ownership remains a prerequisite;
+Adler-32/readback is not authentication or native Windows power-loss/crash-consistency evidence.
+
+[Evidence and limitations](../Testing/Stage2LifecycleSnapshotChecks.md): 914 pure + 154 adapter assertions,
+16/16 additional compiling mutations caught, separate host writer/reader processes, independent zlib
+bytes and 174 strict truncations/partial ambiguity/missing exact-generation refusals. Older file bytes
+are unchanged. Full regression passed: 986 offline + 5 supplied static tests, 10 script checkers,
+Backend 240 with one existing telemetry dependency warning. Cumulative exact-source assertions 2,597,
+mutations 74/74. An initial Backend collection failure from missing ephemeral FastAPI dependencies
+was resolved by restoring the unchanged requirements, followed by a successful full rerun. Frozen
+digests 18/18, supplied payloads 3/3 and all previous native headers remain exact. No current browser
+or MetaEditor evidence is claimed; the new native compile handoff is empty and unexecuted.
+
+Next safe work is a non-authorising commit-before-ack lifecycle owner with trusted generation/context/
+floor handling and crash-window tests, then an independent durable audit writer. No owner action is
+needed for offline source work. No terminal/broker/order/`.ex5`/deployment/GitHub action occurred and no
+risk policy changed. T0–T2/T7, D-007, demo G1/G2/G3 and stage sign-offs remain unchanged. The complete
+trading system remains unfinished and must not be deployed.

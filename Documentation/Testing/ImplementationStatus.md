@@ -20,7 +20,7 @@ Continued in a separate module with the [bounded checkpoint codec](Stage2Checkpo
 canonical ASCII, safe integer parsing, latch preservation and accidental-corruption detection.
 251 portable assertions passed, including truncated/corrupted payloads and signed-long limits;
 8/8 deliberate codec mutations were caught. The codec performs no file I/O or authentication.
-Native disk storage and true restart recovery remain incomplete.
+At that increment, native disk storage and true restart recovery remained incomplete; see the later continuations below.
 
 ## Latest continuation: native checkpoint storage adapter source
 
@@ -44,9 +44,23 @@ recovery/storage/audit/selection prerequisites. Management eligibility has no en
 Storage failures and undrained audit faults cannot be erased by mode toggles or a later successful result.
 
 235 native-source assertions plus 31 joined storage/lifecycle assertions passed; 14 additional
-mutations were caught. The ledger/flags are still memory-only; full cold-process recovery and durable
-intent/lifecycle journalling are not implemented. No real broker outcome, fill, stop or released risk
+mutations were caught. At that increment the ledger/flags were memory-only; full cold-process recovery
+and durable intent/lifecycle journalling were not implemented. No real broker outcome, fill, stop or released risk
 can be established by these helpers.
+
+## Latest continuation: saved lifecycle snapshots and cold-process recovery
+
+Added [TFLS1 snapshot codec, exact-generation storage and cold restore](Stage2LifecycleSnapshotChecks.md),
+separately versioned from TFCP1. Explicit saves preserve proposal rows/outcomes, storage attempts/pending/
+faults, audit FIFO/sequences/faults and known daily peak/latches. Cold restore advances context and starts
+Off, deselected/unmapped, disconnected, unreconciled and storage/checkpoint-unverified. No authorisation
+is restored, and existing target facts cannot be overwritten by a cold restore.
+
+914 pure plus 154 adapter assertions and 16/16 additional mutations passed. Separate sandbox-host
+writer/reader processes proved saved-state recovery; 174 strict truncations, ambiguous partial and
+missing exact-generation loads refused without changing the older file. Native MT5/Windows crash
+consistency is unverified. No EA invokes this adapter; automatic transition persistence, a trusted
+floor/context owner and an independently durable audit writer remain unimplemented.
 
 ## Completed foundation work
 
@@ -73,6 +87,8 @@ can be established by these helpers.
 13. Added `EA/Include/USTS/Execution/UstsNoSendIntents.mqh`,
     `EA/Include/USTS/Recovery/UstsFoundationLifecycle.mqh`, four files under
     `EA/Tests/Stage2IntentLifecycle/`, S2-05 evidence documentation and runner integration.
+14. Added separate lifecycle snapshot/adapter headers, five files under
+    `EA/Tests/Stage2LifecycleSnapshot/`, snapshot evidence and the tenth script checker.
 
 ### Files changed
 
@@ -102,9 +118,9 @@ can be established by these helpers.
 | Existing portable native checks | 46 / 59 / 66 passed | Not a new MetaEditor build |
 | Account mirror + probe structure | 94 passed | Not exact-source execution by itself |
 | Instrument mirror + structure | 79 passed | Not actual broker mappings |
-| Exact-source C++ fixture assertions | Existing 1,263 + intent/lifecycle 235 + joined storage 31: **1,529 passed** | Not MQL5 runtime equivalence |
-| Deliberate safety mutations | Existing 44/44 + intent/lifecycle 14/14: **58/58 caught** | Not exhaustive verification |
-| Storage host-process exercise | Two writes, separate-process reopen; 60 truncations, ambiguous partial and missing exact generation refused | Not native Windows/MT5 durability or timing |
+| Exact-source C++ fixture assertions | Existing 1,529 + snapshot codec/restore 914 + adapter 154: **2,597 passed** | Not MQL5 runtime equivalence |
+| Deliberate safety mutations | Existing 58/58 + snapshot 16/16: **74/74 caught** | Not exhaustive verification |
+| Storage host-process exercises | Daily checkpoint: 60 strict truncations; lifecycle snapshot: 174. Both use separate writer/reader processes and refuse partial ambiguity/missing exact generation | Not native Windows/MT5 durability or timing |
 | Supplied compile-only scaffold source guards | **5 passed**, exact supplied tests unchanged | Static text only; scaffold not compiled |
 | Frontend node-only tests, including replay | **19 passed**, rerun during reconciliation | Browser proof not rerun |
 | Frozen deliverable digests | 18/18 OK | Transfer integrity only |
@@ -119,14 +135,14 @@ Reproduce: `python3.13 -B EA/Tests/run_offline_checks.py`, from the repo root wi
 g++ and `Backend/requirements-auth-test.txt` dependencies installed. Details and individual
 commands: [foundation evidence](Stage2FoundationChecks.md), [risk evidence](RiskLimitsChecks.md),
 and [recovery/events evidence](Stage2RecoveryAndEventsChecks.md),
-and [codec evidence](Stage2CheckpointCodecChecks.md), [storage evidence](Stage2CheckpointStoreChecks.md), and [intent/lifecycle evidence](Stage2IntentLifecycleChecks.md).
+and [codec evidence](Stage2CheckpointCodecChecks.md), [storage evidence](Stage2CheckpointStoreChecks.md), and [intent/lifecycle evidence](Stage2IntentLifecycleChecks.md), and [snapshot evidence](Stage2LifecycleSnapshotChecks.md).
 
 ## Incomplete work, in roadmap order
 
 | Stage | Honest state / required completion |
 |---|---|
 | 1 — feasibility/preparation | Account-specific specifications, broker clock/day/session evidence, permissions and hedging verification remain open. |
-| 2 — native EA foundation | Helpers partially implemented. Event FIFO and supplied-checkpoint recovery helpers now exist. Checkpoint file adapter source now exists with mocked/host tests only. Still needs native storage verification, durable log writer, trusted catalogue/floor and actual restart recovery, a durable complete intent/lifecycle journal, integration shell/production EA entry point, bounded per-symbol terminal ingestion, lifecycle/context handling and MetaEditor compile evidence. |
+| 2 — native EA foundation | Helpers partially implemented. Event FIFO and supplied-checkpoint recovery helpers now exist. Checkpoint file adapter source now exists with mocked/host tests only. Still needs native storage verification, durable log writer, trusted catalogue/floor and native restart recovery, an automatic commit-before-ack lifecycle owner, integration shell/production EA entry point, bounded per-symbol terminal ingestion, lifecycle/context handling and MetaEditor compile evidence. |
 | 3 — intelligence + shadow | Independent intelligence engines, explainable scoring, strategy/regime selection, higher-timeframe inputs and native no-send shadow integration remain to implement and validate. |
 | 4 — execution | Existing synthetic reducers are reference evidence, not a production adapter. Native simulated execution/reconciliation must precede any permission-gated broker testing. |
 | 5 — risk/protection | Arithmetic baseline exists; native whole-account enforcement, persistent daily latches/peak, manual positions, stop protection, unresolved outcomes and emergency-policy integration remain. |
@@ -138,12 +154,12 @@ and [codec evidence](Stage2CheckpointCodecChecks.md), [storage evidence](Stage2C
 
 ## Blockers versus safe work
 
-**Safe work remains and is not being presented as operator-blocked:** a versioned intent/lifecycle
-snapshot or journal, trusted cold-restart context/ID floors and fault-injection tests. The no-send
-proposal/lifecycle source is now implemented, but only in-memory restart is proved. Highest-priority
-next increment: **durable complete intent/lifecycle state and cold-process recovery**, separate from
-the existing daily checkpoint codec. Native Windows crash consistency and safe scheduling remain
-unverified. No broker credentials or hosting purchase are needed for that source work.
+**Safe work remains and is not being presented as operator-blocked:** a non-authorising owner for
+commit-before-ack lifecycle transitions, trusted context/generation/floor ownership and crash-window
+tests; an independently durable structured audit writer. Explicit TFLS1 snapshots and cold-process
+recovery are now portable-tested, but no EA automatically saves transitions. Native Windows crash
+consistency and safe scheduling remain unverified. No broker credentials or hosting purchase are
+needed for that source work.
 
 **Cannot be completed here:** native MetaEditor compilation; actual terminal/account observations;
 applicable broker-use permission; real session/day-transition verification; permission-gated

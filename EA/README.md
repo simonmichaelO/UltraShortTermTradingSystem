@@ -83,4 +83,14 @@ The [S2-05 source/evidence](../Documentation/Testing/Stage2IntentLifecycleChecks
 in-memory proposal ledger and Paper-only proposal coordinator. Receipts are not settlements; storage
 faults block candidacy; restarts retain unresolved records and withdraw proofs. On/Auto remain
 unavailable for entries. Management eligibility remains independent, but no position-protection loop
-or actual broker action is implemented. Durable intent/lifecycle snapshots remain outstanding.
+or actual broker action is implemented. Explicit saved snapshots are added separately below.
+
+
+## Lifecycle snapshots and cold restore
+
+The [TFLS1 source/evidence](../Documentation/Testing/Stage2LifecycleSnapshotChecks.md) adds a separately
+versioned complete retained-state snapshot and exact-generation file adapter. Separate host processes
+prove explicit save/load/cold restore while starting Off, deselected, disconnected and unverified.
+It is not wired into an EA and does not make every lifecycle transition durable. Trusted floor/context
+ownership, commit-before-ack integration, an independent audit writer and Windows/MT5 storage evidence
+remain outstanding. The supplied non-runnable scaffold and every operator/order gate are unchanged.
