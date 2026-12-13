@@ -1,5 +1,27 @@
 # Tickframe — completion handoff
 
+## Current handoff — native multi-engine research in the Paper application
+
+The [native decision pipeline](NativeDecisionPipelineChecks.md) now integrates closed M5 structure,
+M3 setup, M1 refinement, optional H1 and current/internal quote behavior into three research strategies.
+Eight native engine panels, immutable profile selection, attributed outcomes and the existing durable
+workspace/risk/protection path work together. Source-incompatible datasets remain preserved/frozen;
+only an explicit action creates a distinct Off dataset, retaining the former browser reference/pending
+request without resending it. A different dataset is not a repair or account reset.
+
+Final evidence: **163** native assertions / **13/13** compiling semantic mutations; **27** new API
+integration tests; **351** full Backend tests; **13** Paper unit tests / **12** Chromium flows; responsive
+production build; **986** offline + **5** scaffold guards + **16** script checkers. Two dependency
+warnings remain. The prior native Paper 64 assertions/8 mutations and workspace 8 mutations still pass.
+All prior native headers, protected scaffold, frozen deliverables and supplied handoff payloads remain
+unchanged. This is portable/Linux/browser evidence only, not native MT5 compilation.
+
+**The complete trading project remains unfinished.** Research rules are not empirical strategy
+qualification or calibrated probability. Production native lifecycle/execution/protection, authenticated
+control/telemetry, operational packaging and staged validation still require source/integration work
+and external evidence. No operator order/probe/EX5/terminal task, risk approval or stage sign-off changed.
+The earlier handoffs below describe their own historical increments, not the newest totals.
+
 ## Current handoff — durable active Paper workspace
 
 The running preview now also includes [persisted Paper continuity](PaperWorkspaceContinuityChecks.md):

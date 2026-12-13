@@ -17,6 +17,9 @@ def source():
     native.check_source((HERE/'UstsPaperSystemCompile.mq5').read_text(),[
       '#property description "Tickframe supplied-fiction integration header type-check only; never execute in MT5."',
       r'#include <USTS\Integration\UstsPaperSystem.mqh>'], {'OnStart'})
+    native.check_source((HERE/'UstsDecisionPipelineCompile.mq5').read_text(),[
+      '#property description "Tickframe supplied-data decision header type-check only; never execute in MT5."',
+      r'#include <USTS\Intelligence\UstsDecisionPipeline.mqh>'], {'OnStart'})
     modules=[];calls=set(CALLS)
     for key in ('ticks','instruments'):
         native.combine(native.CASES[key]);calls|=native.CASES[key]['calls']
@@ -31,7 +34,14 @@ def source():
     for include in INCLUDES:
         if header.count(include)!=1:raise ValueError('Unexpected includes')
         header=header.replace(include,'',1)
-    return native.CPP_SHIM+'\n'.join(modules)+header
+    decision=(EA/'Include/USTS/Intelligence/UstsDecisionPipeline.mqh').read_text()
+    decision_calls={'UstsDecisionAbs','UstsDecisionSign','UstsDecisionWidth','UstsDecisionEmptyBar','UstsDecisionEmptyInsight',
+      'UstsDecisionClearInstrument','UstsDecisionInit','UstsDecisionRestart','UstsDecisionStoreBar','UstsDecisionSupplyMinute',
+      'UstsDecisionPushQuote','UstsDecisionFrameReady','UstsDecisionAnalyse','UstsDecisionEvaluate','UstsDecisionPush','UstsDecisionEntryGate','UstsDecisionMicro'}
+    native.check_source(decision,['#ifndef USTS_DECISION_PIPELINE_MQH','#define USTS_DECISION_PIPELINE_MQH',
+      r'#include <USTS\Integration\UstsPaperSystem.mqh>','#define USTS_DECISION_BARS 32','#define USTS_DECISION_FRAMES 4','#endif'],calls|decision_calls)
+    decision=decision.replace(r'#include <USTS\Integration\UstsPaperSystem.mqh>','',1)
+    return native.CPP_SHIM+'\n'.join(modules)+header+decision
 
 def compile_kernel(output:Path,*,extra:str|None=None):
     output.parent.mkdir(parents=True,exist_ok=True)

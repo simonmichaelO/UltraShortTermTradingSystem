@@ -10,6 +10,25 @@ must not be substituted for those deliverables or broker evidence.
 [Completion handoff and remaining work](CompletionHandoff.md) summarises the finished offline batch
 without claiming the complete trading system or native evidence is finished.
 
+## Current continuation: integrated native multi-engine research
+
+The [native decision pipeline report](NativeDecisionPipelineChecks.md) is the current source/evidence
+reference. Completed M5/M3/M1 frames, optional H1, current quote measurements and completed 5/10-second
+micro-context now choose among breakout, pullback and range reversion in the working Paper application.
+The eight engine panels and attributed outcomes are native-source results, not prewritten UI fixtures.
+Old risk/protection remains mandatory and unchanged. Restart/gaps revoke readiness without re-seeding.
+
+New evidence: **163** exact-source assertions, **13/13** compiling mutations and **27** API/profile
+integration tests. Final regression: **351** Backend tests, **16** script checkers, **986** offline
+unit tests and **5** protected scaffold guards. Paper unit/browser totals are **13 / 12**, production
+build passes; two dependency warnings remain. All 19 previous native headers/scaffold and supplied
+payloads are unchanged, and frozen deliverable digests remain exact.
+
+The research hierarchy and strategy rules are implemented; empirical calibration, qualified scoring/
+probability, validated adaptation and the complete strategy requirements are **not** finished. The
+historical warmup is generated fiction, not broker data. Native account lifecycle/execution/protection,
+authenticated production bridge, packaging and staged evidence still require work. No gate is green.
+
 ## Current continuation: persisted active Paper workspace
 
 The [durable workspace](PaperWorkspaceContinuityChecks.md) is integrated into the running application:

@@ -14,7 +14,7 @@ test('native decisions, exposure, switch, Off protection and restart in real UI'
  expect(state.accepted).toBe(prior);expect(state.trades.length).toBeGreaterThan(2);expect(state.selected).toBe(1);
  state=await act(page,page.getByRole('button',{name:'↻ Restart',exact:true}));
  expect(state.requested_mode).toBe('Off');expect(state.selected).toBe(-1);expect(state.context).toBe(2);
- await page.getByRole('button',{name:'Intelligence',exact:true}).click();await expect(page.getByText('Statistical deviation',{exact:true})).toBeVisible();
+ await page.getByRole('button',{name:'Intelligence',exact:true}).click();await expect(page.getByText('Statistical intelligence',{exact:true})).toBeVisible();
  await page.screenshot({path:'test-results/paper-intelligence.png',fullPage:true});expect(errors).toEqual([]);
 });
 test('unknown result survives restart and reconciles only explicitly',async({page})=>{
@@ -118,4 +118,32 @@ test('separate dataset retains old workspace and exports verified journal',async
  const current=await (await page.request.get(`/api/paper/workspace/${identity}`)).json();expect(current.state.positions).toEqual(prior.positions);
  const download=page.waitForEvent('download');await page.getByRole('button',{name:'Export command journal',exact:true}).click();
  expect((await download).suggestedFilename()).toBe('tickframe-synthetic-command-journal.json');
+});
+
+test('native multi-engine panels use closed frames and never invent probability',async({page})=>{
+ await ready(page);const first=await act(page,page.getByRole('button',{name:'Start Paper run',exact:true}));
+ expect(first.decision_profile).toBe('multiframe_research');expect(first.win_probability).toBeNull();expect(first.history_source).toBe('supplied_fiction_24h_M1_fixture');
+ const insight=first.decision_instruments[0];expect(insight.frames.every(f=>f.closed>=6)).toBe(true);
+ await page.getByRole('button',{name:'Intelligence',exact:true}).click();
+ await expect(page.getByRole('heading',{name:'Closed-frame hierarchy',exact:true})).toBeVisible();
+ await expect(page.locator('.engine-grid .panel')).toHaveCount(8);
+ await expect(page.getByRole('heading',{name:'Attributed synthetic strategy outcomes',exact:true})).toBeVisible();
+ const after=await act(page,page.getByRole('button',{name:'+60s',exact:true}));
+ expect(after.decision_instruments[0].frames[0].last_end_msc).toBeGreaterThan(insight.frames[0].last_end_msc);
+ expect(after.decision_instruments[0].structure_high).toBe(insight.structure_high);
+ expect(after.decision_instruments[0].strategy_outcomes.reduce((n,v)=>n+v.samples,0)).toBe(after.trades.length);
+ await page.screenshot({path:'test-results/paper-native-engines.png',fullPage:true});
+});
+
+test('unavailable earlier workspace offers explicit separate dataset without silently resetting history',async({page})=>{
+ await ready(page);await act(page,page.getByRole('button',{name:'Start Paper run',exact:true}));
+ const old=await page.evaluate(()=>localStorage.getItem('tickframe.paper.workspace.v1'));
+ await page.route(`**/api/paper/workspace/${old}`,route=>route.fulfill({status:503,contentType:'application/json',body:JSON.stringify({detail:'Paper workspace frozen: source mismatch'})}),{times:1});
+ await page.reload();await expect(page.getByRole('alert')).toContainText('source mismatch');
+ expect(await page.evaluate(()=>localStorage.getItem('tickframe.paper.workspace.v1'))).toBe(old);
+ page.once('dialog',d=>d.accept());await page.getByRole('button',{name:'Start separate research dataset',exact:true}).click();
+ await expect(page.getByRole('button',{name:'Off',exact:true})).toHaveAttribute('aria-pressed','true');
+ expect(await page.evaluate(()=>localStorage.getItem('tickframe.paper.workspace.v1'))).not.toBe(old);
+ const prior=await (await page.request.get(`/api/paper/workspace/${old}`)).json();expect(prior.state.positions.length).toBeGreaterThan(0);
+ expect(await page.evaluate(()=>JSON.parse(localStorage.getItem('tickframe.paper.held-references.v1'))[0].id)).toBe(old);
 });

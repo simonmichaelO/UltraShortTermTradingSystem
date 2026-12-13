@@ -669,3 +669,74 @@ packaging and validation. Safe coding is not wholly blocked on owner-side eviden
 No terminal/account/quote collection, broker order, `.ex5` execution, live funding, purchase, migration,
 deployment, GitHub push, risk-setting change or stage sign-off occurred. T0–T2/T7, D-007 and demo G1/G2/G3
 are unchanged. No new owner command or credential is requested.
+
+
+## Native multi-engine research decision path — integrated Paper continuation
+
+Continued the owner's “finish it” directive with actual native-source decision integration rather
+than treating persistence as project completion. Added `Intelligence/UstsDecisionPipeline.mqh` without
+editing any prior native header or protected scaffold. See the [current source/evidence and gaps](../Testing/NativeDecisionPipelineChecks.md).
+
+The new profile owns bounded completed M1/M3/M5/optional-H1 data, future/duplicate/partial/gap/freshness
+refusals, current tick delta/acceleration/rate and completed 1/5/10-second context. M5 structure, M3 setup,
+M1 refinement and optional known H1 context choose breakout-continuation, trend-pullback or range-mean-
+reversion candidates. Mean/mean-absolute-deviation, true-range, structural stops, hypothetical target
+cost context and regime labels are explainable fixed research measurements. No arbitrary score can
+override a hard risk veto; no calibrated probability or evidence-backed adaptation is fabricated.
+
+Existing Paper management runs before analysis, independent of selection/mode/entry faults. The new
+wrapper only suppresses the old fixture entry evaluator, then calls the unchanged risk/intent/position
+path with temporary candidate features. Stops on existing positions never widen; unresolved outcomes
+remain reserved/unfilled. Intent/strategy attribution survives restart. Research warmup does not:
+restart/gaps clear readiness without re-generating historical bars. Partial runtime minutes are never
+promoted as complete, and invalid analysis clears a stale candidate instead of retaining its eligibility.
+
+The host supplies explicitly labelled fictional prior M1 OHLC, aggregated by the native pipeline;
+no terminal/account/history read occurs. `decision_profile` is immutable in workspace/experiment
+creation. New UI datasets default to research; the earlier six-second baseline remains explicit and
+is still the stateless API default. The Intelligence view now has four-frame hierarchy, eight actual
+engine panels and per-instrument/strategy outcome attribution; probability is explicitly null.
+
+Review corrected an ATR boundary: six true ranges require seven M5 closes, and the first true range
+uses the preceding close outside the six-bar lookback. Dedicated assertions and a compiling mutation
+cover that omission; the updated frame requirement is visible in the UI.
+
+Final executed evidence:
+- **163 exact native-source assertions passed; 13/13 compiling semantic mutations detected**, covering
+  completion/future/stale data, M5/M3/M1/optional-H1, tick/micro gates, gaps, short/long stops, independent
+  management, restart without re-seed, unresolved outcomes and shock protection. Compiler failures do
+  not count: an initially unused-variable mutation was changed to a compiling semantic inversion.
+- **27 new API/profile/workspace/archive tests passed**, including all ten selected instruments, four
+  tapes, forming-bar isolation, exact archive replay and attribution retained through service recovery.
+- Paper **13 unit tests / 12 Chromium flows** and responsive build pass. New browser cases inspect the
+  native engine hierarchy and source-incompatible-workspace handling. Desktop/mobile screenshots were
+  inspected. Earlier preview/replay JavaScript **15 + 4** tests pass.
+- Full regression **986 offline unit tests / 23 suites, 5 protected scaffold guards, 16 script checkers,
+  351 Backend tests passed**; two dependency deprecation warnings remain. The prior native Paper
+  **64 assertions / 8 mutations** and workspace **8 mutations** also remain green.
+- All **19 prior native headers**, protected scaffold and three supplied payloads remain byte-exact
+  against `15ed2d6`; all **18** frozen standalone deliverable hashes remain exact. No pinned fixture
+  or older implementation was replaced.
+
+Final relative Markdown file-link check: **600 resolved, zero broken**; whitespace checks pass.
+The historical fixture-closure wording in the checklist is explicitly scoped to that batch rather
+than falsely claiming the remaining full-system source work is wholly operator-blocked.
+
+The current preview was rebuilt/restarted against the retained workspace database and smoke-tested
+with the new native profile. Older source-bound workspaces remain frozen/preserved, not migrated,
+rewritten or reset. A startup error now offers an explicitly confirmed separate research dataset;
+old browser identity/raw pending bytes are retained in a bounded reference list, never automatically
+resent, and no server journal is deleted. This is not an anti-rollback repair or account reset.
+
+This remains **research-only supplied-fiction Paper**, not a completed trading system. Thresholds
+are hypotheses, not performance-qualified parameters. Probability calibration, validated scoring/
+adaptation/segmentation, production native lifecycle with trusted floors/audit, broker-aware execution/
+whole-account protection/day handling, authenticated production native/dashboard bridge, Windows
+packaging and staged validation/readiness still need work. Safe source work is not wholly blocked on
+the owner. The same 10/40/70%, 40% daily drawdown, 16× target and five-position default remain; the
+fictional 1% sizing goal is not the 10% ceiling. No risk setting changed.
+
+No terminal/collector/probe/account read, broker send/order, `.ex5` execution, real funding, purchase,
+data migration, deployment or GitHub push occurred. The new empty native type-check fixture is source
+only, unrun in MetaEditor/MT5. T0–T2/T7, D-007, demo G1/G2/G3 and all stage sign-offs remain unchanged.
+No new owner command or credential is requested.

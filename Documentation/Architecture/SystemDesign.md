@@ -1,6 +1,6 @@
 # System architecture — Stage 1 design
 
-**Status:** design only. See the [master specification](../MasterSpecification.md) for requirements and the [project record](../Decisions/ProjectRecord.md) for decisions, status and approvals. A [web preview](../../Frontend/README.md) uses prewritten fixtures and [read-only web status and sample-delivery APIs](../../Backend/README.md). The separate [Access Lab](../../Backend/AuthLab.md) tests password hashing, TOTP and sessions using synthetic, temporary identities only. A [separate local SQLite exercise](../Testing/SQLiteStorageChecks.md) saves only synthetic snapshots and has no web endpoint; the [Sample History preview](../Testing/SampleHistoryChecks.md) serves an independently verified copy read-only. The opt-in [Local Workspace](../Testing/LocalWorkspaceChecks.md) serves the dashboard and the same read API on one loopback origin. It reuses the existing synthetic DB; it does not replace the standalone previews. No production user store, EA, broker data, operational database or command protocol is implemented.
+**Status:** architecture reference; partial implementations are identified below. No operational/native/broker stage is signed off. See the [master specification](../MasterSpecification.md) for requirements and the [project record](../Decisions/ProjectRecord.md) for decisions, status and approvals. A [web preview](../../Frontend/README.md) uses prewritten fixtures and [read-only web status and sample-delivery APIs](../../Backend/README.md). The separate [Access Lab](../../Backend/AuthLab.md) tests password hashing, TOTP and sessions using synthetic, temporary identities only. A [separate local SQLite exercise](../Testing/SQLiteStorageChecks.md) saves only synthetic snapshots and has no web endpoint; the [Sample History preview](../Testing/SampleHistoryChecks.md) serves an independently verified copy read-only. The opt-in [Local Workspace](../Testing/LocalWorkspaceChecks.md) serves the dashboard and the same read API on one loopback origin. It reuses the existing synthetic DB; it does not replace the standalone previews. No production user store, EA, broker data, operational database or command protocol is implemented.
 
 
 **Implemented offline slice:** [Offline Replay v0.8](../Testing/OfflineReplayChecks.md) computes reproducible synthetic results in `Backend/app/replay/`, outside all MT5 pathways. It has one open position per run and a bounded local-only SQLite archive. The separate stateless Arena profile has no storage route. That offline qualification is not the native EA architecture described below.
@@ -127,3 +127,21 @@ reset. The [continuity report](../Testing/PaperWorkspaceContinuityChecks.md) rec
 Native account durability, broker-day authority, actual independent emergency management and Windows
 file/locking validation remain separate. Saved experiments open read-only, not into the active control
 context. No native operational command bridge or production authentication is added by these routes.
+
+
+### Native multi-engine research profile
+
+The [decision pipeline](../Testing/NativeDecisionPipelineChecks.md) adds reviewed pure `.mqh` logic
+for bounded M1/M3/M5/H1 completion, freshness and gap qualification, current tick/micro-context,
+structure/momentum/volatility/mean-deviation measurements and three strategy candidates. H1 is optional.
+The wrapper runs existing position management first, suppresses the old fixture entry evaluator, and
+then invokes the unchanged risk/intent/position evaluator only through the new research gates. Eight
+UI panels and attributed outcomes use native-source results. No Python decision/risk substitute,
+calibrated probability, broker contract or learned strategy is introduced.
+
+The portable host supplies explicit fictional prior M1 history; the source module itself neither
+reads nor invents broker data. Runtime forming bars never rewrite completed inputs. Restart/gaps
+invalidate frame readiness without regenerating warmup. Profiles are immutable per dataset and
+source-bound journals refuse mismatches; a separately confirmed new dataset is not an account repair.
+Empirical qualification, the complete strategy/performance/adaptation requirements and production
+native lifecycle/execution/protection/control integration remain open. No trading gate is unlocked.

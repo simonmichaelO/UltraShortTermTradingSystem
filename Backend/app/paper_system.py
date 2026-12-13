@@ -56,6 +56,7 @@ class Action(BaseModel):
 class Experiment(BaseModel):
     model_config = ConfigDict(extra='forbid', strict=True)
     scenario: Literal['trend', 'range', 'shock', 'spread'] = 'trend'
+    decision_profile: Literal['baseline', 'multiframe_research'] = 'baseline'
     seed: StrictInt = Field(default=7, ge=0, le=9999)
     initial_cents: StrictInt = Field(default=100000, ge=100, le=10000000)
     actions: list[Action] = Field(default_factory=list, max_length=64)
@@ -98,7 +99,7 @@ class NativePaper:
             # Fixed executable only; no shell, path, symbol or source supplied by clients.
             if sha256(self.executable.read_bytes()).hexdigest() != self.binary_digest:
                 raise HTTPException(503, 'Paper engine changed; restart service')
-            lines = [f'{experiment.initial_cents} {SCENARIOS.index(experiment.scenario)} {experiment.seed} {len(experiment.actions)}']
+            lines = [f'{experiment.initial_cents} {SCENARIOS.index(experiment.scenario)} {experiment.seed} {len(experiment.actions)} {int(experiment.decision_profile == 'multiframe_research')}']
             lines += [f'{ACTIONS[a.kind]} {a.value}' for a in experiment.actions]
             completed = subprocess.run([str(self.executable)], input='\n'.join(lines)+'\n', capture_output=True,
                                        text=True, timeout=6, check=False)
@@ -226,10 +227,10 @@ def create_paper_app(executable: Path, frontend_dir: Path = DIST, archive_path: 
     @app.get('/api/paper/config')
     def config():
         return {'data_source': 'synthetic_native_paper', 'kernel_sha256': kernel.digest, 'archive_available': archive is not None, 'workspace_available': workspace_path is not None,
-                'instruments': NAMES, 'scenarios': SCENARIOS, 'modes': ['Off', 'Paper'], 'order_capability': False,
+                'decision_profiles': ['baseline', 'multiframe_research'], 'instruments': NAMES, 'scenarios': SCENARIOS, 'modes': ['Off', 'Paper'], 'order_capability': False,
                 'limits': {'individual_percent': 10, 'aggregate_percent': 40, 'margin_percent': 70, 'drawdown_percent': 40,
                            'target_multiple': 16, 'positions': 5, 'intent_rows': 32, 'commands': 64, 'seconds': 1800},
-                'qualification': 'Unvalidated six-closed-bar breakout baseline; fictional contracts/costs, no probability or performance claim.'}
+                'qualification': 'Supplied-data baseline/research profiles only; no qualified strategy, calibrated probability or performance claim.'}
 
     @app.post('/api/paper/evaluate')
     async def evaluate(request: Request):

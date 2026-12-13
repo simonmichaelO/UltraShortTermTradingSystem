@@ -14,6 +14,14 @@ is now journalled before acknowledgement, survives browser/service restarts, rej
 commands, and recovers Off without losing supplied exposure or unresolved reservations. Ten Chromium
 flows and the full regression pass. This is synthetic continuity, not operational MT5 account recovery.
 
+**Newest decision implementation:** [native multi-engine research](Documentation/Testing/NativeDecisionPipelineChecks.md)
+now connects completed M5 structure, M3 setup, M1 refinement, optional H1 context and current/internal
+1/5/10-second quote analysis to three research strategies, the existing risk/protection path and
+attributed outcomes. New datasets default to this profile; the old baseline remains explicit. The
+24-hour warmup history is labelled **generated fiction**, probabilities remain unavailable and no
+strategy or trading stage is qualified by the synthetic tests. Source-incompatible older datasets
+stay preserved/frozen; an explicit separate-dataset action never silently repairs or resets them.
+
 **Preserved earlier release: Tickframe Offline Replay v0.8 · synthetic data only**
 
 **Earlier standalone build:** [Tickframe Residual Scope Week](Documentation/Testing/OfflineResidualScopeChecks.md) proves the twelve degraded conditions every other offline slice assumes, on one fictional trading week of **105 supplied facts**: a clock skew derived as `server − local` and inclusive at its own two-second edge, where an unsound skew disarms the week; a master switch in which `off` outranks a later `paper` and there is no live mode; an authorisation that is scoped, withdrawable and never inferred; an authorised restart that advances the arming context by exactly one, leaves the switch unproved and spends the reconciliation and reachability proofs; a reconciliation that must agree with the book rather than overwrite it and is the only path back to armed; an outstanding pending that blocks a second intent on its own symbol; a lost pending outcome and a lost acknowledgement that each stay unsettled rather than assumed filled; an unreachable broker that turns entries off while management stays on; a position with no proved stop that vetoes every new entry; a stop that may only tighten; a residual below its inclusive minimum or off its step that is refused rather than rounded or snapped; a confirmed high-water that never regresses and a trailing allowance that freezes the rule instead of suggesting further; and one hedge leg unwound alone, with a non-zero credit refused as netting. **123 tests**, **101/101 mutations caught** and **4 025 Chromium proofs** over a deterministic **428 431-byte** export. Every figure is supplied fiction: no real clock, acknowledgement, minimum lot, stop or hedging restriction is verified and no stage is signed off.

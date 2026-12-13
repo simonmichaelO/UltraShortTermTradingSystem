@@ -6,6 +6,16 @@ The running **Tickframe Paper workbench** now uses a persisted active workspace 
 
 **This closes a synthetic-application continuity gap, not the production native-account recovery requirement. The complete MT5 trading system is still unfinished and must not be deployed or used for orders.** The native lifecycle owner/snapshot/audit/history helpers are still not wired into an operational EA. There is no broker connection, terminal collector or sending capability.
 
+## Current profile extension
+
+The [native multi-engine research profile](NativeDecisionPipelineChecks.md) is now an immutable creation
+input carried through this same workspace journal and verified replay. Current totals are 351 Backend,
+13 Paper unit and 12 browser tests; the tables below document the earlier continuity baseline. Research
+frame readiness is revoked on recovery without re-generating history, while outcome attribution remains.
+The new source digest freezes older source-bound workspaces rather than migrating/resetting them. The
+UI offers an explicit separate-dataset action and retains old browser identity/pending bytes without
+automatic resend. Old server histories are not deleted or repaired by creating a distinct dataset.
+
 ## Implemented behavior
 
 - **Persistence before acknowledgement:** successful synthetic transitions are replayed through the fixed kernel and committed to SQLite before the API returns success. The browser stores only a workspace ID and the exact pending request, not authoritative positions or balances.

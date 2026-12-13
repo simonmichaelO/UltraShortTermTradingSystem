@@ -6,6 +6,19 @@
 
 The live preview runs the React application and FastAPI service against a fixed portable executable built from `UstsPaperSystem.mqh` and three existing native-source modules. Python does not supply an alternative strategy/risk/position engine. The executable is a C++17 compatibility host, **not an MT5 EA, EX5, or MetaEditor compilation result**.
 
+## Newest continuation: native multi-engine research profile
+
+The [native research decision report](NativeDecisionPipelineChecks.md) supersedes the earlier
+six-second-only decision path for **new browser-created** datasets. M5 structure/M3 setup/M1 refinement,
+optional H1 and current/internal quote context feed three explicit strategies; existing risk and
+protection remain mandatory. The earlier baseline is preserved as a separate immutable profile.
+Generated warmup is labelled fiction, forming bars are excluded and probability remains null.
+
+The current totals are **351 Backend**, **13 Paper unit**, **12 browser** tests, **16** regression script
+checkers plus the preserved offline/static suites. New native decision evidence is **163 assertions /
+13 compiling mutations**. Historical tables below retain their own earlier evidence counts. No native
+broker operation or empirical strategy qualification is implied.
+
 ## Current continuation: durable synthetic workspace
 
 The [workspace continuity report](PaperWorkspaceContinuityChecks.md) describes the current running
