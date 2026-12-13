@@ -45,7 +45,7 @@ export class WorkspaceClient {
  async create(fresh){
   if(this.pending)throw Error('Reconcile the unacknowledged request before creating a different workspace');
   const {scenario,seed,initial_cents}=fresh;
-  this.pending={kind:'create',body:{request_id:this.keygen(),scenario,seed,initial_cents,...(fresh.decision_profile?{decision_profile:fresh.decision_profile}:{})}};
+  this.pending={kind:'create',body:{request_id:this.keygen(),scenario,seed,initial_cents,...(fresh.decision_profile?{decision_profile:fresh.decision_profile}:{}),...(fresh.execution_profile?{execution_profile:fresh.execution_profile}:{})}};
   return this.send();
  }
  async apply(actions){

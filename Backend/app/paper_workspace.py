@@ -30,6 +30,7 @@ class CreateWorkspace(BaseModel):
     request_id: str = Field(pattern=r'^[a-f0-9]{32}$')
     scenario: Literal['trend', 'range', 'shock', 'spread'] = 'trend'
     decision_profile: Literal['baseline', 'multiframe_research'] = 'baseline'
+    execution_profile: Literal['immediate', 'supplied_lifecycle'] = 'immediate'
     seed: StrictInt = Field(default=7, ge=0, le=9999)
     initial_cents: StrictInt = Field(default=100000, ge=100, le=10000000)
 

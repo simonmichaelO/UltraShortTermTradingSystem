@@ -10,6 +10,28 @@ must not be substituted for those deliverables or broker evidence.
 [Completion handoff and remaining work](CompletionHandoff.md) summarises the finished offline batch
 without claiming the complete trading system or native evidence is finished.
 
+## Current continuation: integrated supplied-fiction execution
+
+The [execution lifecycle report](NativePaperExecutionChecks.md) supersedes earlier increment totals.
+Pending market/limit/stop requests, observed acknowledgements, up to two partial-fill children,
+cancellation/expiry, trigger improvements, uncertain replies, restart holds and a bounded explicit
+rejected-setup retry now work through the native-source Paper engine, strict API, immutable profiles,
+durable replay and Execution dashboard. Remaining quantity retains risk, margin and position slots;
+management remains independent of entry mode/selection/faults. Lost replies cannot prove never sent.
+Conflicting/unapplied reports retain bounded payloads and an unquantified-exposure hold, not a repair.
+
+Evidence: **137 native assertions / 12 compiling semantic mutations**, **39 new integration tests**;
+full regression **390 Backend / 986 offline / 5 scaffold guards / 17 script checkers**; Paper
+**14 unit / 14 Chromium tests**, responsive build passed. Two dependency warnings remain. All prior
+native headers/scaffold, frozen deliverables and supplied payloads are unchanged. New browser datasets
+default to the supplied lifecycle; API defaults remain compatible. Old datasets remain preserved/frozen.
+
+**The complete MT5 product is unfinished.** This is bounded private fiction, not broker execution,
+arbitrary real partial fills, native recovery/protection or permission to test orders. Production
+native ownership/audit/trusted floors, broker/account/day/protection work, qualified intelligence,
+authenticated bridge, packaging and staged validation still require implementation/evidence. No new
+owner action, terminal/probe/collector/EX5/order, risk change, stage sign-off or GitHub push occurred.
+
 ## Current continuation: integrated native multi-engine research
 
 The [native decision pipeline report](NativeDecisionPipelineChecks.md) is the current source/evidence

@@ -41,7 +41,16 @@ def source():
     native.check_source(decision,['#ifndef USTS_DECISION_PIPELINE_MQH','#define USTS_DECISION_PIPELINE_MQH',
       r'#include <USTS\Integration\UstsPaperSystem.mqh>','#define USTS_DECISION_BARS 32','#define USTS_DECISION_FRAMES 4','#endif'],calls|decision_calls)
     decision=decision.replace(r'#include <USTS\Integration\UstsPaperSystem.mqh>','',1)
-    return native.CPP_SHIM+'\n'.join(modules)+header+decision
+    execution=(EA/'Include/USTS/Execution/UstsPaperExecution.mqh').read_text()
+    execution_calls={'UstsExecInit','UstsExecLog','UstsExecFind','UstsExecFindOp','UstsExecTerminal','UstsExecSpreadCap','UstsExecSlipCap',
+      'UstsExecReservedSlots','UstsExecReserve','UstsExecOperationStart','UstsExecSetup','UstsExecGate','UstsExecCancel','UstsExecAmend',
+      'UstsExecHoldReport','UstsExecAckSubmit','UstsExecAckAmend','UstsExecAckCancel','UstsExecFillFact','UstsExecObserve','UstsExecRestart','UstsExecSubmit',
+      'UstsExecEvaluate','UstsExecAdapter','UstsExecCycle','UstsExecCommand'}
+    native.check_source(execution,['#ifndef USTS_PAPER_EXECUTION_MQH','#define USTS_PAPER_EXECUTION_MQH',
+      r'#include <USTS\Intelligence\UstsDecisionPipeline.mqh>','#define USTS_EXEC_ORDERS 16','#define USTS_EXEC_FILLS 32',
+      '#define USTS_EXEC_OPERATIONS 64','#define USTS_EXEC_EVENTS 128','#endif'],calls|decision_calls|execution_calls)
+    execution=execution.replace(r'#include <USTS\Intelligence\UstsDecisionPipeline.mqh>','',1)
+    return native.CPP_SHIM+'\n'.join(modules)+header+decision+execution
 
 def compile_kernel(output:Path,*,extra:str|None=None):
     output.parent.mkdir(parents=True,exist_ok=True)

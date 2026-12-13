@@ -27,7 +27,9 @@ from starlette.concurrency import run_in_threadpool
 ROOT = Path(__file__).resolve().parents[2]
 DIST = ROOT / 'Frontend/PaperSystem/dist'
 ACTIONS = {'advance': 0, 'mode': 1, 'select': 2, 'restart': 3, 'feed': 4, 'audit_fault': 5,
-           'storage_fault': 6, 'unknown_next': 7, 'discard_unknown': 8, 'unverify_day': 9, 'close_all': 10}
+           'storage_fault': 6, 'unknown_next': 7, 'discard_unknown': 8, 'unverify_day': 9, 'close_all': 10,
+           'execution_fault_next': 11, 'cancel_pending': 12, 'amend_pending': 13, 'observe_fiction': 14,
+           'hold_venue': 15, 'cancel_all_pending': 16, 'retry_rejected': 17}
 SCENARIOS = ('trend', 'range', 'shock', 'spread')
 NAMES = ('EURUSD', 'GBPUSD', 'USDJPY', 'USDCHF', 'USDCAD', 'AUDUSD', 'NZDUSD', 'XAUUSD', 'BTCUSD', 'ETHUSD')
 POLICY = "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'"
@@ -35,7 +37,7 @@ POLICY = "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline
 
 class Action(BaseModel):
     model_config = ConfigDict(extra='forbid', strict=True)
-    kind: Literal['advance', 'mode', 'select', 'restart', 'feed', 'audit_fault', 'storage_fault', 'unknown_next', 'discard_unknown', 'unverify_day', 'close_all']
+    kind: Literal['advance', 'mode', 'select', 'restart', 'feed', 'audit_fault', 'storage_fault', 'unknown_next', 'discard_unknown', 'unverify_day', 'close_all', 'execution_fault_next', 'cancel_pending', 'amend_pending', 'observe_fiction', 'hold_venue', 'cancel_all_pending', 'retry_rejected']
     value: StrictInt = 0
 
     @model_validator(mode='after')
@@ -44,7 +46,11 @@ class Action(BaseModel):
             valid = 1 <= self.value <= 60
         elif self.kind == 'select':
             valid = 0 <= self.value <= 9
-        elif self.kind in ('mode', 'feed'):
+        elif self.kind in ('cancel_pending', 'amend_pending', 'observe_fiction', 'retry_rejected'):
+            valid = 1 <= self.value <= 16
+        elif self.kind == 'execution_fault_next':
+            valid = 1 <= self.value <= 6
+        elif self.kind in ('mode', 'feed', 'hold_venue'):
             valid = self.value in (0, 1)
         else:
             valid = self.value == 0
@@ -57,12 +63,15 @@ class Experiment(BaseModel):
     model_config = ConfigDict(extra='forbid', strict=True)
     scenario: Literal['trend', 'range', 'shock', 'spread'] = 'trend'
     decision_profile: Literal['baseline', 'multiframe_research'] = 'baseline'
+    execution_profile: Literal['immediate', 'supplied_lifecycle'] = 'immediate'
     seed: StrictInt = Field(default=7, ge=0, le=9999)
     initial_cents: StrictInt = Field(default=100000, ge=100, le=10000000)
     actions: list[Action] = Field(default_factory=list, max_length=64)
 
     @model_validator(mode='after')
     def time_bound(self):
+        if self.execution_profile != 'supplied_lifecycle' and any(ACTIONS[a.kind] >= 11 for a in self.actions):
+            raise ValueError('Execution commands require the supplied lifecycle profile')
         if sum(a.value for a in self.actions if a.kind == 'advance') > 1800:
             raise ValueError('Experiment exceeds 1800 synthetic seconds')
         return self
@@ -99,7 +108,7 @@ class NativePaper:
             # Fixed executable only; no shell, path, symbol or source supplied by clients.
             if sha256(self.executable.read_bytes()).hexdigest() != self.binary_digest:
                 raise HTTPException(503, 'Paper engine changed; restart service')
-            lines = [f'{experiment.initial_cents} {SCENARIOS.index(experiment.scenario)} {experiment.seed} {len(experiment.actions)} {int(experiment.decision_profile == 'multiframe_research')}']
+            lines = [f'{experiment.initial_cents} {SCENARIOS.index(experiment.scenario)} {experiment.seed} {len(experiment.actions)} {int(experiment.decision_profile == 'multiframe_research') + 2 * int(experiment.execution_profile == 'supplied_lifecycle')}']
             lines += [f'{ACTIONS[a.kind]} {a.value}' for a in experiment.actions]
             completed = subprocess.run([str(self.executable)], input='\n'.join(lines)+'\n', capture_output=True,
                                        text=True, timeout=6, check=False)

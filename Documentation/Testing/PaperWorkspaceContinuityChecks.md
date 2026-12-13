@@ -99,3 +99,11 @@ The browser runner uses a temporary database and kernel, not preview/owner data.
 The qualified H1/M5/M3/M1 intelligence/validation stack, broker contract-aware native execution/protection, verified broker-day/cash-flow handling, durable native lifecycle with trusted floors and authenticated history, production authentication/command telemetry bridge, Windows packaging and staged validation remain. Safe source work is not described as wholly blocked on the owner.
 
 The protected `TickframeFoundation.mq5` remains unchanged and non-runnable (`INIT_FAILED`, empty tick). No terminal read, collector, probe, `.ex5` execution, broker order, live funding, purchase, migration, deployment, GitHub push, risk-setting change or stage sign-off occurred. T0–T2/T7, D-007 and demo G1/G2/G3 remain unchanged. Synthetic workspaces must not be promoted into broker/account authority.
+
+## Subsequent integrated supplied execution profile
+
+The [execution lifecycle increment](NativePaperExecutionChecks.md) extends the same app/replay path
+with immutable `execution_profile`, pending reserves, observed operations, partial children,
+cancellation/unknown/restart/retry checks and an Execution dashboard. Old defaults are compatible;
+old source-bound histories are preserved/frozen, not migrated or repaired. See that report for newer
+suite totals and explicit bounded-fixture/production limitations. This does not change any gate.

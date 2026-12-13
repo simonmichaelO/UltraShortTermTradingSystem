@@ -740,3 +740,46 @@ No terminal/collector/probe/account read, broker send/order, `.ex5` execution, r
 data migration, deployment or GitHub push occurred. The new empty native type-check fixture is source
 only, unrun in MetaEditor/MT5. T0–T2/T7, D-007, demo G1/G2/G3 and all stage sign-offs remain unchanged.
 No new owner command or credential is requested.
+
+## Continued implementation — integrated supplied-fiction execution lifecycle
+
+Following the owner's “continue then”, no new operator action was requested. Added the native-source
+`UstsPaperExecution.mqh` wrapper and integrated it through the fixed portable host, strict immutable
+API/workspace profiles, durable replay and an Execution dashboard, rather than delivering a detached
+helper. Existing headers/scaffold were not edited. New browser datasets select lifecycle; old API
+defaults and the original five-integer internal protocol remain compatible. Retained source-bound
+histories are frozen/preserved; no reset/migration/overwrite/resend occurs.
+
+Implemented pending market/limit/stop requests, separate observed submit/cancel/amend operations,
+worst-entry risk/margin/slot reservations, two-child partial fills and fees, cancellation/expiry/
+selection/Off/setup invalidation, explicit private-fiction observation of uncertain replies, original
+context through restart, bounded rejected-setup retry and parent/child strategy attribution. Unknown
+reply never means never sent. Observed overslip is retained exposure and an entry fault. Conflicting/
+unapplied reports retain up to 16 exact payloads plus overflow counts and a non-clearable unquantified
+hold; they are not claimed fully applied or reconciled. All existing management remains independent
+of entry eligibility, with fresh supplied prices mandatory. No risk ceiling or setting changed.
+
+Executed evidence: **137 native assertions; 12/12 compiling semantic mutations; 39 new integration
+tests; 390 full Backend tests; 986 offline tests in 23 suites; 5 protected guards; 17 script checkers;
+14 Paper JavaScript unit tests; 14 Chromium flows; frontend production build passed.** Two dependency
+deprecation warnings remain. Prior native Paper 64/8, decision 163/13 and workspace 8 mutations passed.
+The first mobile run exposed fifth-tab overflow; navigation was corrected, then all 14 browser flows
+passed. Desktop partial-fill/mobile amendment screenshots were inspected. The full regression command
+outlived its first tool wait, continued running, and ultimately wrote OFFLINE_VERIFY PASS; no duplicate
+run or partial log was presented as success.
+
+The [execution report](../Testing/NativePaperExecutionChecks.md) records behavior, replay, evidence,
+reproduction and remaining scope. This is finite private fiction, not arbitrary broker partial-fill
+handling, actual native/account protection/recovery, authenticated production transport or empirical
+strategy qualification. Full product and stage sign-offs remain unfinished; permitted source work
+remains in addition to operator evidence. T0–T2/T7, D-007 and G1/G2/G3 are unchanged. No terminal read,
+probe/collector, broker request/order, `.ex5` execution, real funding, purchase, deployment, migration
+or GitHub push occurred. No owner task is needed for the automated tests.
+
+Final delivery verification: all **20 prior `.mqh` files and protected scaffold** byte-exact against
+`a0f0a5d`, all **18 frozen deliverable SHA-256 checks passed**, **519 relative README/Documentation
+Markdown links resolved / zero broken**, whitespace clean. Rebuilt/restarted the actual preview with
+the final execution kernel and the same retained SQLite databases. API smoke confirmed one partial
+child plus pending reserve; all four earlier workspaces stayed preserved/frozen. Nothing was migrated,
+automatically resent, reset or deleted. The owner can inspect the new Execution view in a separate
+supplied dataset, but no test action is required from them.

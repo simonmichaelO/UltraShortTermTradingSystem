@@ -3,8 +3,8 @@
 #include <utility>
 #include <sstream>
 const char* gate_name(int gate) {
-    const char* values[]={"paper_ready","off","not_selected","feed_offline","day_unverified","daily_drawdown","daily_target","audit_fault","storage_fault","unresolved_outcome","warming_or_gap","spread_cost","no_breakout","below_minimum_unit","individual_risk","aggregate_risk","margin","position_limit","intent_capacity","numeric_bounds","frame_warmup_gap","unsuitable_regime","setup_disagreement","tick_disagreement","expected_costs","h1_conflict","micro_warmup","micro_disagreement"};
-    return gate>=0 && gate<28 ? values[gate] : "invalid";
+    const char* values[]={"paper_ready","off","not_selected","feed_offline","day_unverified","daily_drawdown","daily_target","audit_fault","storage_fault","unresolved_outcome","warming_or_gap","spread_cost","no_breakout","below_minimum_unit","individual_risk","aggregate_risk","margin","position_limit","intent_capacity","numeric_bounds","frame_warmup_gap","unsuitable_regime","setup_disagreement","tick_disagreement","expected_costs","h1_conflict","micro_warmup","micro_disagreement","pending_for_instrument","reserved","execution_fault","reserved_position_limit","execution_capacity","stale_exposure_mark","rejected_setup"};
+    return gate>=0 && gate<35 ? values[gate] : "invalid";
 }
 long fixture_bid(int scenario,int seed,int instrument,long tick) {
     long second=tick/4,cycle=second%180;
@@ -24,19 +24,46 @@ void seed_decision_fixture(UstsDecisionBook &book,int scenario) {
         if(!UstsDecisionSupplyMinute(book,i,b,decision_origin))throw std::runtime_error("Decision history fixture refused");
     }
 }
-void step(UstsPaperSystem &s,int scenario,int seed,int seconds,std::vector<std::pair<long,long>> &curve,UstsDecisionBook *book=nullptr) {
+void step(UstsPaperSystem &s,int scenario,int seed,int seconds,std::vector<std::pair<long,long>> &curve,UstsDecisionBook *book=nullptr,UstsExecBook *execution=nullptr) {
+    UstsDecisionBook empty; if(execution&&!book)UstsDecisionInit(empty);
     for(int n=0;n<seconds*4;n++) {
         long tick=s.now_msc/250+1;
         for(int i=0;i<10;i++) {
             long bid=fixture_bid(scenario,seed,i,tick);
             long spread=(scenario==3 && tick/4%60>=20 && tick/4%60<40) ? 600 : 2;
+            int selected=s.instruments.active_index; if(execution)s.instruments.active_index=-1;
             if(book)UstsDecisionPush(s,*book,i,tick*250,decision_origin+tick*250,bid,bid+spread);
             else UstsPaperPush(s,i,tick*250,bid,bid+spread);
+            if(execution)s.instruments.active_index=selected;
         }
+        if(execution){UstsExecCycle(s,book?*book:empty,book!=nullptr,*execution);}
         if(tick%4==0)curve.push_back({s.now_msc,s.equity_cents});
     }
 }
-void output(const UstsPaperSystem &s,const std::vector<std::pair<long,long>> &curve,const UstsDecisionBook *book=nullptr) {
+int position_strategy(long id,const UstsDecisionBook *book,const UstsExecBook *execution) {
+    if(execution)for(int f=0;f<execution->fill_count;f++)if(execution->fills[f].position_id==id){int n=UstsExecFind(*execution,execution->fills[f].order_id);return n>=0?execution->orders[n].strategy:0;}
+    return book&&id>0&&id<=32?book->strategy_for_id[id]:0;
+}
+void execution_output(const UstsPaperSystem &s,const UstsExecBook &w) {
+    std::cout<<",\"execution_profile\":\"supplied_lifecycle\",\"execution_source\":\"bounded_private_fiction_not_broker\",\"execution_fault\":"<<(w.fault?"true":"false")
+      <<",\"execution_hold\":"<<(w.hold?"true":"false")<<",\"reserved_slots\":"<<UstsExecReservedSlots(w)<<",\"unapplied_reports\":"<<w.unapplied_reports
+      <<",\"execution_lost_events\":"<<w.lost_events<<",\"execution_orders\":[";
+    for(int i=0;i<w.order_count;i++){if(i)std::cout<<',';auto o=w.orders[i];std::cout<<"{\"id\":"<<o.id<<",\"context\":"<<o.context<<",\"instrument\":"<<o.instrument
+      <<",\"side\":"<<o.side<<",\"kind\":"<<o.kind<<",\"strategy\":"<<o.strategy<<",\"state\":"<<o.state<<",\"units\":"<<o.units<<",\"filled\":"<<o.filled
+      <<",\"remaining\":"<<o.remaining<<",\"retired\":"<<o.retired<<",\"requested_price\":"<<o.requested_price<<",\"effective_trigger\":"<<(w.operations[UstsExecFindOp(w,o.submit_op)].state==1&&w.operations[UstsExecFindOp(w,o.submit_op)].outcome==1?std::to_string(o.trigger):"null")<<",\"stop\":"<<o.stop
+      <<",\"worst_entry\":"<<o.worst_entry<<",\"expires_msc\":"<<o.expires_msc<<",\"uncertain\":"<<(o.uncertain?"true":"false")<<",\"retry_parent\":"<<o.retry_parent
+      <<",\"retry_count\":"<<o.retry_count<<",\"retry_used\":"<<(o.retry_used?"true":"false")<<",\"submit_op\":"<<o.submit_op<<",\"cancel_op\":"<<o.cancel_op<<",\"amend_op\":"<<o.amend_op<<'}';}
+    std::cout<<"],\"execution_operations\":[";
+    for(int i=0;i<w.operation_count;i++){if(i)std::cout<<',';auto p=w.operations[i];std::cout<<"{\"id\":"<<p.id<<",\"order_id\":"<<p.order_id<<",\"context\":"<<p.context<<",\"kind\":"<<p.kind<<",\"state\":"<<p.state<<",\"price\":"<<p.price<<",\"outcome\":"<<p.outcome<<",\"requested_msc\":"<<p.requested_msc<<'}';}
+    std::cout<<"],\"execution_fills\":[";
+    for(int i=0;i<w.fill_count;i++){if(i)std::cout<<',';auto f=w.fills[i];std::cout<<"{\"nonce\":"<<f.nonce<<",\"order_id\":"<<f.order_id<<",\"position_id\":"<<f.position_id<<",\"instrument\":"<<f.instrument<<",\"context\":"<<f.original_context<<",\"units\":"<<f.units<<",\"price\":"<<f.price<<",\"observed_msc\":"<<f.observed_msc<<'}';}
+    std::cout<<"],\"execution_report_overflow\":"<<w.report_overflow<<",\"execution_held_reports\":[";
+    for(int i=0;i<w.report_count;i++){if(i)std::cout<<',';auto f=w.held_reports[i];std::cout<<"{\"nonce\":"<<f.nonce<<",\"order_id\":"<<f.order_id<<",\"instrument\":"<<f.instrument<<",\"context\":"<<f.original_context<<",\"units\":"<<f.units<<",\"price\":"<<f.price<<",\"observed_msc\":"<<f.observed_msc<<'}';}
+    std::cout<<"],\"execution_events\":[";
+    for(int i=0;i<w.event_count;i++){if(i)std::cout<<',';auto e=w.events[i];std::cout<<"{\"sequence\":"<<e.sequence<<",\"msc\":"<<e.msc<<",\"order_id\":"<<e.order_id<<",\"kind\":"<<e.kind<<",\"units\":"<<e.units<<",\"price\":"<<e.price<<",\"reason\":"<<e.reason<<'}';}
+    std::cout<<"]";(void)s;
+}
+void output(const UstsPaperSystem &s,const std::vector<std::pair<long,long>> &curve,const UstsDecisionBook *book=nullptr,const UstsExecBook *execution=nullptr) {
     std::cout<<"{\"schema_version\":1,\"data_source\":\"synthetic_native_paper\",\"broker_connected\":false,\"order_capability\":false,\"now_msc\":"<<s.now_msc
       <<",\"requested_mode\":\""<<(s.requested_mode ? "Paper":"Off")<<"\",\"context\":"<<s.context<<",\"selected\":"<<s.instruments.active_index
       <<",\"cash_cents\":"<<s.cash_cents<<",\"equity_cents\":"<<s.equity_cents<<",\"peak_cents\":"<<s.peak_cents<<",\"day_start_cents\":"<<s.day_start_cents
@@ -44,7 +71,7 @@ void output(const UstsPaperSystem &s,const std::vector<std::pair<long,long>> &cu
       <<",\"pending_id\":"<<s.pending_id<<",\"reserved_risk_cents\":"<<s.reserved_risk<<",\"evaluated\":"<<s.evaluated<<",\"accepted\":"<<s.accepted<<",\"refused\":"<<s.refused
       <<",\"feed_online\":"<<(s.feed_online?"true":"false")<<",\"audit_fault\":"<<(s.audit_fault?"true":"false")<<",\"storage_fault\":"<<(s.storage_fault?"true":"false")
       <<",\"day_known\":"<<(s.day_known?"true":"false")<<",\"target_latched\":"<<(s.target_latched?"true":"false")<<",\"drawdown_latched\":"<<(s.drawdown_latched?"true":"false")
-      <<",\"lost_events\":"<<s.lost_events<<",\"intent_count\":"<<s.intents.count<<",\"gate\":\""<<gate_name(s.instruments.active_index<0 ? 2:(book?UstsDecisionEntryGate(s,*book,s.instruments.active_index):UstsPaperGate(s,s.instruments.active_index)))<<"\",\"last_decision\":\""<<gate_name(s.last_gate)<<"\",\"instruments\":[";
+      <<",\"lost_events\":"<<s.lost_events<<",\"intent_count\":"<<s.intents.count<<",\"gate\":\""<<gate_name(s.instruments.active_index<0 ? 2:(execution?UstsExecGate(s,book?*book:UstsDecisionBook{},book!=nullptr,*execution,s.instruments.active_index,false):(book?UstsDecisionEntryGate(s,*book,s.instruments.active_index):UstsPaperGate(s,s.instruments.active_index))))<<"\",\"last_decision\":\""<<gate_name(s.last_gate)<<"\",\"instruments\":[";
     for(int i=0;i<10;i++) {
         if(i)std::cout<<',';
         auto f=s.features[i];std::cout<<"{\"index\":"<<i<<",\"name\":\""<<UstsS2CanonicalName(i)<<"\",\"bid\":"<<s.bid[i]<<",\"ask\":"<<s.ask[i]<<",\"last_quote_msc\":"<<s.feeds[i].last_msc<<",\"bars\":"<<s.bar_count[i]
@@ -77,30 +104,32 @@ void output(const UstsPaperSystem &s,const std::vector<std::pair<long,long>> &cu
             for(int strategy=1;strategy<=3;strategy++) {
                 if(strategy>1)std::cout<<',';
                 long samples=0,wins=0,pnl=0;
-                for(int j=0;j<s.trade_count;j++){auto t=s.trades[j];if(t.instrument==i&&t.id>0&&t.id<=32&&book->strategy_for_id[t.id]==strategy){samples++;if(t.pnl_cents>0)wins++;pnl+=t.pnl_cents;}}
+                for(int j=0;j<s.trade_count;j++){auto t=s.trades[j];if(t.instrument==i&&position_strategy(t.id,book,execution)==strategy){samples++;if(t.pnl_cents>0)wins++;pnl+=t.pnl_cents;}}
                 std::cout<<"{\"strategy\":"<<strategy<<",\"samples\":"<<samples<<",\"wins\":"<<wins<<",\"net_cents\":"<<pnl<<'}';
             }
             std::cout<<"]}";
         }
         std::cout<<"],\"position_strategies\":[";bool sep=false;
-        for(int j=0;j<5;j++){auto p=s.positions[j];if(!p.open)continue;if(sep)std::cout<<',';sep=true;std::cout<<"{\"id\":"<<p.id<<",\"strategy\":"<<(p.id>0&&p.id<=32?book->strategy_for_id[p.id]:0)<<'}';}
+        for(int j=0;j<5;j++){auto p=s.positions[j];if(!p.open)continue;if(sep)std::cout<<',';sep=true;std::cout<<"{\"id\":"<<p.id<<",\"strategy\":"<<position_strategy(p.id,book,execution)<<'}';}
         std::cout<<"]";
     }
+    if(execution)execution_output(s,*execution);
     std::cout<<"}\n";
 }
 int main() {
     long cash;int scenario,seed,count,profile;
-    if(!(std::cin>>cash>>scenario>>seed>>count>>profile) || scenario<0 || scenario>3 || seed<0 || seed>9999 || count<0 || count>128 || profile<0 || profile>1)return 2;
+    if(!(std::cin>>cash>>scenario>>seed>>count>>profile) || scenario<0 || scenario>3 || seed<0 || seed>9999 || count<0 || count>128 || profile<0 || profile>3)return 2;
     UstsPaperSystem state;if(!UstsPaperInit(state,cash))return 2;
-    UstsDecisionBook book;UstsDecisionBook *decision=nullptr;if(profile==1){seed_decision_fixture(book,scenario);decision=&book;}
+    UstsDecisionBook book;UstsDecisionInit(book);UstsDecisionBook *decision=nullptr;if(profile%2==1){seed_decision_fixture(book,scenario);decision=&book;}
+    UstsExecBook lifecycle;UstsExecInit(lifecycle);UstsExecBook *execution=profile>=2?&lifecycle:nullptr;
     std::vector<std::pair<long,long>> curve{{0,cash}};int elapsed=0;
     for(int i=0;i<count;i++) {
         int command,argument;if(!(std::cin>>command>>argument))return 2;
         if(command==0) {
             if(argument<1 || argument>60 || elapsed+argument>1800)return 2;
-            elapsed+=argument;step(state,scenario,seed,argument,curve,decision);
-        }else {if(!UstsPaperCommand(state,command,argument))return 3;if(command==3 && decision)UstsDecisionRestart(*decision);}
+            elapsed+=argument;step(state,scenario,seed,argument,curve,decision,execution);
+        }else {if(execution){if(!UstsExecCommand(state,book,decision!=nullptr,*execution,command,argument))return 3;}else{if(!UstsPaperCommand(state,command,argument))return 3;if(command==3 && decision)UstsDecisionRestart(*decision);}}
     }
     string trailing;if(std::cin>>trailing)return 2;
-    output(state,curve,decision);return 0;
+    output(state,curve,decision,execution);return 0;
 }

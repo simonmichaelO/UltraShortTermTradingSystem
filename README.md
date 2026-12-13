@@ -14,6 +14,10 @@ is now journalled before acknowledgement, survives browser/service restarts, rej
 commands, and recovers Off without losing supplied exposure or unresolved reservations. Ten Chromium
 flows and the full regression pass. This is synthetic continuity, not operational MT5 account recovery.
 
+**Newest integrated Paper increment:** [pending/partial execution lifecycle](Documentation/Testing/NativePaperExecutionChecks.md)
+connects requested/observed/fill/cancel/amend/unknown/retry state to native-source risk, durable replay and
+an inspectable Execution dashboard. **Simulation only; full MT5 product unfinished; no broker sending.**
+
 **Newest decision implementation:** [native multi-engine research](Documentation/Testing/NativeDecisionPipelineChecks.md)
 now connects completed M5 structure, M3 setup, M1 refinement, optional H1 context and current/internal
 1/5/10-second quote analysis to three research strategies, the existing risk/protection path and

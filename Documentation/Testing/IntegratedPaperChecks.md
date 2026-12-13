@@ -115,3 +115,11 @@ The browser runner compiles a temporary kernel and serves disposable archive/wor
 5. **Required evidence:** operator-gated MetaEditor/MT5 verification and staged shadow/demo tests, qualified performance/robustness/latency results and readiness review. No synthetic test signs off any stage.
 
 The supplied `EA/Experts/TickframeFoundation.mq5` remains unchanged, returns `INIT_FAILED` and has an empty tick handler. T0–T2/T7, D-007 and demo G1/G2/G3 remain unchanged. No terminal reads, automated probes, EX5 execution, broker orders, live funding, purchase, deployment, GitHub push or stage sign-off occurred in this milestone. No risk-setting change or new owner command is requested.
+
+## Subsequent integrated supplied execution profile
+
+The [execution lifecycle increment](NativePaperExecutionChecks.md) extends the same app/replay path
+with immutable `execution_profile`, pending reserves, observed operations, partial children,
+cancellation/unknown/restart/retry checks and an Execution dashboard. Old defaults are compatible;
+old source-bound histories are preserved/frozen, not migrated or repaired. See that report for newer
+suite totals and explicit bounded-fixture/production limitations. This does not change any gate.

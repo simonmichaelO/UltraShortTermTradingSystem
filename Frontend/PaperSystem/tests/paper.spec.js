@@ -22,8 +22,10 @@ test('unknown result survives restart and reconciles only explicitly',async({pag
  let state=await act(page,page.getByRole('button',{name:'Start Paper run',exact:true}));
  expect(state.pending_id).toBe(1);expect(state.positions).toHaveLength(0);
  state=await act(page,page.getByRole('button',{name:'↻ Restart',exact:true}));expect(state.pending_id).toBe(1);
- state=await act(page,page.getByRole('button',{name:'Reconcile as never sent',exact:true}));expect(state.pending_id).toBe(0);
- await page.getByRole('button',{name:'Journal',exact:true}).click();await expect(page.getByRole('cell',{name:'Never sent · synthetic evidence',exact:true})).toBeVisible();
+ await expect(page.getByRole('button',{name:'Reconcile as never sent',exact:true})).toBeDisabled();
+ await page.getByRole('button',{name:'Execution',exact:true}).click();
+ state=await act(page,page.getByRole('button',{name:'Observe fiction #1',exact:true}));expect(state.pending_id).toBe(0);expect(state.requested_mode).toBe('Off');expect(state.reserved_risk_cents).toBeGreaterThan(0);
+ state=await act(page,page.getByRole('button',{name:'+1s',exact:true}));expect(state.execution_orders[0].state).toBe(5);expect(state.reserved_risk_cents).toBe(0);
 });
 test('saved experiment reopens by verified native replay',async({page})=>{
  await ready(page);await act(page,page.getByRole('button',{name:'Start Paper run',exact:true}));
@@ -146,4 +148,29 @@ test('unavailable earlier workspace offers explicit separate dataset without sil
  expect(await page.evaluate(()=>localStorage.getItem('tickframe.paper.workspace.v1'))).not.toBe(old);
  const prior=await (await page.request.get(`/api/paper/workspace/${old}`)).json();expect(prior.state.positions.length).toBeGreaterThan(0);
  expect(await page.evaluate(()=>JSON.parse(localStorage.getItem('tickframe.paper.held-references.v1'))[0].id)).toBe(old);
+});
+
+
+test('execution requests partial fills and cancellation use actual native lifecycle',async({page})=>{
+ await ready(page);await page.getByRole('button',{name:'Execution',exact:true}).click();
+ await act(page,page.getByRole('button',{name:'Next fill in two parts',exact:true}));await act(page,page.getByRole('button',{name:'Hold fictional venue',exact:true}));
+ await act(page,page.locator('.watch button').nth(0));await act(page,page.getByRole('button',{name:'Paper',exact:true}));
+ let s=await act(page,page.getByRole('button',{name:'+10s',exact:true}));expect(s.execution_orders[0].state).toBe(0);expect(s.positions).toHaveLength(0);expect(s.execution_orders[0].effective_trigger).toBeNull();
+ await act(page,page.getByRole('button',{name:'Release fictional venue',exact:true}));s=await act(page,page.getByRole('button',{name:'+1s',exact:true}));
+ expect(s.execution_orders[0].state).toBe(2);expect(s.execution_fills).toHaveLength(1);expect(s.reserved_slots).toBe(1);
+ await page.screenshot({path:'test-results/paper-execution-partial.png',fullPage:true});
+ const risk=s.reserved_risk_cents;s=await act(page,page.getByRole('button',{name:'Cancel #1',exact:true}));expect(s.reserved_risk_cents).toBe(risk);
+ await act(page,page.getByRole('button',{name:'Off',exact:true}));s=await act(page,page.getByRole('button',{name:'+1s',exact:true}));expect(s.execution_orders[0].state).toBe(5);expect(s.reserved_risk_cents).toBe(0);expect(s.positions).toHaveLength(1);
+ await expect(page.getByRole('heading',{name:'Supplied fill facts',exact:true})).toBeVisible();
+});
+test('mobile execution shows request versus observed amendments without overflow',async({page})=>{
+ await page.setViewportSize({width:390,height:844});await ready(page);await page.getByRole('button',{name:'Execution',exact:true}).click();
+ await act(page,page.getByRole('button',{name:'Hold fictional venue',exact:true}));await page.getByLabel('Entry instrument',{exact:true}).selectOption('0');
+ await expect(page.getByText('● Snapshot acknowledged',{exact:true})).toBeVisible();
+ await act(page,page.getByRole('button',{name:'Paper',exact:true}));await act(page,page.getByRole('button',{name:'+10s',exact:true}));
+ await act(page,page.getByRole('button',{name:'Observe fiction #1',exact:true}));let s=await act(page,page.getByRole('button',{name:'Improve trigger #1',exact:true}));
+ const price=s.execution_orders[0].effective_trigger;expect(s.execution_operations.at(-1).state).toBe(0);
+ s=await act(page,page.getByRole('button',{name:'Observe fiction #1',exact:true}));expect(s.execution_orders[0].effective_trigger).toBe(price-1);
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(391);
+ await page.screenshot({path:'test-results/paper-execution-mobile.png',fullPage:true});
 });

@@ -145,3 +145,21 @@ invalidate frame readiness without regenerating warmup. Profiles are immutable p
 source-bound journals refuse mismatches; a separately confirmed new dataset is not an account repair.
 Empirical qualification, the complete strategy/performance/adaptation requirements and production
 native lifecycle/execution/protection/control integration remain open. No trading gate is unlocked.
+
+## Supplied-fiction execution integration — not the production transport
+
+The [Paper execution wrapper](../Testing/NativePaperExecutionChecks.md) consumes the existing
+native decision/risk candidate without applying its immediate fixture fill. It reserves worst-entry
+risk, margin and two potential child slots before request creation, then observes separate supplied
+submit/cancel/amend replies and nonce-deduplicated fills. Partial fills transfer quantity from pending
+to exposure, with exact fees and unchanged native management; cancellation requests do not release it.
+Uncertain operations survive restart with entry Off/deselected. Conflicting reports create a retained,
+unquantified hold rather than inferred flatness. The fixture supports at most two fills per request;
+this finite contract is not a broker-fill-policy guarantee or full operational execution architecture.
+
+Immutable `execution_profile` selects immediate or supplied lifecycle at experiment/workspace creation;
+legacy API defaults remain. The host/API/workspace/Execution UI share native-source results and exact
+command replay. Strategy outcomes resolve child IDs back to their parent. The older generic intent
+ledger must be interpreted with the explicit execution operation book, not used to label a cancellation
+as never sent. No broker transport, protection confirmation, trusted account reconciliation, new EA
+entry point or operational authorisation is added. All production gates and risk settings remain.

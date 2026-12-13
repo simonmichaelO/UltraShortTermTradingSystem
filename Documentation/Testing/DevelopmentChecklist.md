@@ -38,6 +38,12 @@ synthetic commands, cold-recovers Off, retains exposure/reservations and rejects
 Forty workspace tests, eight executable Python mutations and ten browser flows pass. This is not
 native account recovery, authenticated anti-rollback evidence or a stage sign-off.
 
+The [supplied-fiction execution profile](NativePaperExecutionChecks.md) is now integrated with
+Paper research/baseline decisions, risk reservations, observed replies/fills, cancellation, explicit
+recovery, durable replay and the Execution view. Its 137 native assertions / 12 semantic mutations,
+39 API cases and 14 browser flows are synthetic evidence, **not closure of Stage 4/5/7 or a real
+broker adapter**. Production native implementation and all staged proof still remain open.
+
 The [native decision research profile](NativeDecisionPipelineChecks.md) now exercises M5/M3/M1 plus
 optional H1, 1/5/10-second/tick context, three strategies and eight engine measurements in the integrated
 application. Native 163 assertions/13 compiling mutations and the expanded API/browser suites pass.
