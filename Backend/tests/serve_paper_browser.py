@@ -14,4 +14,4 @@ if __name__=='__main__':
     with TemporaryDirectory(prefix='tickframe-paper-browser-') as directory:
         root=Path(directory)
         kernel=compile_kernel(root/'kernel')
-        uvicorn.run(create_paper_app(kernel,archive_path=root/'runs.sqlite3'),host='127.0.0.1',port=5198,log_level='warning')
+        uvicorn.run(create_paper_app(kernel,archive_path=root/'runs.sqlite3',workspace_path=root/'workspace.sqlite3'),host='127.0.0.1',port=5198,log_level='warning')

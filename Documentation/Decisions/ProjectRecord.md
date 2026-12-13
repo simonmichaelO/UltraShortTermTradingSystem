@@ -612,3 +612,60 @@ The 1% fictional sizing goal does not change the 10% individual ceiling; 40% agg
 40% daily peak drawdown and 16× day-start target remain. No terminal/account/quote collection, broker
 order, live funding, purchase, deployment or GitHub push occurred. No T0–T2/T7, D-007, demo G1/G2/G3,
 risk approval or stage sign-off changed. No new owner command or credential is requested.
+
+
+## Durable active Paper workspace — integrated continuity and command delivery
+
+Continued the owner's “finish up” request in the integrated application, not another standalone helper.
+The [workspace implementation/report](../Testing/PaperWorkspaceContinuityChecks.md) adds opt-in bounded
+SQLite command/head history, native-source replay, commit-before-acknowledgement, expected-revision
+compare-and-swap, exact idempotency receipts and process-held writer exclusion. Cold service startup
+verifies and commits native restart before serving the workspace: exposure, unresolved IDs/reservations,
+day/peak facts and faults survive; Paper request, selection and feature warmup do not. Old-key replay
+returns current Off state after recovery, not its old authorising snapshot.
+
+React now uses the durable routes when enabled. It persists the exact pending key/body before POST,
+does not auto-resend entry commands on reload, locks conflicting controls after an ambiguous reply,
+and offers exact retry or read-only refresh. Stale tabs cannot overwrite newer revisions. Archive
+replay is read-only and cannot replace the active workspace. Separate datasets are retained and can
+be reopened; journal export verifies the covered history. Browser-held balances are not authority.
+
+Evidence executed on the delivered source:
+- **40 workspace tests passed**, covering concurrency/idempotency, corruption/missing rows/source
+  mismatch, schema/origin/identity, failed-save rollback, writer exclusion, command/recovery/workspace
+  capacity and sticky uncertainty/day/fault/drawdown retention.
+- **8/8 executable Python safety mutations detected**; syntax/import failures do not count. Altered
+  cold-recovery mode, revision, key matching, head digest, writer lock, capacity, old receipt state and
+  rollback all fail their intended semantic test. This checker is in the main regression runner.
+- Two actual Linux process-death windows (before commit and after commit/before reply) recover in new
+  processes without duplicate exposure or restored Paper. Separately stopped/restarted the real Uvicorn
+  preview against the same DB: both an exposed workspace and an unresolved one retained facts, recovered
+  Off/deselected and returned current-state duplicate receipts with no second effect.
+- Paper JavaScript **10 unit tests**, Chromium **10 end-to-end flows**, responsive production build and
+  inspected mobile/desktop screenshots pass. Earlier frontend **15 + 4** tests pass.
+- Full regression **986** offline tests / 23 suites, **5** protected scaffold guards, **15** script
+  checkers and **324** Backend tests pass; two dependency deprecation warnings remain. The native-source
+  baseline still passes **64** assertions and **8/8** compiling mutations.
+
+The host now permits 128 bounded replay actions for 64 user commands plus 64 service recoveries;
+stateless public evaluation stays at 64. Archive replay accepts 128 so recovered workspaces remain
+exportable/saveable. Budgets are simulation bounds, not new risk settings; at exhaustion history is
+retained and further writes refuse. The simulation clock advances only on explicit commands, not
+while the browser/service is absent. It is not an autonomous account management service.
+
+Final preservation checks: **18/18** frozen hashes, all **19** tracked baseline native headers, the
+protected scaffold and three supplied payloads remain byte-exact against `7969d20`. **592** relative
+Markdown file links resolve; `git diff --check` passes.
+
+The current preview uses a new opt-in workspace DB and separate synthetic archive; older archives are
+preserved, not migrated or overwritten. Linux flock is mandatory; no Windows fallback/installation or
+native MT5 filesystem evidence is claimed. Journal hashes/head in one SQLite DB are not authenticated
+anti-rollback, trusted floor/context allocation, or coverage against whole-database replacement. Prior
+TFCP1/TFLS1/TFAL1/TFAH1 ownership/audit helpers remain separate from the operational native runtime that
+still needs implementation. The full trading product remains unfinished, including qualified
+multi-timeframe intelligence, broker-aware execution/protection, production command authentication,
+packaging and validation. Safe coding is not wholly blocked on owner-side evidence.
+
+No terminal/account/quote collection, broker order, `.ex5` execution, live funding, purchase, migration,
+deployment, GitHub push, risk-setting change or stage sign-off occurred. T0–T2/T7, D-007 and demo G1/G2/G3
+are unchanged. No new owner command or credential is requested.

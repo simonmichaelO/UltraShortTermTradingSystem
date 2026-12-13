@@ -7,6 +7,7 @@ archive accepts synthetic experiments only and is NOT production authentication.
 from __future__ import annotations
 
 import argparse
+from contextlib import asynccontextmanager
 from hashlib import sha256
 import json
 from pathlib import Path
@@ -64,6 +65,12 @@ class Experiment(BaseModel):
         if sum(a.value for a in self.actions if a.kind == 'advance') > 1800:
             raise ValueError('Experiment exceeds 1800 synthetic seconds')
         return self
+
+
+class ReplayExperiment(Experiment):
+    # 64 user commands plus at most 64 service-recovery restart commands.
+    # Public stateless evaluation retains its original 64-command boundary.
+    actions: list[Action] = Field(default_factory=list, max_length=128)
 
 
 def canonical(value):
@@ -144,7 +151,7 @@ class Archive:
         if not row:
             raise HTTPException(404, 'Saved experiment not found')
         try:
-            experiment = Experiment.model_validate(json.loads(row[0]))
+            experiment = ReplayExperiment.model_validate(json.loads(row[0]))
             state = json.loads(row[1])
             if sha256(canonical(state).encode()).hexdigest() != row[2] or row[3] != kernel.digest:
                 raise ValueError('Integrity/source mismatch')
@@ -156,10 +163,23 @@ class Archive:
             raise HTTPException(409, 'Saved experiment integrity/source/replay mismatch') from None
 
 
-def create_paper_app(executable: Path, frontend_dir: Path = DIST, archive_path: Path | None = None):
+def create_paper_app(executable: Path, frontend_dir: Path = DIST, archive_path: Path | None = None, workspace_path: Path | None = None):
     kernel = NativePaper(executable)
     archive = Archive(archive_path) if archive_path is not None else None
-    app = FastAPI(title='Tickframe Native Paper Workbench', docs_url=None, redoc_url=None, openapi_url=None)
+    @asynccontextmanager
+    async def lifespan(app):
+        store = None
+        try:
+            if workspace_path is not None:
+                from .paper_workspace import WorkspaceStore
+                store = await run_in_threadpool(WorkspaceStore, workspace_path, kernel)
+                app.state.paper_workspace = store
+            yield
+        finally:
+            if store is not None:
+                store.close()
+
+    app = FastAPI(title='Tickframe Native Paper Workbench', docs_url=None, redoc_url=None, openapi_url=None, lifespan=lifespan)
     dist = frontend_dir.resolve()
 
     def same_origin(request):
@@ -190,7 +210,7 @@ def create_paper_app(executable: Path, frontend_dir: Path = DIST, archive_path: 
     async def storage_error(request, error):
         return JSONResponse({'detail': 'Synthetic archive unavailable'}, status_code=503)
 
-    async def parse(request):
+    async def parse(request, model=Experiment):
         if request.headers.get('content-type', '').split(';')[0] != 'application/json':
             raise HTTPException(415, 'JSON required')
         data = bytearray()
@@ -199,13 +219,13 @@ def create_paper_app(executable: Path, frontend_dir: Path = DIST, archive_path: 
             if len(data) > 32768:
                 raise HTTPException(413, 'Experiment input too large')
         try:
-            return Experiment.model_validate(json.loads(data, object_pairs_hook=unique_object))
+            return model.model_validate(json.loads(data, object_pairs_hook=unique_object))
         except (ValueError, TypeError):
             raise HTTPException(422, 'Invalid bounded synthetic experiment') from None
 
     @app.get('/api/paper/config')
     def config():
-        return {'data_source': 'synthetic_native_paper', 'kernel_sha256': kernel.digest, 'archive_available': archive is not None,
+        return {'data_source': 'synthetic_native_paper', 'kernel_sha256': kernel.digest, 'archive_available': archive is not None, 'workspace_available': workspace_path is not None,
                 'instruments': NAMES, 'scenarios': SCENARIOS, 'modes': ['Off', 'Paper'], 'order_capability': False,
                 'limits': {'individual_percent': 10, 'aggregate_percent': 40, 'margin_percent': 70, 'drawdown_percent': 40,
                            'target_multiple': 16, 'positions': 5, 'intent_rows': 32, 'commands': 64, 'seconds': 1800},
@@ -223,7 +243,7 @@ def create_paper_app(executable: Path, frontend_dir: Path = DIST, archive_path: 
 
         @app.post('/api/paper/archive')
         async def save_archive(request: Request):
-            experiment = await parse(request)
+            experiment = await parse(request, ReplayExperiment)
             result = await run_in_threadpool(kernel.evaluate, experiment)
             return {'id': await run_in_threadpool(archive.save, result), 'result_sha256': result['result_sha256']}
 
@@ -232,6 +252,36 @@ def create_paper_app(executable: Path, frontend_dir: Path = DIST, archive_path: 
             if not re.fullmatch('[a-f0-9]{32}', identity):
                 raise HTTPException(404)
             return archive.read(identity, kernel)
+
+    if workspace_path is not None:
+        from .paper_workspace import CreateWorkspace, WorkspaceCommand
+
+        def workspace_id(identity):
+            if not re.fullmatch('[a-f0-9]{32}', identity):
+                raise HTTPException(404, 'Paper workspace not found')
+            return identity
+
+        @app.get('/api/paper/workspaces')
+        def workspaces():
+            return app.state.paper_workspace.list()
+
+        @app.post('/api/paper/workspaces')
+        async def new_workspace(request: Request):
+            command = await parse(request, CreateWorkspace)
+            return await run_in_threadpool(app.state.paper_workspace.create, command)
+
+        @app.get('/api/paper/workspace/{identity}')
+        def read_workspace(identity: str):
+            return app.state.paper_workspace.get(workspace_id(identity))
+
+        @app.get('/api/paper/workspace/{identity}/journal')
+        def workspace_journal(identity: str):
+            return app.state.paper_workspace.get(workspace_id(identity), journal=True)
+
+        @app.post('/api/paper/workspace/{identity}/commands')
+        async def apply_workspace(identity: str, request: Request):
+            command = await parse(request, WorkspaceCommand)
+            return await run_in_threadpool(app.state.paper_workspace.apply, workspace_id(identity), command)
 
     @app.get('/')
     def home():
@@ -257,9 +307,10 @@ def main():
     parser.add_argument('--host', default='127.0.0.1')
     parser.add_argument('--port', type=int, default=5188)
     parser.add_argument('--archive', type=Path)
+    parser.add_argument('--workspace', type=Path, help='Opt-in Linux supplied-fiction durable workspace journal')
     args = parser.parse_args()
     import uvicorn
-    uvicorn.run(create_paper_app(args.kernel, archive_path=args.archive), host=args.host, port=args.port)
+    uvicorn.run(create_paper_app(args.kernel, archive_path=args.archive, workspace_path=args.workspace), host=args.host, port=args.port)
 
 
 if __name__ == '__main__':

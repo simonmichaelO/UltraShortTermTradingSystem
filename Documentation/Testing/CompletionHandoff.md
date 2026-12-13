@@ -1,5 +1,24 @@
 # Tickframe — completion handoff
 
+## Current handoff — durable active Paper workspace
+
+The running preview now also includes [persisted Paper continuity](PaperWorkspaceContinuityChecks.md):
+commit-before-acknowledgement, verified command journal, fixed-kernel cold recovery to Off/deselected,
+retained exposure/unresolved reservations, exact-request retry and stale-tab refusal. Browser reload
+does not automatically resend an entry command. Archived experiments are read-only inspections, not
+active-workspace restores. Separate datasets remain retained; no silent eviction/reset is available.
+
+Verification: **40** new workspace tests, **8/8** executable Python mutations, **10** Paper unit tests,
+**10** Chromium flows; full **986** offline + **5** scaffold guards + **15** script checkers + **324**
+Backend tests passed. Two dependency warnings remain. Before/after-commit process death and actual
+preview-service restart were verified on Linux with supplied fiction. Source and frozen preservation
+checks remain part of the handoff. A new synthetic DB is used; earlier preview archives are retained.
+
+This is **not** completion of native durable account recovery, qualified strategy, broker execution,
+authenticated production control or staged validation. The full trading system is still unfinished.
+No order, terminal action, Windows installation, migration, deployment or new owner task is authorised.
+The earlier sections below are historical evidence for their own increments, not the current totals.
+
 ## Newest handoff — integrated Paper workbench
 
 A functioning [native-source Paper application](IntegratedPaperChecks.md) now supersedes the earlier

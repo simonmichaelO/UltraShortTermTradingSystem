@@ -10,6 +10,20 @@ must not be substituted for those deliverables or broker evidence.
 [Completion handoff and remaining work](CompletionHandoff.md) summarises the finished offline batch
 without claiming the complete trading system or native evidence is finished.
 
+## Current continuation: persisted active Paper workspace
+
+The [durable workspace](PaperWorkspaceContinuityChecks.md) is integrated into the running application:
+committed journal/head, fixed-kernel replay, startup Off/deselection, retained exposure/unresolved IDs,
+idempotent current-state receipts, stale-tab refusal, pending-request handling and read-only archive
+inspection. It replaces browser-only active experiment state in the opt-in Linux profile, not the
+native account persistence/protection architecture. No automatic Paper/entry retry occurs on reload.
+
+**40** new workspace tests and **8/8** executable Python mutations pass; Paper unit/browser totals are
+**10 / 10**. Final full regression: **986** offline tests, **5** scaffold guards, **15** script checkers,
+**324** Backend tests (two dependency deprecation warnings). Real host-process death before/after commit
+and a stop/restart of the actual preview service were checked. No MT5, Windows or power-loss evidence
+is implied; hashes in one database are not authenticated anti-rollback floors.
+
 ## Newest integration: working supplied-fiction Paper application
 
 The [integrated Paper report](IntegratedPaperChecks.md) is the current application/evidence reference.

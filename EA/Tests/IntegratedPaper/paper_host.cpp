@@ -53,7 +53,7 @@ void output(const UstsPaperSystem &s,const std::vector<std::pair<long,long>> &cu
 }
 int main() {
     long cash;int scenario,seed,count;
-    if(!(std::cin>>cash>>scenario>>seed>>count) || scenario<0 || scenario>3 || seed<0 || seed>9999 || count<0 || count>64)return 2;
+    if(!(std::cin>>cash>>scenario>>seed>>count) || scenario<0 || scenario>3 || seed<0 || seed>9999 || count<0 || count>128)return 2;
     UstsPaperSystem state;if(!UstsPaperInit(state,cash))return 2;
     std::vector<std::pair<long,long>> curve{{0,cash}};int elapsed=0;
     for(int i=0;i<count;i++) {

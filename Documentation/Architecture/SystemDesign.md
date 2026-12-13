@@ -107,3 +107,23 @@ One-second breakout fixtures and fictional fees/contracts are integration inputs
 H1/M5/M3/M1 intelligence or account specifications. Operational EA ownership, independent native
 management/recovery, authenticated commands and verified broker execution remain requirements.
 No new deployment or stage authority is conferred by this application.
+
+
+### Opt-in durable synthetic workspace
+
+`paper_workspace.py` adds versioned bounded SQLite command history and a head digest to the Paper
+application, not to the production EA. Requests carry an idempotency key, expected revision and up
+to eight actions. The service verifies history and invokes the fixed native-source reducer before
+committing inputs/results and acknowledging. Native-source replay owns state; Python is the journal
+coordinator, not a parallel risk/strategy engine. Cold startup commits a native restart before serving
+restored state. Old successful requests return current recovered state with a separate original-receipt
+revision, preventing an old Paper snapshot being mistaken for current authority.
+
+The browser retains identity/pending request only; page load never automatically resends an entry
+request. SQLite transactions and a Linux process-held writer lock coordinate this single-host supplied
+simulation. Same-database chain/head hashes are corruption checks, not an authenticated root or trusted
+anti-rollback floor. Exact source mismatch, missing history and exhausted budgets refuse without blank
+reset. The [continuity report](../Testing/PaperWorkspaceContinuityChecks.md) records bounds and tests.
+Native account durability, broker-day authority, actual independent emergency management and Windows
+file/locking validation remain separate. Saved experiments open read-only, not into the active control
+context. No native operational command bridge or production authentication is added by these routes.

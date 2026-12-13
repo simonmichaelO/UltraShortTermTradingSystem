@@ -1,6 +1,6 @@
 import {test,expect} from '@playwright/test';
 async function ready(page){await page.goto('/');await expect(page.getByRole('button',{name:'Start Paper run',exact:true})).toBeEnabled();}
-async function act(page,button){const response=page.waitForResponse(r=>r.url().endsWith('/api/paper/evaluate')&&r.request().method()==='POST');await button.click();const r=await response;expect(r.status()).toBe(200);await expect(page.getByText('● Snapshot acknowledged',{exact:true})).toBeVisible();return (await r.json()).state;}
+async function act(page,button){const response=page.waitForResponse(r=>(/\/api\/paper\/(?:evaluate|workspace\/[a-f0-9]+\/commands)$/.test(r.url()))&&r.request().method()==='POST');await button.click();const r=await response;expect(r.status()).toBe(200);await expect(page.getByText('● Snapshot acknowledged',{exact:true})).toBeVisible();return (await r.json()).state;}
 test('native decisions, exposure, switch, Off protection and restart in real UI',async({page})=>{
  const errors=[];page.on('pageerror',e=>errors.push(e.message));await ready(page);
  await expect(page.getByText('ORDER CAPABILITY: NONE')).toBeVisible();
@@ -31,12 +31,12 @@ test('saved experiment reopens by verified native replay',async({page})=>{
  await page.getByRole('button',{name:'Save current experiment',exact:true}).click();
  await expect(page.getByRole('status')).toContainText('saved and hashed');
  await page.getByRole('button',{name:'Verified replay ↗',exact:true}).first().click();
- await expect(page.getByRole('status')).toContainText('result hash verified');
+ await expect(page.getByText(/Saved inputs replayed through the same kernel/)).toContainText('result hash verified');
  await expect(page.getByRole('heading',{name:'Your Paper command centre'})).toBeVisible();
 });
 test('mobile selection and visible safe controls, no document overflow',async({page})=>{
  await page.setViewportSize({width:390,height:844});await ready(page);
- const response=page.waitForResponse(r=>r.url().endsWith('/api/paper/evaluate'));
+ const response=page.waitForResponse(r=>(/\/api\/paper\/(?:evaluate|workspace\/[a-f0-9]+\/commands)$/.test(r.url())));
  await page.getByLabel('Entry instrument',{exact:true}).selectOption('8');expect((await (await response).json()).state.selected).toBe(8);
  await act(page,page.getByRole('button',{name:'Start Paper run',exact:true}));
  await expect(page.getByRole('button',{name:'↻ Restart',exact:true})).toBeVisible();
@@ -45,8 +45,77 @@ test('mobile selection and visible safe controls, no document overflow',async({p
 });
 test('service failure never fabricates success or replaces last snapshot',async({page})=>{
  await ready(page);await act(page,page.getByRole('button',{name:'Start Paper run',exact:true}));
- await page.route('**/api/paper/evaluate',route=>route.fulfill({status:503,contentType:'application/json',body:JSON.stringify({detail:'Injected outage'})}));
+ await page.route('**/api/paper/workspace/*/commands',route=>route.fulfill({status:503,contentType:'application/json',body:JSON.stringify({detail:'Injected outage'})}));
  await page.getByRole('button',{name:'↻ Restart',exact:true}).click();
  await expect(page.getByRole('alert')).toContainText('Last returned snapshot retained');
  await expect(page.getByRole('button',{name:'Paper',exact:true})).toHaveAttribute('aria-pressed','true');
+});
+
+test('browser reload retains native exposure without issuing a new command',async({page})=>{
+ await ready(page);const prior=await act(page,page.getByRole('button',{name:'Start Paper run',exact:true}));
+ const posts=[];page.on('request',r=>{if(r.method()==='POST')posts.push(r.url());});
+ await page.reload();await expect(page.getByText('Durable synthetic workspace',{exact:true})).toBeVisible();
+ await expect(page.getByRole('button',{name:'Paper',exact:true})).toHaveAttribute('aria-pressed','true');
+ const id=await page.evaluate(()=>localStorage.getItem('tickframe.paper.workspace.v1'));
+ const current=await (await page.request.get(`/api/paper/workspace/${id}`)).json();
+ expect(current.state.positions).toEqual(prior.positions);expect(current.state.accepted).toBe(prior.accepted);expect(posts).toEqual([]);
+});
+test('committed command with lost reply retries exact key and does not duplicate',async({page})=>{
+ await ready(page);let firstBody;
+ await page.route('**/api/paper/workspace/*/commands',async route=>{firstBody=route.request().postDataJSON();const response=await route.fetch();expect(response.status()).toBe(200);await route.fulfill({status:503,contentType:'application/json',body:JSON.stringify({detail:'Reply lost after commit'})});},{times:1});
+ await page.getByRole('button',{name:'Start Paper run',exact:true}).click();
+ await expect(page.getByRole('button',{name:'Retry exact request',exact:true})).toBeVisible();
+ await expect(page.getByRole('button',{name:'+10s',exact:true})).toBeDisabled();
+ const response=page.waitForResponse(r=>r.url().endsWith('/commands')&&r.status()===200);
+ await page.getByRole('button',{name:'Retry exact request',exact:true}).click();
+ const recovered=await response;expect(recovered.request().postDataJSON()).toEqual(firstBody);
+ const result=await recovered.json();expect(result.receipt.duplicate).toBe(true);expect(result.workspace.revision).toBe(1);
+ await expect(page.getByRole('button',{name:'+10s',exact:true})).toBeEnabled();
+ await expect(page.getByRole('button',{name:'Retry exact request',exact:true})).toHaveCount(0);
+});
+test('stale tab cannot overwrite workspace and archive inspection stays read-only',async({page,context})=>{
+ await ready(page);await act(page,page.getByRole('button',{name:'Start Paper run',exact:true}));
+ const other=await context.newPage();await other.goto('/');await expect(other.getByRole('button',{name:'+10s',exact:true})).toBeEnabled();
+ await act(page,page.getByRole('button',{name:'+10s',exact:true}));
+ await other.getByRole('button',{name:'+60s',exact:true}).click();
+ await expect(other.getByRole('alert')).toContainText('Stale workspace revision');
+ await other.getByRole('button',{name:'Refresh durable workspace',exact:true}).click();
+ await expect(other.getByRole('button',{name:'+10s',exact:true})).toBeEnabled();
+ await page.getByRole('button',{name:'Experiments',exact:true}).click();
+ await page.getByRole('button',{name:'Save current experiment',exact:true}).click();
+ await expect(page.getByRole('status')).toContainText('saved and hashed');
+ await page.getByRole('button',{name:'Verified replay ↗',exact:true}).first().click();
+ await expect(page.getByRole('button',{name:'+10s',exact:true})).toBeDisabled();
+ await page.getByRole('button',{name:'Return to active workspace',exact:true}).click();
+ await expect(page.getByRole('button',{name:'+10s',exact:true})).toBeEnabled();
+ await other.close();
+});
+test('reload after lost reply reads committed state but never automatically resends entry',async({page})=>{
+ await ready(page);
+ await page.route('**/api/paper/workspace/*/commands',async route=>{await route.fetch();await route.fulfill({status:503,contentType:'application/json',body:JSON.stringify({detail:'Lost acknowledgement'})});},{times:1});
+ await page.getByRole('button',{name:'Start Paper run',exact:true}).click();
+ await expect(page.getByRole('button',{name:'Retry exact request',exact:true})).toBeVisible();
+ const posts=[];page.on('request',r=>{if(r.method()==='POST')posts.push(r.url());});
+ await page.reload();
+ await expect(page.getByRole('button',{name:'Retry exact request',exact:true})).toBeVisible();
+ await expect(page.getByRole('button',{name:'+10s',exact:true})).toBeDisabled();
+ expect(posts).toEqual([]);
+ await page.getByRole('button',{name:'Refresh durable workspace',exact:true}).click();
+ await expect(page.getByRole('button',{name:'+10s',exact:true})).toBeEnabled();
+ expect(posts).toEqual([]);
+});
+test('separate dataset retains old workspace and exports verified journal',async({page})=>{
+ await ready(page);const prior=await act(page,page.getByRole('button',{name:'Start Paper run',exact:true}));
+ const identity=await page.evaluate(()=>localStorage.getItem('tickframe.paper.workspace.v1'));
+ await page.getByRole('button',{name:'Experiments',exact:true}).click();
+ page.once('dialog',d=>d.accept());
+ await page.getByRole('button',{name:'New experiment',exact:true}).click();
+ await expect(page.getByRole('button',{name:'Off',exact:true})).toHaveAttribute('aria-pressed','true');
+ const newId=await page.evaluate(()=>localStorage.getItem('tickframe.paper.workspace.v1'));expect(newId).not.toBe(identity);
+ const row=page.locator('.archive-row').filter({hasText:`Workspace ${identity.slice(0,8)}`});
+ await row.getByRole('button',{name:'Open workspace',exact:true}).click();
+ await expect(page.getByRole('button',{name:'Paper',exact:true})).toHaveAttribute('aria-pressed','true');
+ const current=await (await page.request.get(`/api/paper/workspace/${identity}`)).json();expect(current.state.positions).toEqual(prior.positions);
+ const download=page.waitForEvent('download');await page.getByRole('button',{name:'Export command journal',exact:true}).click();
+ expect((await download).suggestedFilename()).toBe('tickframe-synthetic-command-journal.json');
 });

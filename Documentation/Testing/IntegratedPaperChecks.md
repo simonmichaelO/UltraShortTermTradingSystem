@@ -6,6 +6,18 @@
 
 The live preview runs the React application and FastAPI service against a fixed portable executable built from `UstsPaperSystem.mqh` and three existing native-source modules. Python does not supply an alternative strategy/risk/position engine. The executable is a C++17 compatibility host, **not an MT5 EA, EX5, or MetaEditor compilation result**.
 
+## Current continuation: durable synthetic workspace
+
+The [workspace continuity report](PaperWorkspaceContinuityChecks.md) describes the current running
+profile: committed command journal, native replay on recovery, Off/deselection before serving restored
+state, idempotent current-state receipts, stale-tab protection, no automatic entry resend and read-only
+archive inspection. This is persisted synthetic continuity, **not native account recovery**.
+
+Current verification adds **40 workspace tests**, **8/8 executable Python mutations**, **10 total Paper
+unit tests** and **10 total browser flows**. Full regression now passes **324 Backend tests**, **15 script
+checkers**, the preserved **986 offline tests** and **5 scaffold guards**. The earlier milestone's
+verification table below is retained as its own baseline, not the current total.
+
 ## What works together
 
 | Area | Implemented in this application |
@@ -45,7 +57,7 @@ All money, quotes, fills, day facts and reconciliation evidence here are supplie
 
 The browser flows exercise decisions/exposure, selection/Off management/restart, unresolved-result reconciliation, archive replay, mobile controls/overflow and service failure without fabricated success. Desktop and 390-pixel mobile screenshots were inspected. The API tests include malformed requests, origins, archive tampering/capacity and reconnect-without-fresh-quote behavior. These results are host/browser evidence only, not native MT5 compilation, broker-contract or strategy-quality evidence.
 
-The regression runner includes this integration checker alongside all previous suites. The final run and preservation results are recorded in the project record. FastAPI/Starlette dependency deprecation warnings are reported, not hidden.
+The regression runner includes this integration checker and the workspace mutation checker alongside all previous suites. The final run and preservation results are recorded in the project record. FastAPI/Starlette dependency deprecation warnings are reported, not hidden.
 
 ## Developer reproduction — not a new owner task
 
@@ -60,7 +72,7 @@ npm --prefix Frontend run build:paper
 ```
 
 ```sh
-PYTHONPATH=Backend python3.13 -m app.paper_system --kernel .paper-build/paper-kernel --archive LocalData/PaperSystem/experiments.sqlite3
+PYTHONPATH=Backend python3.13 -m app.paper_system --kernel .paper-build/paper-kernel --archive LocalData/PaperSystem/experiments.sqlite3 --workspace LocalData/PaperSystem/workspaces.sqlite3
 ```
 
 The local service defaults to loopback port 5188. The Arena preview uses an explicitly configured `0.0.0.0` listener for its proxy and a disposable synthetic archive. Generated builds, kernels, dependencies and SQLite are ignored by Git; recreate them from source rather than transferring local runtime state.
@@ -79,7 +91,7 @@ npm --prefix Frontend run test:paper
 npm --prefix Frontend run test:paper-browser
 ```
 
-The browser runner compiles a temporary kernel and serves a disposable database on loopback port 5198. It does not use the preview archive or any terminal.
+The browser runner compiles a temporary kernel and serves disposable archive/workspace databases on loopback port 5198. It does not use the preview archive or any terminal.
 
 ## Work still required for the full requested system
 

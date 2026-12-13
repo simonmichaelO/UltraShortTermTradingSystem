@@ -33,6 +33,11 @@ Portable/API/browser verification passes. This does **not** check off native ope
 account lifecycle, qualified strategy, authenticated production communication, broker execution,
 MT5 validation or any stage gate. T0–T2/T7, D-007 and demo G1/G2/G3 are unchanged.
 
+The active [Paper workspace continuity](PaperWorkspaceContinuityChecks.md) now persists and replays
+synthetic commands, cold-recovers Off, retains exposure/reservations and rejects stale/duplicate input.
+Forty workspace tests, eight executable Python mutations and ten browser flows pass. This is not
+native account recovery, authenticated anti-rollback evidence or a stage sign-off.
+
 ## Stage 1 — exit checklist
 
 - [x] Preserve the master requirements; document architecture, security boundaries and the desired risk settings without changing them.

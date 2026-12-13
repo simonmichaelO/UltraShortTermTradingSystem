@@ -45,3 +45,6 @@ Thumbs.db
 
 # Generated portable Paper host, never an MT5 executable.
 /.paper-build/
+
+# Process-held lock beside opt-in synthetic workspace SQLite.
+*.sqlite3.writer.lock
