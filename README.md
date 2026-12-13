@@ -14,6 +14,10 @@ is now journalled before acknowledgement, survives browser/service restarts, rej
 commands, and recovers Off without losing supplied exposure or unresolved reservations. Ten Chromium
 flows and the full regression pass. This is synthetic continuity, not operational MT5 account recovery.
 
+**Newest daily-risk integration:** [supplied-clock boundary replay](Documentation/Testing/NativePaperDayChecks.md)
+adds proved-vs-unknown daily baselines, preserved locks through restart/outage, separate unapplied capital
+reports and a Daily risk view. It is opt-in fiction, **not broker day authority or approved cash rebasing**.
+
 **Newest integrated Paper increment:** [pending/partial execution lifecycle](Documentation/Testing/NativePaperExecutionChecks.md)
 connects requested/observed/fill/cancel/amend/unknown/retry state to native-source risk, durable replay and
 an inspectable Execution dashboard. **Simulation only; full MT5 product unfinished; no broker sending.**

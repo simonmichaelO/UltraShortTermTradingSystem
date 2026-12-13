@@ -31,6 +31,7 @@ class CreateWorkspace(BaseModel):
     scenario: Literal['trend', 'range', 'shock', 'spread'] = 'trend'
     decision_profile: Literal['baseline', 'multiframe_research'] = 'baseline'
     execution_profile: Literal['immediate', 'supplied_lifecycle'] = 'immediate'
+    day_profile: Literal['legacy', 'boundary_replay'] = 'legacy'
     seed: StrictInt = Field(default=7, ge=0, le=9999)
     initial_cents: StrictInt = Field(default=100000, ge=100, le=10000000)
 

@@ -38,6 +38,11 @@ synthetic commands, cold-recovers Off, retains exposure/reservations and rejects
 Forty workspace tests, eight executable Python mutations and ten browser flows pass. This is not
 native account recovery, authenticated anti-rollback evidence or a stage sign-off.
 
+The [supplied-clock daily-risk profile](NativePaperDayChecks.md) now integrates exact-boundary
+proof, unknown coverage, preserved peak/latches, segregated unapplied capital facts and a Daily risk
+view with Paper execution/replay. **77 native assertions / 11 mutations and 37 API tests** are
+synthetic evidence only, not closure of broker-day verification, cash policy approval or Stage 5/7.
+
 The [supplied-fiction execution profile](NativePaperExecutionChecks.md) is now integrated with
 Paper research/baseline decisions, risk reservations, observed replies/fills, cancellation, explicit
 recovery, durable replay and the Execution view. Its 137 native assertions / 12 semantic mutations,

@@ -123,3 +123,11 @@ with immutable `execution_profile`, pending reserves, observed operations, parti
 cancellation/unknown/restart/retry checks and an Execution dashboard. Old defaults are compatible;
 old source-bound histories are preserved/frozen, not migrated or repaired. See that report for newer
 suite totals and explicit bounded-fixture/production limitations. This does not change any gate.
+
+## Subsequent supplied-clock day integration
+
+The [daily-risk increment](NativePaperDayChecks.md) adds an opt-in immutable day profile to this
+same native execution/workspace path. Exact supplied midnight and fresh reconciled marks are required;
+restart/missing coverage never silently restores authority. Capital reports remain unapplied under
+an explicit policy hold; no risk-policy approval or stage completion is implied. See that report
+for current suite totals and production limitations; older dataset profiles remain compatible.

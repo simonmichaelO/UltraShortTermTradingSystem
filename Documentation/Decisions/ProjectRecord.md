@@ -783,3 +783,51 @@ the final execution kernel and the same retained SQLite databases. API smoke con
 child plus pending reserve; all four earlier workspaces stayed preserved/frozen. Nothing was migrated,
 automatically resent, reset or deleted. The owner can inspect the new Execution view in a separate
 supplied dataset, but no test action is required from them.
+
+## Continued implementation — supplied-clock daily-risk and segregated capital facts
+
+The owner requested continued implementation. Added `UstsPaperDay.mqh` and integrated it through
+native Paper management/execution, immutable API/workspace profile, durable replay and Daily risk UI.
+No existing native header/scaffold was edited. The new opt-in `boundary_replay` begins with an unknown
+mid-day start/peak and establishes a baseline only at exact supplied midnight bracketed by continuous
+250 ms clock evidence, all-ten fresh marks and reconciled execution/fault-free audit capacity. A proved
+boundary requests Off/deselects; manual authorisation and ordinary gates remain mandatory. Restart,
+missing quotes/clock, missed midnight, mapping/timestamp conflict and capacity never silently clear
+old latches or invent lost peak history. Fresh-mark position management remains independent.
+
+Architecture review confirmed external cash-flow risk treatment is explicitly deferred. Therefore no
+rebasing formula from historical reducers was copied or silently approved. Supplied deposit/withdrawal
+reports are nonce-deduplicated, segregated and unapplied to cash/equity/peak/target/strategy profit;
+reporting latches a persistent policy hold. Restart/midnight cannot approve it. The UI discloses that
+this is not complete broker cash-flow/balance reconciliation. All approved 10/40/70%, 40% peak drawdown,
+16× target and five-position settings remain unchanged; no emergency flatten procedure was invented.
+
+Executed evidence on final source: **77 exact-source native assertions / 11 compiling semantic
+mutations; 37 new API/profile/archive/workspace tests; 427 full Backend tests; 986 offline unit tests
+in 23 suites; 5 protected scaffold guards; 18 script checkers; 15 Paper JavaScript unit tests; 14 prior
++ 2 new = 16 Chromium flows; production frontend build passed.** Two dependency warnings remain.
+Prior native execution 137/12, research 163/13, core 64/8 and workspace 8 mutations still pass. Initial
+new-browser failures were selector errors (accessible combobox/composed paragraph matching), corrected
+before the full browser command passed. Separate disposable browser databases preserve the 16-workspace
+capacity rather than bypassing or resetting it. Desktop capital-hold/mobile missed-midnight screenshots
+were inspected. Full offline regression and browser/build checks passed independently in parallel.
+
+All **21 prior native headers plus protected scaffold** remain byte-exact against `cea15ac`; all
+**18 frozen standalone digests passed**. Rebuilt/restarted the actual preview using the final day
+kernel and retained SQLite databases. API smoke confirmed unknown-before-boundary, boundary Off/
+deselection and capital-hold/no-profit states. All **five** earlier workspaces remained preserved/
+frozen. No migration, deletion, silent replacement or old-request resend occurred. The earlier fixed
+day remains the default; verified-boundary replay is explicitly selected for a separate dataset.
+
+The [daily-risk report](../Testing/NativePaperDayChecks.md) records exact bounds, reproduction,
+evidence and remaining product scope. This does not verify real broker midnight/timezones, native
+Windows storage, complete 24-hour account coverage, approved cash-flow treatment, emergency protection
+or the full MT5 system. Production native ownership/audit/trusted floors, broker/account/protection,
+qualified strategies, authenticated bridge, packaging and staged evidence remain substantial work.
+T0–T2/T7, D-007, G1/G2/G3, approvals and stage sign-offs are unchanged. No new owner action is required
+for automated tests. No terminal/account/history read, collector/probe, broker send/order, `.ex5`
+execution, funding, purchase, migration, deployment or GitHub push occurred.
+
+Final documentation verification: **528 relative README/Documentation Markdown file links resolved,
+zero broken; whitespace checks passed**. No source was changed after the final successful full
+regression, browser/build and native-kernel smoke checks.

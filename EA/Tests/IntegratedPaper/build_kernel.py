@@ -50,7 +50,15 @@ def source():
       r'#include <USTS\Intelligence\UstsDecisionPipeline.mqh>','#define USTS_EXEC_ORDERS 16','#define USTS_EXEC_FILLS 32',
       '#define USTS_EXEC_OPERATIONS 64','#define USTS_EXEC_EVENTS 128','#endif'],calls|decision_calls|execution_calls)
     execution=execution.replace(r'#include <USTS\Intelligence\UstsDecisionPipeline.mqh>','',1)
-    return native.CPP_SHIM+'\n'.join(modules)+header+decision+execution
+    day=(EA/'Include/USTS/Risk/UstsPaperDay.mqh').read_text()
+    day_calls={'UstsDayInit','UstsDayLog','UstsDayInvalidate','UstsDayReady','UstsDayObserve','UstsDayCash','UstsDayRestart','UstsDayCycle','UstsDayCommand'}
+    native.check_source(day,['#ifndef USTS_PAPER_DAY_MQH','#define USTS_PAPER_DAY_MQH',
+      r'#include <USTS\Execution\UstsPaperExecution.mqh>','#define USTS_DAY_EVENTS 64','#define USTS_DAY_HISTORY 16','#endif'],calls|decision_calls|execution_calls|day_calls)
+    day=day.replace(r'#include <USTS\Execution\UstsPaperExecution.mqh>','',1)
+    native.check_source((HERE/'UstsPaperDayCompile.mq5').read_text(),[
+      '#property description "Tickframe supplied-clock day header type-check only; never execute in MT5."',
+      r'#include <USTS\Risk\UstsPaperDay.mqh>'], {'OnStart'})
+    return native.CPP_SHIM+'\n'.join(modules)+header+decision+execution+day
 
 def compile_kernel(output:Path,*,extra:str|None=None):
     output.parent.mkdir(parents=True,exist_ok=True)

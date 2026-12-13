@@ -163,3 +163,19 @@ command replay. Strategy outcomes resolve child IDs back to their parent. The ol
 ledger must be interpreted with the explicit execution operation book, not used to label a cancellation
 as never sent. No broker transport, protection confirmation, trusted account reconciliation, new EA
 entry point or operational authorisation is added. All production gates and risk settings remain.
+
+## Supplied-clock Paper daily-risk integration
+
+The [daily-risk wrapper](../Testing/NativePaperDayChecks.md) adds an immutable opt-in boundary replay
+around the Paper execution owner. Mid-day initial state is unknown; only contiguous explicit supplied
+observations bracketing exact midnight, fresh marks for all ten instruments and reconciled execution
+can establish day-start/peak. The boundary requests Off/deselection, retains positions/stops and never
+arms entries. Gaps/restart revoke same-day coverage but retain known baseline/peak/latches. Unresolved
+operations, clock contradictions and audit capacity fail closed without clearing previous locks.
+This exact-cadence/mapping fixture does not establish production timezone, calendar or broker authority.
+
+The cash-flow adjustment rule remains deferred as specified above. Reports retain separate original
+capital facts and trigger an entry hold; no cash, equity, peak, target or strategy-profit rebasing occurs.
+Midnight/restart cannot approve that policy. The native/API/workspace/UI all retain this distinction.
+Production deal/balance/currency reconciliation and an approved cash-flow-neutral risk method remain
+required; no historical fixture formula or general continuation is treated as owner approval.

@@ -24,7 +24,7 @@ void seed_decision_fixture(UstsDecisionBook &book,int scenario) {
         if(!UstsDecisionSupplyMinute(book,i,b,decision_origin))throw std::runtime_error("Decision history fixture refused");
     }
 }
-void step(UstsPaperSystem &s,int scenario,int seed,int seconds,std::vector<std::pair<long,long>> &curve,UstsDecisionBook *book=nullptr,UstsExecBook *execution=nullptr) {
+void step(UstsPaperSystem &s,int scenario,int seed,int seconds,std::vector<std::pair<long,long>> &curve,UstsDecisionBook *book=nullptr,UstsExecBook *execution=nullptr,UstsDayBook *day=nullptr) {
     UstsDecisionBook empty; if(execution&&!book)UstsDecisionInit(empty);
     for(int n=0;n<seconds*4;n++) {
         long tick=s.now_msc/250+1;
@@ -36,6 +36,7 @@ void step(UstsPaperSystem &s,int scenario,int seed,int seconds,std::vector<std::
             else UstsPaperPush(s,i,tick*250,bid,bid+spread);
             if(execution)s.instruments.active_index=selected;
         }
+        if(day)UstsDayCycle(s,*day,*execution,86340000+s.now_msc);
         if(execution){UstsExecCycle(s,book?*book:empty,book!=nullptr,*execution);}
         if(tick%4==0)curve.push_back({s.now_msc,s.equity_cents});
     }
@@ -63,7 +64,20 @@ void execution_output(const UstsPaperSystem &s,const UstsExecBook &w) {
     for(int i=0;i<w.event_count;i++){if(i)std::cout<<',';auto e=w.events[i];std::cout<<"{\"sequence\":"<<e.sequence<<",\"msc\":"<<e.msc<<",\"order_id\":"<<e.order_id<<",\"kind\":"<<e.kind<<",\"units\":"<<e.units<<",\"price\":"<<e.price<<",\"reason\":"<<e.reason<<'}';}
     std::cout<<"]";(void)s;
 }
-void output(const UstsPaperSystem &s,const std::vector<std::pair<long,long>> &curve,const UstsDecisionBook *book=nullptr,const UstsExecBook *execution=nullptr) {
+void day_output(const UstsPaperSystem &s,const UstsDayBook &b) {
+    std::cout<<",\"day_profile\":\"boundary_replay\",\"day_source\":\"supplied_clock_fiction_not_broker\",\"broker_day_key\":"<<b.day_key
+      <<",\"supplied_server_msc\":"<<b.observed_server_msc<<",\"day_coverage_known\":"<<(b.coverage_known?"true":"false")<<",\"day_reason\":"<<b.reason
+      <<",\"clock_online\":"<<(b.clock_online?"true":"false")<<",\"clock_fault\":"<<(b.clock_fault?"true":"false")<<",\"day_audit_fault\":"<<(b.audit_fault?"true":"false")
+      <<",\"cash_policy_hold\":"<<(b.policy_hold?"true":"false")<<",\"deposits_reported_cents\":"<<b.deposits_reported<<",\"withdrawals_reported_cents\":"<<b.withdrawals_reported
+      <<",\"day_realised_cents\":"<<s.realised_cents-b.realised_start<<",\"day_lost_events\":"<<b.lost_events<<",\"day_history\":[";
+    for(int i=0;i<b.history_count;i++){if(i)std::cout<<',';auto h=b.history[i];std::cout<<"{\"day_key\":"<<h.day_key<<",\"start_cents\":"<<h.start<<",\"peak_cents\":"<<h.peak<<",\"closing_cents\":"<<h.closing<<",\"realised_cents\":"<<h.realised<<",\"known\":"<<(h.known?"true":"false")<<",\"target_latched\":"<<(h.target?"true":"false")<<",\"drawdown_latched\":"<<(h.drawdown?"true":"false")<<'}';}
+    std::cout<<"],\"cash_reports\":[";
+    for(int i=0;i<b.cash_count;i++){if(i)std::cout<<',';auto c=b.cash[i];std::cout<<"{\"nonce\":"<<c.nonce<<",\"direction\":"<<c.direction<<",\"cents\":"<<c.cents<<",\"observed_msc\":"<<c.observed_msc<<'}';}
+    std::cout<<"],\"day_events\":[";
+    for(int i=0;i<b.event_count;i++){if(i)std::cout<<',';auto e=b.events[i];std::cout<<"{\"sequence\":"<<e.sequence<<",\"msc\":"<<e.msc<<",\"kind\":"<<e.kind<<",\"reason\":"<<e.reason<<",\"reference\":"<<e.reference<<'}';}
+    std::cout<<"]";
+}
+void output(const UstsPaperSystem &s,const std::vector<std::pair<long,long>> &curve,const UstsDecisionBook *book=nullptr,const UstsExecBook *execution=nullptr,const UstsDayBook *day=nullptr) {
     std::cout<<"{\"schema_version\":1,\"data_source\":\"synthetic_native_paper\",\"broker_connected\":false,\"order_capability\":false,\"now_msc\":"<<s.now_msc
       <<",\"requested_mode\":\""<<(s.requested_mode ? "Paper":"Off")<<"\",\"context\":"<<s.context<<",\"selected\":"<<s.instruments.active_index
       <<",\"cash_cents\":"<<s.cash_cents<<",\"equity_cents\":"<<s.equity_cents<<",\"peak_cents\":"<<s.peak_cents<<",\"day_start_cents\":"<<s.day_start_cents
@@ -114,22 +128,24 @@ void output(const UstsPaperSystem &s,const std::vector<std::pair<long,long>> &cu
         std::cout<<"]";
     }
     if(execution)execution_output(s,*execution);
+    if(day)day_output(s,*day);
     std::cout<<"}\n";
 }
 int main() {
     long cash;int scenario,seed,count,profile;
-    if(!(std::cin>>cash>>scenario>>seed>>count>>profile) || scenario<0 || scenario>3 || seed<0 || seed>9999 || count<0 || count>128 || profile<0 || profile>3)return 2;
+    if(!(std::cin>>cash>>scenario>>seed>>count>>profile) || scenario<0 || scenario>3 || seed<0 || seed>9999 || count<0 || count>128 || profile<0 || profile>7 || (profile>=4 && profile%4<2))return 2;
     UstsPaperSystem state;if(!UstsPaperInit(state,cash))return 2;
     UstsDecisionBook book;UstsDecisionInit(book);UstsDecisionBook *decision=nullptr;if(profile%2==1){seed_decision_fixture(book,scenario);decision=&book;}
-    UstsExecBook lifecycle;UstsExecInit(lifecycle);UstsExecBook *execution=profile>=2?&lifecycle:nullptr;
+    UstsExecBook lifecycle;UstsExecInit(lifecycle);UstsExecBook *execution=profile%4>=2?&lifecycle:nullptr;
+    UstsDayBook daily;UstsDayBook *day=profile>=4?&daily:nullptr;if(day)UstsDayInit(state,*day);
     std::vector<std::pair<long,long>> curve{{0,cash}};int elapsed=0;
     for(int i=0;i<count;i++) {
         int command,argument;if(!(std::cin>>command>>argument))return 2;
         if(command==0) {
             if(argument<1 || argument>60 || elapsed+argument>1800)return 2;
-            elapsed+=argument;step(state,scenario,seed,argument,curve,decision,execution);
-        }else {if(execution){if(!UstsExecCommand(state,book,decision!=nullptr,*execution,command,argument))return 3;}else{if(!UstsPaperCommand(state,command,argument))return 3;if(command==3 && decision)UstsDecisionRestart(*decision);}}
+            elapsed+=argument;step(state,scenario,seed,argument,curve,decision,execution,day);
+        }else {if(day){if(!UstsDayCommand(state,book,decision!=nullptr,*execution,*day,command,argument))return 3;}else if(execution){if(!UstsExecCommand(state,book,decision!=nullptr,*execution,command,argument))return 3;}else{if(!UstsPaperCommand(state,command,argument))return 3;if(command==3 && decision)UstsDecisionRestart(*decision);}}
     }
     string trailing;if(std::cin>>trailing)return 2;
-    output(state,curve,decision,execution);return 0;
+    output(state,curve,decision,execution,day);return 0;
 }

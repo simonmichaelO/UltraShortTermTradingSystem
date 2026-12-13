@@ -22,7 +22,7 @@
     "test:replay": "node --test OfflineReplay/tests/*.test.js",
     "test:replay-browser": "playwright test --config playwright.replay.config.js",
     "build:paper": "vite build --config PaperSystem/vite.config.js",
-    "test:paper-browser": "playwright test --config playwright.paper.config.js",
+    "test:paper-browser": "playwright test --config playwright.paper.config.js && playwright test --config playwright.day.config.js",
     "test:paper": "node --test PaperSystem/tests/*.test.js"
   },
   "dependencies": {

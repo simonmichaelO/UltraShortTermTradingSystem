@@ -10,6 +10,31 @@ must not be substituted for those deliverables or broker evidence.
 [Completion handoff and remaining work](CompletionHandoff.md) summarises the finished offline batch
 without claiming the complete trading system or native evidence is finished.
 
+## Current continuation: supplied-clock daily-risk integration
+
+The [daily-risk replay report](NativePaperDayChecks.md) is the newest source/evidence reference.
+The opt-in immutable `boundary_replay` profile now integrates mid-day unknown baselines, exact
+supplied-midnight proof, all-instrument mark freshness, unresolved-operation/fault vetoes, retained
+latches/peaks, restart and missed-window handling, segregated capital facts and a Daily risk dashboard
+with the working execution/API/workspace path. A genuine supplied boundary requests Off/deselection;
+it never restores entry authorisation. This is fiction, not verified broker clock/day authority.
+
+External cash-flow risk treatment remains owner-deferred. Capital reports are retained separately,
+not applied as cash, strategy profit or a new baseline; a persistent policy hold blocks entries.
+No rebasing formula, emergency flatten policy, risk setting or new approval is invented.
+
+Evidence: **77 native assertions / 11 compiling mutations; 37 new integration tests; 427 full Backend
+tests; 986 offline unit tests / 23 suites; 5 protected guards; 18 script checkers; 15 Paper unit tests;
+16 browser flows; production frontend build passed**. Two dependency warnings remain. All 21 prior
+native headers/scaffold and 18 frozen deliverable hashes remain exact. The final preview was rebuilt
+against the same retained databases; all five earlier workspaces remain preserved/frozen, not migrated.
+
+**The full MT5 product remains unfinished.** Production native ownership/recovery/protection, real
+broker/session/day/cash-flow reconciliation, approved cash policy, qualified strategies, authenticated
+bridge, packaging and staged validation remain. No new owner task is needed for automated tests.
+No terminal/probe/collector/EX5/order, risk change, stage sign-off or GitHub push occurred. Earlier
+sections below are historical increments, not the newest totals.
+
 ## Current continuation: integrated supplied-fiction execution
 
 The [execution lifecycle report](NativePaperExecutionChecks.md) supersedes earlier increment totals.

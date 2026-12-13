@@ -79,3 +79,11 @@ This does not implement arbitrary broker partial-fill streams, order/deal histor
 Still open: production native durable execution/lifecycle/audit/recovery ownership with independent trusted floors; complete broker/account/session/day/cash-flow/manual-position handling and whole-account protection; qualified strategy/scoring/probability/adaptation; authenticated native/API/dashboard command/telemetry bridge; packaging, operational/security/retention and notification work; native Windows, staged evidence, demo-forward and readiness validation. Safe implementation remains in addition to external gates.
 
 No terminal/account/history read, collector, probe, broker send, order, `.ex5` execution, real funding, purchase, migration, deployment or GitHub push occurred. T0–T2/T7, D-007, G1/G2/G3, risk approvals and stage sign-offs are unchanged. Keep Algo Trading off; no new owner testing task is requested by this increment.
+
+## Subsequent supplied-clock day integration
+
+The [daily-risk increment](NativePaperDayChecks.md) adds an opt-in immutable day profile to this
+same native execution/workspace path. Exact supplied midnight and fresh reconciled marks are required;
+restart/missing coverage never silently restores authority. Capital reports remain unapplied under
+an explicit policy hold; no risk-policy approval or stage completion is implied. See that report
+for current suite totals and production limitations; older dataset profiles remain compatible.
