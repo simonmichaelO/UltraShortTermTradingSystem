@@ -10,7 +10,29 @@ must not be substituted for those deliverables or broker evidence.
 [Completion handoff and remaining work](CompletionHandoff.md) summarises the finished offline batch
 without claiming the complete trading system or native evidence is finished.
 
-## Current native continuation: exact-root derived backup export — verification only
+## Current native continuation: independent advisory protection review — no sends
+
+The [protection review report](Stage2ProtectionReviewChecks.md) records the next management-plane
+source increment. `ReviewProtectionOnly` on the existing recovery owner revokes local Paper intent
+and reviews supplied whole-account positions **without root/storage/ready prerequisites**. It reviews
+manual/EA/other origins across all ten configured instruments, flags missing/breached/unknown stops,
+and suggests only broker-distance-constrained monotone tightening or candidate attachment. A missing
+stop stays an emergency-assessment requirement even when attachment is suggested. Failed/changed
+second observations clear all suggestions and retain global emergency assessment. Entry stays blocked.
+
+Fresh portable evidence: **340 assertions, 25 compiled/executed mutations and seven fresh-process
+checks**. Prior owner **207/17**, proof **173/17**, archive **2,138/18** and backup **868/18** tests/windows
+pass. Broad native/offline checks and **25 JS tests** pass; the full runner exits **1** at Backend
+collection (`fastapi` missing). Direct Backend pytest exits **2 / 13 collection errors** (`fastapi`/
+`pyotp`); Vite/Playwright build/browser each **127**. **No full-run/Backend-pass claim**, no install.
+
+No actual position protection, broker mutation, structural strategy, trusted observation provider,
+emergency execution policy, monetary account-risk qualification or operational loop is supplied.
+Same source-only owner integration is not an installed EA. Paper source/data, protected EA and old
+tests preserved; all native/runtime/stage gates and approved risk settings unchanged. Full product/
+Stage 2 remain unfinished. No new owner task, terminal/probe/EX5/order, external request or remote push.
+
+## Prior native continuation: exact-root derived backup export — verification only
 
 The [backup export report](Stage2BackupExportChecks.md) records a bounded source-only derivative
 copy under the existing recovery-owner lease. Exact current root/full originals are checked before

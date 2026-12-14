@@ -1,5 +1,13 @@
 # System architecture — Stage 1 design
 
+**Independent management review source:** [contract and evidence](../Testing/Stage2ProtectionReviewChecks.md).
+The existing recovery owner now exposes advisory position review independently of ready/root/storage
+state. It cancels local Paper intent; observes and rechecks an exact bounded whole-account snapshot;
+retains every exposure; and derives monotone stop suggestions/emergency assessment per row. It sends
+nothing, never confirms protection or grants readiness, and installs no loop/EA/provider. Actual stop
+establishment, emergency execution, qualified structural candidates, account-risk integration and
+trusted native observations remain required. Paper source/data and approval gates are unchanged.
+
 **Bounded derived backup source update:** [contract and evidence](../Testing/Stage2BackupExportChecks.md).
 The recovery owner exports exact-root-derived immutable payloads under its existing exclusive lease,
 with full originals/root rechecks and manifest-last completion. No authority/floor/lifecycle advance.

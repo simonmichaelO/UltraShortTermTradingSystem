@@ -1,5 +1,20 @@
 # Development checklist and test plan
 
+### Independent advisory protection review (source-only)
+
+- [x] Contract before code; whole-account source identity/freshness/bounds and exact second read.
+- [x] Per-position manual/EA/other review independent of entry selection, storage/root/ready state.
+- [x] No widening, conservative broker-distance checks, no unconfirmed attachment marked protected.
+- [x] Source loss/change clears suggestions and requires emergency assessment; entry never authorised.
+- [x] 340 portable assertions, 25 compiled/executed mutations, seven stateless fresh-process checks.
+- [x] Prior owner/proof/archive/backup and integrated native/offline regressions retained and pass.
+- [ ] Fresh full Backend/build/browser qualification: dependencies missing; no install/full-pass claim.
+- [ ] Qualified structural/volatility stops, real trusted observations, scheduled broker confirmation.
+- [ ] Actual independent protection/emergency procedure and account-wide monetary-risk integration.
+
+[Commands, limits and failures](Stage2ProtectionReviewChecks.md). Source-only review is not installed
+position protection. Risk/stage/broker gates unchanged; no orders/terminal/EX5 or remote push.
+
 ### Bounded backup export increment (source-only)
 
 - [x] Contract before code; derived exact-root inventory, immutable payload readbacks and manifest last.

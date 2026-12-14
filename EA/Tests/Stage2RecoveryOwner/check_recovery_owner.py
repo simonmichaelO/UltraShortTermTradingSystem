@@ -27,7 +27,10 @@ CALLS=history.CALLS|{
  'UstsS2WriteArchiveObject','UstsS2SaveArchiveCatalogue','ExportBackup','VerifyRetainedBackupOnly',
  'UstsS2EncodeBackupRoot','UstsS2BackupFramedText','UstsS2DecodeBackupRoot','UstsS2InitBackupSet','UstsS2BackupAdd',
  'UstsS2BuildBackupSet','UstsS2BackupFileName','UstsS2BackupRead','UstsS2BackupPathFree','UstsS2BackupObjectMatches',
- 'UstsS2VerifyBackupPayloads','UstsS2VerifyBackupExport','UstsS2WriteBackupPayload','UstsS2WriteBackupExport'}
+ 'UstsS2VerifyBackupPayloads','UstsS2VerifyBackupExport','UstsS2WriteBackupPayload','UstsS2WriteBackupExport',
+ 'UstsS2InitProtectionPosition','UstsS2InitProtectionObservation','UstsS2InitProtectionReport',
+ 'UstsS2ProtectionFresh','UstsS2SameProtectionPosition','UstsS2SameProtectionObservation',
+ 'UstsS2ProtectionRowValid','UstsS2ReviewProtectionRow','UstsS2ReviewProtection','ReviewProtectionOnly'}
 
 MUTATIONS=[
  ('accept inconsistent generation floor','r.generation_floor == s.generation','r.generation_floor >= s.generation'),
@@ -51,7 +54,12 @@ MUTATIONS=[
 
 def load():
     pure,adapters,fixture,previous=history.load()
-    sources=[]
+    protection=(ROOT.parent/'PositionManagement/UstsProtectionReview.mqh').read_text(encoding='ascii')
+    protection_inc=r'#include <USTS\Recovery\UstsCheckpointCodec.mqh>'
+    native.check_source(protection,['#ifndef USTS_S2_PROTECTION_REVIEW_MQH',
+      '#define USTS_S2_PROTECTION_REVIEW_MQH',protection_inc,
+      '#define USTS_S2_PROTECTION_CAPACITY 32','#define USTS_S2_PROTECTION_VALUE_MAX 1000000000000','#endif'],CALLS)
+    sources=[protection.replace(protection_inc,'',1)]
     for name,guard,include,extra in (
       ('UstsArchiveSegments','USTS_S2_ARCHIVE_SEGMENTS_MQH','UstsAuditHistory',[
        '#define USTS_S2_ARCHIVE_SEGMENT_ROWS 16','#define USTS_S2_ARCHIVE_SEGMENTS 4','#define USTS_S2_ARCHIVE_TEXT_MAX 16384']),
@@ -61,7 +69,11 @@ def load():
       ('UstsRecoveryOwner','USTS_S2_RECOVERY_OWNER_MQH','UstsBackupExport',['#define USTS_S2_RECOVERY_BUNDLE_CAPACITY 64'])):
         source=(ROOT/(name+'.mqh')).read_text(encoding='ascii')
         inc='#include <USTS\\Recovery\\'+include+'.mqh>'
-        native.check_source(source,['#ifndef '+guard,'#define '+guard,inc,*extra,'#endif'],CALLS)
+        native.check_source(source,['#ifndef '+guard,'#define '+guard,inc]+([r'#include <USTS\PositionManagement\UstsProtectionReview.mqh>'] if name=='UstsRecoveryOwner' else [])+[*extra,'#endif'],CALLS)
+        if name=='UstsRecoveryOwner':
+            extra_inc=r'#include <USTS\PositionManagement\UstsProtectionReview.mqh>'
+            if source.count(extra_inc)!=1:raise AssertionError('Protection include nonunique')
+            source=source.replace(extra_inc,'',1)
         sources.append(source.replace(inc,'',1))
     native.check_source((HERE/'UstsRecoveryOwnerCompile.mq5').read_text(),[
       '#property description "Tickframe recovery owner header type-check only; never execute in MT5."',

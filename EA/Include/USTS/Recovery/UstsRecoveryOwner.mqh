@@ -1,6 +1,7 @@
 #ifndef USTS_S2_RECOVERY_OWNER_MQH
 #define USTS_S2_RECOVERY_OWNER_MQH
 #include <USTS\Recovery\UstsBackupExport.mqh>
+#include <USTS\PositionManagement\UstsProtectionReview.mqh>
 
 // Bounded native-source integration. No EA invokes this owner. No market/account/
 // terminal/network/order API, authority provider, genesis bootstrap or fault repair.
@@ -481,6 +482,14 @@ public:
       UstsS2RecoveryRoot confirmed; UstsS2InitRecoveryRoot(confirmed);
       if(!authority.Read(m_lease, confirmed) || !UstsS2SameRecoveryRoot(confirmed, m_head)) return(Freeze());
       return(USTS_S2_OWNER_BACKUP_VERIFIED);
+     }
+   // Independent advisory management plane: no root Gate, file call or ready test.
+   // Review always cancels local Paper intent; it never publishes a broker action.
+   void ReviewProtectionOnly(UstsS2ProtectionSource &source, const string scope, const string environment,
+                             const long config, const long now, const long age, UstsS2ProtectionReport &report)
+     {
+      RevokePaper();
+      UstsS2ReviewProtection(source, scope, environment, config, now, age, report);
      }
    bool MayDeleteHistory(void) { return(false); }
    bool MayManage(const int index) { return(UstsS2LifecycleMayManage(m_owner.committed.state, index)); }

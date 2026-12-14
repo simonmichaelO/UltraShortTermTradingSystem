@@ -9,7 +9,13 @@ order capability**. The complete trading system remains unfinished; the linked r
 working features from remaining native lifecycle, strategy, execution, security and validation work.
 No new owner-side terminal action is requested.
 
-**Latest native source continuation:** [exact-root derived backup export](Documentation/Testing/Stage2BackupExportChecks.md)
+**Latest native source continuation:** [independent advisory protection review](Documentation/Testing/Stage2ProtectionReviewChecks.md)
+adds an all-instrument/manual-position review path that remains available when recovery/storage is
+faulted. **340 assertions, 25 mutations and seven fresh-process checks pass.** Stop suggestions never
+send or confirm broker protection. Paper source/data preserved; native/offline and 25 JS tests pass,
+but fresh Backend/build/browser remain dependency-blocked. **Not an installed EA or stage sign-off.**
+
+**Prior native source continuation:** [exact-root derived backup export](Documentation/Testing/Stage2BackupExportChecks.md)
 adds immutable manifest-last copying and a non-ready retained-root diagnostic, not restore/repair
 or independent-media custody. **868 assertions, 18 mutations and ten process scenarios passed.**
 The native/offline and 25 JS checks pass; fresh Backend/build/browser checks are dependency-blocked,
