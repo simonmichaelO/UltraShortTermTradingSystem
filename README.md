@@ -9,7 +9,13 @@ order capability**. The complete trading system remains unfinished; the linked r
 working features from remaining native lifecycle, strategy, execution, security and validation work.
 No new owner-side terminal action is requested.
 
-**Latest native source continuation:** [native daily safety policy core](Documentation/Testing/Stage2DailySafetyChecks.md)
+**Latest native source continuation:** [durable daily-policy owner integration](Documentation/Testing/Stage2DailyOwnerChecks.md)
+connects peak/latch updates and conservative holds to the existing snapshot/root commit path.
+**71 assertions, 16 mutations and 18 process scenarios pass**; all 25 EA scripts pass in a fresh
+broad run, which then stops at missing Backend dependencies. Production providers, Windows/MT5
+qualification, broker-day rollover and mandatory runtime/emergency execution remain unfinished.
+
+**Prior native source continuation:** [native daily safety policy core](Documentation/Testing/Stage2DailySafetyChecks.md)
 adds overflow-safe peak drawdown/target latches and conservative continuity/cash/day holds.
 **452 assertions and 21 mutations pass.** All 24 EA scripts pass in a fresh broad run, which then
 fails at missing Backend dependencies. This pure core is not installed daily enforcement; durable

@@ -1,12 +1,25 @@
 # Development checklist and test plan
 
+### Durable daily-policy integration
+
+- [x] Same recovery owner, twice-read complete evidence and post-source root/file revalidation.
+- [x] Derived retained state, checkpoint-floor advance and event committed before report publication.
+- [x] Invalid/changed/missing evidence persists a sticky lifecycle hold without erasing peak/latches.
+- [x] 71 assertions, 16 compiled/executed mutation kills and 18 portable process scenarios.
+- [x] All 25 EA scripts freshly pass; Backend dependency failure recorded without waiver.
+- [ ] Qualified authority/storage/providers, verified rollover and approved cash/emergency policy.
+- [ ] Mandatory native runtime scheduler and actual protection/notification execution, gated evidence.
+
+[Evidence and production limits](Stage2DailyOwnerChecks.md). No automatic hold repair or day reset.
+
 ### Native daily policy core
 
 - [x] Contract first; peak-equity 40% drawdown and 16× start target, sticky latches.
 - [x] Overflow-safe inclusive/fractional boundaries; no unproved reset/bootstrap or cash rebasing.
 - [x] 452 assertions, 21 compiled/executed mutation kills, three repeated fresh-process runs.
 - [x] Fresh full runner retains all 24 EA scripts; Backend missing dependency recorded, not waived.
-- [ ] Durable recovery-owner integration and crash-window evidence for native daily state.
+- [x] Durable recovery-owner integration and portable crash-window evidence for native daily state.
+- [ ] Qualified production authority/storage, broker evidence and native Windows crash testing.
 - [ ] Qualified broker-day/equity/cash evidence, approved rollover/cash policy and emergency execution.
 
 [Contract/evidence and remaining integration](Stage2DailySafetyChecks.md). Pure no-send source only.

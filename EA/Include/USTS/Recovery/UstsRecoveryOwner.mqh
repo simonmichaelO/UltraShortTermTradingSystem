@@ -2,6 +2,7 @@
 #define USTS_S2_RECOVERY_OWNER_MQH
 #include <USTS\Recovery\UstsBackupExport.mqh>
 #include <USTS\Risk\UstsAccountSafetyReview.mqh>
+#include <USTS\Recovery\UstsDailyEvidence.mqh>
 
 // Bounded native-source integration. No EA invokes this owner. No market/account/
 // terminal/network/order API, authority provider, genesis bootstrap or fault repair.
@@ -403,6 +404,43 @@ public:
          || !ConfirmEvidence(authority, source, e)) return(USTS_S2_OWNER_REFUSED);
       next.recovery.checkpoint_ok = false; next.recovery.reconciled = false; next.recovery.connected = false;
       return(CommitCandidate(authority, next, USTS_S2_ROOT_CHANGE));
+     }
+   // Durable same-day policy update. A report is accepted only after root sealing.
+   ENUM_USTS_S2_RECOVERY_OWNER_RESULT ObserveDaily(UstsS2RecoveryAuthority &authority,
+                                      UstsS2DailyEvidenceSource &source,UstsS2DailyReport &report)
+     {
+      RevokePaper(); UstsS2RefuseDailyReport(report);
+      if(!Gate(authority)) return(USTS_S2_OWNER_BLOCKED);
+      UstsS2FoundationLifecycle next = m_owner.committed.state;
+      UstsS2DailyState daily; UstsS2InitDailyState(daily);
+      daily.known=next.recovery.has_retained; daily.scope=m_head.account_scope; daily.config=m_head.config_version;
+      daily.day=next.recovery.retained.server_day; daily.start_cents=next.recovery.retained.day_start_cents;
+      daily.peak_cents=next.recovery.retained.peak_cents; daily.last_msc=next.events.last_msc;
+      daily.target=next.recovery.retained.target_latched; daily.drawdown=next.recovery.retained.drawdown_latched;
+      daily.hold=next.lifecycle_fault;
+      UstsS2DailyObservation first,second; UstsS2InitDailyObservation(first); UstsS2InitDailyObservation(second);
+      UstsS2DailyReport candidate; UstsS2RefuseDailyReport(candidate);
+      bool stable=source.Observe(m_head,first) && source.Observe(m_head,second)
+                  && UstsS2SameDailyObservation(first,second);
+      if(!Gate(authority)) return(USTS_S2_OWNER_FAULT);
+      if(stable) UstsS2EvaluateDaily(daily,first,candidate);
+      if(candidate.accepted)
+        {
+         if(next.recovery.minimum_generation>=USTS_S2_RECOVERY_MAX_COUNTER) return(Freeze());
+         UstsS2Checkpoint checkpoint=next.recovery.retained;
+         checkpoint.generation=next.recovery.minimum_generation+1;
+         checkpoint.peak_cents=daily.peak_cents; checkpoint.target_latched=daily.target;
+         checkpoint.drawdown_latched=daily.drawdown;
+         if(UstsS2RestoreCheckpoint(next.recovery,checkpoint,true)!=USTS_S2_RECOVERY_OK) return(Freeze());
+        }
+      else next.lifecycle_fault=true;
+      next.recovery.checkpoint_ok=false; next.recovery.reconciled=false; next.recovery.connected=false;
+      long timestamp=candidate.accepted ? first.observed_msc : next.events.last_msc;
+      int kind=candidate.accepted ? USTS_S2_EVENT_CHECKPOINT : USTS_S2_EVENT_REFUSAL;
+      if(UstsS2AppendEvent(next.events,timestamp,kind,0,-1)!=USTS_S2_EVENT_OK) return(Freeze());
+      ENUM_USTS_S2_RECOVERY_OWNER_RESULT result=CommitCandidate(authority,next,USTS_S2_ROOT_CHANGE);
+      if(result==USTS_S2_OWNER_COMMITTED) report=candidate;
+      return(result);
      }
    ENUM_USTS_S2_RECOVERY_OWNER_RESULT PaperEntry(UstsS2RecoveryAuthority &authority,
                      UstsS2LifecycleEvidenceSource &source, const UstsS2IntentProposal &proposal, int &decision)

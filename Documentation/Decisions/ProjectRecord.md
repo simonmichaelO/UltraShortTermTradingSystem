@@ -1154,3 +1154,15 @@ assertions, 21 compiled/executed mutations, three repeated fresh-process checks.
 passes all 24 EA scripts, 986 offline units and five foundation guards; exits 1 at Backend missing
 fastapi. No new dependencies/network, stage sign-off or installed enforcement. Recovery-owner
 daily persistence, native providers/rollover and emergency integration remain required work.
+
+## Autonomous continuation — durable native daily owner connection
+
+Integrated [daily policy](../Testing/Stage2DailyOwnerChecks.md) with the existing no-send recovery
+owner/root rather than adding a second store. Commit-before-publication now covers computed
+peak/latches/checkpoint floor and the queued event; incomplete/changed sources commit a sticky
+lifecycle hold. No reset/cash rebasing/bootstrap/provider or broker execution was introduced.
+71 assertions, 16 compiled/executed mutation kills, 18 host scenarios pass; fresh broad run passes
+986 units, five guards and all 25 EA scripts, then exits 1 at missing Backend fastapi. Original
+tests and daily core preserved. No install/network, operator task, terminal/EX5/order, gate/risk
+change, remote push or stage sign-off. Production custody, providers, rollover/policy, native
+qualification and runtime/emergency integration remain outstanding.

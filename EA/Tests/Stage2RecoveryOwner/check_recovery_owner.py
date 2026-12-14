@@ -33,7 +33,9 @@ CALLS=history.CALLS|{
  'UstsS2ProtectionRowValid','UstsS2ReviewProtectionRow','UstsS2BuildProtectionReview','UstsS2ReviewProtection','ReviewProtectionOnly',
  'UstsS2InitAccountSafetyObservation','UstsS2InitAccountSafetyReport','UstsS2SafetyAdd','UstsS2SafetyMultiply',
  'UstsS2SafetyCeiling','UstsS2SameAccountSafety','UstsS2SafetyPositionRisk','UstsS2BuildAccountSafety',
- 'UstsS2ReviewAccountSafety','ReviewAccountSafetyOnly'}
+ 'UstsS2ReviewAccountSafety','ReviewAccountSafetyOnly',
+ 'UstsS2InitDailyState','UstsS2DailyStateValid','UstsS2EvaluateDaily','UstsS2InitDailyObservation',
+ 'UstsS2RefuseDailyReport','UstsS2SameDailyObservation','ObserveDaily'}
 
 MUTATIONS=[
  ('accept inconsistent generation floor','r.generation_floor == s.generation','r.generation_floor >= s.generation'),
@@ -67,7 +69,14 @@ def load():
     native.check_source(safety,['#ifndef USTS_S2_ACCOUNT_SAFETY_REVIEW_MQH',
       '#define USTS_S2_ACCOUNT_SAFETY_REVIEW_MQH',safety_inc,
       '#define USTS_S2_SAFETY_PENDING_CAPACITY 32','#define USTS_S2_SAFETY_CASH_MAX 1000000000000','#endif'],CALLS)
-    sources=[protection.replace(protection_inc,'',1),safety.replace(safety_inc,'',1)]
+    daily=(ROOT.parent/'Risk/UstsDailySafety.mqh').read_text(encoding='ascii')
+    native.check_source(daily,['#ifndef USTS_S2_DAILY_SAFETY_MQH','#define USTS_S2_DAILY_SAFETY_MQH',
+      '#define USTS_S2_DAILY_LONG_MAX 9223372036854775807','#endif'],CALLS)
+    evidence=(ROOT/'UstsDailyEvidence.mqh').read_text(encoding='ascii')
+    evidence_incs=[r'#include <USTS\Recovery\UstsRecoveryAuthority.mqh>',r'#include <USTS\Risk\UstsDailySafety.mqh>']
+    native.check_source(evidence,['#ifndef USTS_S2_DAILY_EVIDENCE_MQH','#define USTS_S2_DAILY_EVIDENCE_MQH',*evidence_incs,'#endif'],CALLS)
+    for directive in evidence_incs:evidence=evidence.replace(directive,'',1)
+    sources=[protection.replace(protection_inc,'',1),safety.replace(safety_inc,'',1),daily]
     for name,guard,include,extra in (
       ('UstsArchiveSegments','USTS_S2_ARCHIVE_SEGMENTS_MQH','UstsAuditHistory',[
        '#define USTS_S2_ARCHIVE_SEGMENT_ROWS 16','#define USTS_S2_ARCHIVE_SEGMENTS 4','#define USTS_S2_ARCHIVE_TEXT_MAX 16384']),
@@ -77,8 +86,10 @@ def load():
       ('UstsRecoveryOwner','USTS_S2_RECOVERY_OWNER_MQH','UstsBackupExport',['#define USTS_S2_RECOVERY_BUNDLE_CAPACITY 64'])):
         source=(ROOT/(name+'.mqh')).read_text(encoding='ascii')
         inc='#include <USTS\\Recovery\\'+include+'.mqh>'
-        native.check_source(source,['#ifndef '+guard,'#define '+guard,inc]+([r'#include <USTS\Risk\UstsAccountSafetyReview.mqh>'] if name=='UstsRecoveryOwner' else [])+[*extra,'#endif'],CALLS)
+        native.check_source(source,['#ifndef '+guard,'#define '+guard,inc]+([r'#include <USTS\Risk\UstsAccountSafetyReview.mqh>',r'#include <USTS\Recovery\UstsDailyEvidence.mqh>'] if name=='UstsRecoveryOwner' else [])+[*extra,'#endif'],CALLS)
         if name=='UstsRecoveryOwner':
+            sources.append(evidence)
+            source=source.replace(r'#include <USTS\Recovery\UstsDailyEvidence.mqh>','',1)
             extra_inc=r'#include <USTS\Risk\UstsAccountSafetyReview.mqh>'
             if source.count(extra_inc)!=1:raise AssertionError('Account safety include nonunique')
             source=source.replace(extra_inc,'',1)

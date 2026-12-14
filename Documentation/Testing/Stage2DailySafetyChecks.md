@@ -50,10 +50,10 @@ rejection branch before the successful final run. The nonexecuted attempt is not
 
 ## Integration remaining
 
-This pure reducer is **not invoked by the EA or recovery owner**. It is registered in the offline
-runner only. Supplied known state must eventually be integrated into authenticated durable
-snapshots with commit-before-publication and process-death tests; supplied observations require
-qualified broker-time/equity/cash providers. Rollover, cash-flow policy approval, independent
+The later [daily owner integration](Stage2DailyOwnerChecks.md) now invokes this unchanged reducer
+from the recovery owner with snapshot commit-before-publication and portable process-death tests.
+No EA invokes the owner. Authenticated production custody/storage and qualified supplied
+broker-time/equity/cash observations remain required. Rollover, cash-flow policy approval, independent
 scheduling, notification and emergency execution remain open. Until these exist, this module
 cannot enforce the daily rule on an account. Full product and Stage 2 remain incomplete.
 

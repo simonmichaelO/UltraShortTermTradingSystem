@@ -1,6 +1,25 @@
 # Tickframe — implementation status and completion report
 
-## Native daily safety policy core — not installed enforcement
+## Durable native daily-policy owner integration — no broker runtime
+
+The [daily owner report](Stage2DailyOwnerChecks.md) connects the native daily reducer to the
+existing authority/reservation/snapshot/seal path. Peak and sticky target/drawdown checkpoint
+updates share an atomic snapshot with their event; accepted reports publish only after root
+readback. Missing/changed/invalid evidence instead commits a conservative sticky lifecycle hold,
+preserving peak/latches/checkpoint floor. Every attempt revokes Paper; no reset or entry authority.
+Sources and authority remain default-refusing contracts, not authenticated broker providers.
+
+**71 assertions, 16 compiled/executed mutations and 18 host-process scenarios pass**. Fresh broad
+run: **986 units / 23 suites, five guards and all 25 EA scripts pass**, then **exit 1** at Backend
+missing `fastapi`. No fresh complete-run/Backend/build/browser claim or dependency installation.
+Prior native code/tests/Paper data preserved except explicit owner/loader/runner integration.
+
+This closes the source-level daily owner connection, not production custody, broker clock/cash
+providers, verified midnight/approved cash policy, native platform qualification, runtime scheduling
+or emergency execution. Full system/Stage 2 unfinished; no terminal/order/EX5, gate change or push.
+
+
+## Prior native daily safety policy core — historical increment
 
 [Daily safety contract and evidence](Stage2DailySafetyChecks.md): a pure supplied-fact reducer
 implements floating-inclusive peak drawdown at 40% (equality included), the 16× start target,
@@ -11,7 +30,7 @@ these process repeats are not durability tests. Fresh full runner: 986 units / 2
 five guards and all 24 EA scripts pass, then **exit 1** at missing Backend `fastapi`.
 No dependency install/network request; no fresh Backend/build/browser qualification.
 
-The reducer is not yet connected to the recovery owner, durable daily snapshots, a broker-day
+At that prior checkpoint the reducer was not connected to the recovery owner, durable daily snapshots, a broker-day
 provider, scheduler or emergency executor. These are required work, not completed capability.
 Full system and Stage 2 unfinished; no terminal/EX5/order operation, risk/gate change or push.
 

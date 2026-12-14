@@ -307,3 +307,14 @@ and complete same-day observations. It preserves sticky target/drawdown latches,
 uncertainty, and never authorises entry or resets a day. There is no recovery-owner/runtime call
 yet; authenticated durable state and provider integration are explicitly outstanding. This does
 not supersede broker-time, cash policy or emergency execution approval requirements.
+
+## Durable daily-policy owner connection (source only)
+
+[Daily owner integration](../Testing/Stage2DailyOwnerChecks.md) derives reducer state exclusively
+from the retained checkpoint and event timestamp high-water. A twice-read exact observation plus
+post-source root/file verification precedes the existing reserve/publish/seal protocol. Valid
+updates advance checkpoint floor and enqueue an event in the same snapshot; invalid evidence
+persists a sticky lifecycle fault without changing retained daily values. Report acceptance is
+withheld until commit/readback. This supersedes the prior unconnected-core status, not the absence
+of qualified platform/providers/runtime. Broad lifecycle holds are intentionally nonrepairable
+by this API. Independent protection review remains available outside persistence readiness.
