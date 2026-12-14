@@ -1,7 +1,7 @@
 #ifndef USTS_S2_RECOVERY_OWNER_MQH
 #define USTS_S2_RECOVERY_OWNER_MQH
 #include <USTS\Recovery\UstsBackupExport.mqh>
-#include <USTS\PositionManagement\UstsProtectionReview.mqh>
+#include <USTS\Risk\UstsAccountSafetyReview.mqh>
 
 // Bounded native-source integration. No EA invokes this owner. No market/account/
 // terminal/network/order API, authority provider, genesis bootstrap or fault repair.
@@ -490,6 +490,13 @@ public:
      {
       RevokePaper();
       UstsS2ReviewProtection(source, scope, environment, config, now, age, report);
+     }
+   // Joined advisory account view; independent of persistence and entry state.
+   void ReviewAccountSafetyOnly(UstsS2AccountSafetySource &source, const string scope, const string environment,
+                                const long config, const long now, const long age, UstsS2AccountSafetyReport &report)
+     {
+      RevokePaper();
+      UstsS2ReviewAccountSafety(source, scope, environment, config, now, age, report);
      }
    bool MayDeleteHistory(void) { return(false); }
    bool MayManage(const int index) { return(UstsS2LifecycleMayManage(m_owner.committed.state, index)); }

@@ -1,5 +1,13 @@
 # System architecture — Stage 1 design
 
+**Joined account safety source:** [contract and evidence](../Testing/Stage2AccountSafetyChecks.md).
+A single bounded combined observation now feeds the shared protection builder and gross remaining-
+stop-risk/account-margin/pending-slot review. Exact second combined read is required; suggestions
+never reduce observed risk, cancellations never release reservations, unknown/overflow totals remain
+incomplete. Recovery owner exposes this without root/storage/ready prerequisites; entry always stays
+blocked. Supplied cash/tick/cost bounds are not an authenticated monetary provider. No installed
+scheduler, order sender, real risk enforcement or stage sign-off; EA and Paper source/data preserved.
+
 **Independent management review source:** [contract and evidence](../Testing/Stage2ProtectionReviewChecks.md).
 The existing recovery owner now exposes advisory position review independently of ready/root/storage
 state. It cancels local Paper intent; observes and rechecks an exact bounded whole-account snapshot;

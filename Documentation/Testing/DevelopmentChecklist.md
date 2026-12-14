@@ -1,5 +1,20 @@
 # Development checklist and test plan
 
+### Joined advisory whole-account safety review
+
+- [x] Contract first; one combined source and exact second read for protection plus monetary exposure.
+- [x] All origins/instruments; observed-stop risk, conservative supplied conversion/cost reservations.
+- [x] Cancellation/unknown outcomes retain pending risk, margin and slots; incomplete never means zero.
+- [x] Checked arithmetic and exact 10/40/70% / five-slot comparisons, no entry authority or sends.
+- [x] Same recovery owner, independent of storage/root readiness; original protection tests preserved.
+- [x] 405 assertions, 32 compiled/executed mutations, eight stateless fresh-process checks pass.
+- [x] Prior native/offline suites and 25 JS pass; Backend/build/browser failures recorded, not waived.
+- [ ] Real trusted valuation/observation sources, monetary correlation/sizing and pending reconciliation.
+- [ ] Native runtime/account enforcement, day/cash/emergency/protection execution and stage evidence.
+
+[Evidence and dependency limits](Stage2AccountSafetyChecks.md). This advisory source does not change
+approved risk settings or unlock any gate. No orders/terminal/EX5, new operator task or remote push.
+
 ### Independent advisory protection review (source-only)
 
 - [x] Contract before code; whole-account source identity/freshness/bounds and exact second read.

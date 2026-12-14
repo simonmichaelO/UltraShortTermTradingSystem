@@ -152,19 +152,17 @@ void UstsS2ReviewProtectionRow(const UstsS2ProtectionPosition &p, const long now
    r.suggested_stop = p.candidate;
    r.advice = (p.stop == 0 ? USTS_S2_PROTECTION_ATTACH_SUGGESTION : USTS_S2_PROTECTION_TIGHTEN_SUGGESTION);
   }
-void UstsS2ReviewProtection(UstsS2ProtectionSource &source, const string scope, const string environment,
-                          const long config, const long now, const long age, UstsS2ProtectionReport &report)
+// Shared pure builder. Caller must still confirm the observation before publishing.
+bool UstsS2BuildProtectionReview(const UstsS2ProtectionObservation &e, const string scope, const string environment,
+                               const long config, const long now, const long age, UstsS2ProtectionReport &work)
   {
-   UstsS2InitProtectionReport(report);
+   UstsS2InitProtectionReport(work);
    if(!UstsS2CheckpointScopeValid(scope) || (environment != "demo" && environment != "paper")
-      || config < 1 || now < 1 || age < 1 || age > 60000) return;
-   UstsS2ProtectionObservation e; UstsS2InitProtectionObservation(e);
-   if(!source.Observe(e) || !e.valid || e.account_scope != scope || e.environment != environment
+      || config < 1 || now < 1 || age < 1 || age > 60000) return(false);
+   if(!e.valid || e.account_scope != scope || e.environment != environment
       || e.config_version != config || e.revision < 1 || !e.whole_account || !e.connected
       || e.count < 0 || e.count > USTS_S2_PROTECTION_CAPACITY
-      || !UstsS2ProtectionFresh(e.observed_msc, now, age)) return;
-   // Results stay local until the second exact observation is confirmed.
-   UstsS2ProtectionReport work; UstsS2InitProtectionReport(work);
+      || !UstsS2ProtectionFresh(e.observed_msc, now, age)) return(false);
    work.count = e.count; work.revision = e.revision; work.observed_msc = e.observed_msc;
    for(int i = 0; i < e.count; i++)
      {
@@ -178,10 +176,22 @@ void UstsS2ReviewProtection(UstsS2ProtectionSource &source, const string scope, 
       else UstsS2ReviewProtectionRow(e.positions[i], now, age, work.rows[i]);
       if(work.rows[i].emergency_required) work.emergency_count++;
      }
+   work.emergency_required = (work.emergency_count > 0);
+   work.status = USTS_S2_PROTECTION_REVIEWED; return(true);
+  }
+void UstsS2ReviewProtection(UstsS2ProtectionSource &source, const string scope, const string environment,
+                          const long config, const long now, const long age, UstsS2ProtectionReport &report)
+  {
+   UstsS2InitProtectionReport(report);
+   if(!UstsS2CheckpointScopeValid(scope) || (environment != "demo" && environment != "paper")
+      || config < 1 || now < 1 || age < 1 || age > 60000) return;
+   UstsS2ProtectionObservation e; UstsS2InitProtectionObservation(e);
+   if(!source.Observe(e)) return;
+   UstsS2ProtectionReport work;
+   if(!UstsS2BuildProtectionReview(e, scope, environment, config, now, age, work)) return;
    UstsS2ProtectionObservation confirmed; UstsS2InitProtectionObservation(confirmed);
    if(!source.Observe(confirmed) || !UstsS2SameProtectionObservation(e, confirmed))
      { report.status = USTS_S2_PROTECTION_SOURCE_CHANGED; return; }
-   work.emergency_required = (work.emergency_count > 0);
-   work.status = USTS_S2_PROTECTION_REVIEWED; report = work;
+   report = work;
   }
 #endif // USTS_S2_PROTECTION_REVIEW_MQH

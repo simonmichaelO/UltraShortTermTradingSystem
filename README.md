@@ -9,7 +9,13 @@ order capability**. The complete trading system remains unfinished; the linked r
 working features from remaining native lifecycle, strategy, execution, security and validation work.
 No new owner-side terminal action is requested.
 
-**Latest native source continuation:** [independent advisory protection review](Documentation/Testing/Stage2ProtectionReviewChecks.md)
+**Latest native source continuation:** [joined whole-account safety review](Documentation/Testing/Stage2AccountSafetyChecks.md)
+composes protection, remaining-stop risk, margin and pending reservations from one rechecked view.
+**405 assertions, 32 mutations and eight fresh-process checks pass.** No risk release on a cancel
+request or unknown outcome; no entry permission or broker mutation. Prior native checks and 25 JS
+tests pass, but fresh Backend/build/browser remain dependency-blocked. Paper source/data and EA preserved.
+
+**Prior native source continuation:** [independent advisory protection review](Documentation/Testing/Stage2ProtectionReviewChecks.md)
 adds an all-instrument/manual-position review path that remains available when recovery/storage is
 faulted. **340 assertions, 25 mutations and seven fresh-process checks pass.** Stop suggestions never
 send or confirm broker protection. Paper source/data preserved; native/offline and 25 JS tests pass,

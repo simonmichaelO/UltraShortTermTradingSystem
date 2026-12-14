@@ -10,7 +10,34 @@ must not be substituted for those deliverables or broker evidence.
 [Completion handoff and remaining work](CompletionHandoff.md) summarises the finished offline batch
 without claiming the complete trading system or native evidence is finished.
 
-## Current native continuation: independent advisory protection review — no sends
+## Current native continuation: joined whole-account safety review — advisory only
+
+The [account safety report](Stage2AccountSafetyChecks.md) joins protection review with remaining
+stop-risk, total account plus reserved margin, and outstanding slot reservations from **one twice-
+read combined observation**. Manual/EA/other and outside-coverage exposure are retained; cancellation
+requests and unknown outcomes never release reservations. Conservative supplied cash/tick/cost
+bounds are explicit assumptions, not an implemented FX/broker provider. Observed stops, not tighter
+suggestions, determine risk. Checked arithmetic and completeness flags prevent unknown/overflow
+from appearing as complete zero exposure. Approved **10/40/70%** ceilings and **five slots** unchanged;
+ceilings are not targets. Reports **always block entry authority**, even when complete and below limits.
+
+The same recovery owner exposes `ReviewAccountSafetyOnly` independently of root/storage/ready/fault
+state, revoking local Paper intent without changing persisted state or feeding the entry-proof
+provider. A shared pure protection builder preserves the old review semantics and all its tests.
+Fresh evidence: **405 assertions, 32 compiled/executed mutations, eight fresh-process checks**;
+prior owner **207/17**, proof **173/17**, archive **2,138/18**, backup **868/18**, protection **340/25**
+and their process scenarios pass. **986 offline units / 23 suites, five guards, all 23 EA scripts and
+25 JS tests pass.** Full runner **exit 1**, Backend missing `fastapi`; direct Backend **exit 2 / 13
+collection errors**, missing `fastapi`/`pyotp`; build/browser **127**, missing Vite/Playwright. No fresh
+full-run/Backend-pass claim or dependency install. Earlier results below are historical.
+
+Paper source/data, protected EA and old tests preserved. This is **not installed account enforcement,
+authenticated account evidence, actual stop execution, dynamic sizing/correlation or a complete risk
+engine**. Day/cash, real providers/conversions, pending reconciliation, independent scheduling,
+emergency procedure and native/stage evidence remain open. Full product/Stage 2 unfinished; no gate/
+risk change, terminal/order/EX5, new operator task, deployment, credentials or remote push.
+
+## Prior native continuation: independent advisory protection review — no sends
 
 The [protection review report](Stage2ProtectionReviewChecks.md) records the next management-plane
 source increment. `ReviewProtectionOnly` on the existing recovery owner revokes local Paper intent
