@@ -10,6 +10,22 @@
 now have portable source tests. They do not implement native disk persistence, a chart-attached
 EA, independent position protection or the operational command path described in this design.
 
+## Proof-bound native source lifecycle — ephemeral Paper, durable Off
+
+The [proof-lifecycle continuation](../Testing/Stage2ProofLifecycleChecks.md) extends that same rooted
+owner with exact-root-bound supplied evidence, strictly monotonic same-day checkpoint advancement
+and a non-sending Paper proposal path. It uses the original native reconciliation/mapping/Paper gates
+on a **temporary** view; only proposal ledger + source-revision receipt are persisted through the
+reserved transaction. No ephemeral mode/mapping/connection/reconciliation proof is saved. Off/Paper
+are local requests only, On/Auto refuse, and mutations/faults/restart revoke intent/selection. Off
+cancellation requires no storage/evidence IO; management eligibility stays independent. Every accepted
+proof/proposal requires double evidence reads and final full root/history validation.
+
+The evidence interface defaults to refusal. Booleans in fixtures are supplied facts, not authenticated
+provenance. Actual root/evidence provider, clock/freshness qualification, broker-day/cash/protection/
+execution ownership and segmented archives remain unimplemented. This does not connect the EA or
+modify the working Paper app, implement the full entry-risk engine or sign off native stages.
+
 ## Implemented native recovery transaction boundary — not installed production authority
 
 [The recovery owner source/report](../Testing/Stage2RecoveryOwnerChecks.md) now joins the existing
@@ -24,7 +40,8 @@ The authority interface defaults to refusal. Fixture implementations are **not a
 provenance**; actual independently retained provider, genesis/custody/Windows lease/atomicity and
 anti-rollback qualification are missing. No source is called by the EA or working Paper application.
 The old trusted low-level primitives are unchanged and not made globally inaccessible. The new
-owner has no generic state setter or mode/arming API. Management eligibility remains independent;
+owner has no generic state setter or effective-mode/live-arming API; its newer local Paper request
+is ephemeral as described above. Management eligibility remains independent;
 actual protection/reconciliation/lifecycle proof ownership is still unimplemented. Exact current
 backup-prefix verification confers no deletion/restore authority; the 64-event bound freezes rather
 than evicts/resets. Authenticated segment chaining, rollover, retention and backup custody remain open.

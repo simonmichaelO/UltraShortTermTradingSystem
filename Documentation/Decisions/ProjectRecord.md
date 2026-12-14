@@ -995,3 +995,41 @@ Local commit workflow only. Full MT5 system and Stage 2 remain unfinished; no ri
 permission or operator task changed. No terminal/account/quote collection, recurring recording,
 collector/probe/order/position/pending-order change, login/credential, EX5 execution/attachment,
 funding/purchase or deployment. T0–T2/T7, D-007 and G1/G2/G3 remain unchanged.
+
+## Native proof-lifecycle continuation — supplied evidence, not installed authority
+
+Continued clean `809415c1c41d796b8b1b3e26e127ef4e01db869e` with
+[a contract written before code and resulting evidence](../Testing/Stage2ProofLifecycleChecks.md).
+Extended the same rooted owner, rather than a standalone reducer, with independently supplied exact
+root-bound checkpoint/reconciliation/mapping observations, double-read equality and final mandatory
+root/history validation. Providers default to refusal and fixtures are not authenticated provenance.
+No real provider, trusted clock/freshness, account collection or production protection was supplied.
+
+Added strictly increasing **same-day** checkpoint generations/floors while preserving start/peak/
+locks, faults and outstanding intents; day change/capital rebase/rollback/latch clear refuse. Known
+unprotected/unresolved exposure blocks readiness but not persistence of safe high-water facts. Added
+ephemeral explicit local Off/Paper request/one selection, original native proof/Paper gates, and
+no-send entry proposal plus source-revision receipt committed together in the safe Off snapshot.
+On/Auto remain disabled. All durable state stays non-authorising; no effective-mode acknowledgement
+or broker command. Root faults, observed disconnect/changed evidence, attempts at durable operations,
+restart and close revoke intent/selection; corrected observations never automatically request Paper.
+Local Off requires no storage/root/evidence IO; management eligibility remains independent.
+
+Evidence: **173 new assertions / 17 compiling and executed semantic mutations; 12 process scenarios
+(two normal + ten death/reply-loss)**. Prior **207 owner assertions / 17 mutations** and all previous
+history/snapshot/source checks preserved. Fresh full runner: **986 offline units / 23 suites, 5 guards,
+22 script checkers, 528 Backend tests** (two existing dependency deprecations); **25 Paper JS tests**.
+Build/browser each unavailable **127**, missing vite/playwright; no dependency download or reused
+historical passes. Full run approximately 428.5 seconds, no test timeout. Real source chain compiled
+through C++17/UBSan; no MetaEditor, Windows custody, power-loss or broker evidence claim.
+
+Only the two headers introduced by `809415c` are extended; the original **22** native headers,
+protected non-runnable scaffold and **18** frozen deliverables preserved. Backend/Frontend/LocalData
+and actual preview data unchanged, no reset/restart/migration. Updated source guard allowlist and
+full runner; existing assertions/mutations not removed. New report records coverage, actual errors,
+logs and priority A/C/D limitations. Authenticated providers/genesis/Windows custody, archive segment
+ownership/backup/retention, complete runtime/protection/day/cash/bridge and staged qualification
+remain open. Full project unfinished, no stage signed off. Local Git only, no push or external
+network/dependency request, terminal/account/quote/collector/probe/order/position/pending change,
+credential/login, EX5 execution/attachment, funding/purchase, deployment or new operator task.
+No risk/mode policy change; T0–T2/T7, D-007 and G1/G2/G3 remain unchanged.

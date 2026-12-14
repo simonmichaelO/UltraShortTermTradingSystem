@@ -17,7 +17,10 @@ CALLS=history.CALLS|{
  'Acquire','Read','Reserve','Commit','Release','UstsS2LoadRootPair','Freeze','AcquireRoot','Gate',
  'ReserveCandidate','Seal','CommitCandidate','UstsS2RecoveryOwner','Open','RecoverPublished',
  'Management','Receipt','SimulatedOutcome','AppendEvent','RebindAudit','Drain','VerifyBackup',
- 'MayDeleteHistory','MayManage','Faulted','AttemptedGeneration','Close'}
+ 'MayDeleteHistory','MayManage','Faulted','AttemptedGeneration','Close',
+ 'UstsS2InitLifecycleEvidence','UstsS2SameLifecycleEvidence','Observe','RevokePaper','ObserveEvidence',
+ 'ConfirmEvidence','ProofView','RequestMode','SelectInstrument','RequestedMode','SelectedInstrument',
+ 'PaperReadiness','AdvanceCheckpoint','PaperEntry'}
 
 MUTATIONS=[
  ('accept inconsistent generation floor','r.generation_floor == s.generation','r.generation_floor >= s.generation'),

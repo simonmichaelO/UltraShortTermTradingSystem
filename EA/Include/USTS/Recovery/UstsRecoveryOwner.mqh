@@ -50,6 +50,8 @@ bool UstsS2LoadRootPair(const UstsS2RecoveryRoot &r, const bool reserved,
 class UstsS2RecoveryOwner
   {
 private:
+   int m_requested_mode;
+   int m_selected;
    bool m_used;
    bool m_ready;
    bool m_fault;
@@ -59,8 +61,9 @@ private:
    UstsS2DurableLifecycle m_owner;
    UstsS2AuditHistory m_history;
 
+   void RevokePaper(void) { m_requested_mode = USTS_S2_LOCAL_OFF; m_selected = -1; }
    ENUM_USTS_S2_RECOVERY_OWNER_RESULT Freeze(void)
-     { m_ready = false; m_fault = true; return(USTS_S2_OWNER_FAULT); }
+     { RevokePaper(); m_ready = false; m_fault = true; return(USTS_S2_OWNER_FAULT); }
    bool AcquireRoot(UstsS2RecoveryAuthority &authority, const string scope, const string environment,
                     const long config, const bool pending)
      {
@@ -87,6 +90,7 @@ private:
    bool ReserveCandidate(UstsS2RecoveryAuthority &authority, const UstsS2FoundationLifecycle &candidate,
                          const UstsS2AuditHistory &history, const int operation, UstsS2RecoveryRoot &reserved)
      {
+      RevokePaper();
       if(m_head.revision > USTS_S2_RECOVERY_MAX_COUNTER - 2
          || m_owner.committed.generation >= USTS_S2_RECOVERY_MAX_COUNTER) { Freeze(); return(false); }
       UstsS2LifecycleSnapshot snapshot;
@@ -134,9 +138,67 @@ private:
       return(USTS_S2_OWNER_COMMITTED);
      }
 
+
+   bool ObserveEvidence(UstsS2LifecycleEvidenceSource &source, UstsS2LifecycleEvidence &e, UstsS2Checkpoint &checkpoint)
+     {
+      UstsS2InitLifecycleEvidence(e); UstsS2InitCheckpoint(checkpoint);
+      string canonical;
+      if(!source.Observe(m_head, e) || !e.valid || !UstsS2SameRecoveryRoot(e.root, m_head)
+         || e.source_revision < 1 || e.source_revision > USTS_S2_RECOVERY_MAX_COUNTER || e.observed_msc < 1
+         || e.observed_msc < m_owner.committed.state.events.last_msc
+         || e.observed_msc < m_owner.committed.state.intents.last_msc
+         || e.unresolved < 0 || e.unprotected < 0 || !e.connected || !e.whole_account || !e.coverage
+         || !UstsS2DecodeCheckpoint(e.checkpoint_text, checkpoint)
+         || !UstsS2EncodeCheckpoint(checkpoint, canonical) || canonical != e.checkpoint_text
+         || checkpoint.account_scope != m_head.account_scope || checkpoint.environment != m_head.environment)
+        { RevokePaper(); return(false); }
+      return(true);
+     }
+   bool ConfirmEvidence(UstsS2RecoveryAuthority &authority, UstsS2LifecycleEvidenceSource &source,
+                        const UstsS2LifecycleEvidence &expected)
+     {
+      UstsS2LifecycleEvidence current; UstsS2Checkpoint checkpoint;
+      if(!ObserveEvidence(source, current, checkpoint) || !UstsS2SameLifecycleEvidence(current, expected)
+         || !Gate(authority)) { RevokePaper(); return(false); }
+      return(true);
+     }
+   bool ProofView(UstsS2LifecycleEvidenceSource &source, UstsS2FoundationLifecycle &view,
+                  UstsS2LifecycleEvidence &e, int &gate)
+     {
+      gate = USTS_S2_LOCAL_INVALID;
+      view = m_owner.committed.state;
+      if(m_requested_mode != USTS_S2_LOCAL_PAPER) { gate = USTS_S2_LOCAL_OFF_BLOCKED; return(false); }
+      UstsS2Checkpoint checkpoint; string retained;
+      if(!ObserveEvidence(source, e, checkpoint)) return(false);
+      if(!view.recovery.has_retained || !UstsS2EncodeCheckpoint(view.recovery.retained, retained)
+         || retained != e.checkpoint_text || e.unresolved != UstsS2UnresolvedIntents(view.intents))
+        { RevokePaper(); return(false); }
+      // No ready proof is persisted. The real rooted load verified this retained
+      // checkpoint as part of the exact TFLS snapshot; it is not a guessed callback.
+      if(UstsS2RestoreCheckpoint(view.recovery, checkpoint, true) != USTS_S2_RECOVERY_OK)
+        { RevokePaper(); return(false); }
+      UstsS2RecoveryConnection(view.recovery, e.connected);
+      if(UstsS2ReconcileRecovery(view.recovery, m_head.account_scope, m_head.environment,
+           m_head.context_floor, checkpoint.generation, checkpoint.server_day, e.whole_account, e.coverage,
+           e.unresolved, e.unprotected) != USTS_S2_RECOVERY_OK)
+        { gate = USTS_S2_LOCAL_RECOVERY_BLOCKED; RevokePaper(); return(false); }
+      for(int i = 0; i < 10; i++)
+         if(UstsS2RecordMapping(view.instruments, i, e.symbols[i]) != USTS_S2_INSTRUMENT_OK)
+           { RevokePaper(); return(false); }
+      if(UstsS2SelectActive(view.instruments, m_selected) != USTS_S2_INSTRUMENT_OK)
+        { gate = USTS_S2_LOCAL_NOT_SELECTED; RevokePaper(); return(false); }
+      view.mode = m_requested_mode;
+      view.storage_verified = true;
+      view.storage_verified_generation = checkpoint.generation;
+      gate = (int)UstsS2PaperProposalGate(view, m_selected);
+      if(gate != USTS_S2_LOCAL_PAPER_CANDIDATE) { RevokePaper(); return(false); }
+      return(true);
+     }
+
 public:
    UstsS2RecoveryOwner(void)
      {
+      RevokePaper();
       m_used = false; m_ready = false; m_fault = false; m_lease = ""; m_attempted_generation = 0;
       UstsS2InitRecoveryRoot(m_head); UstsS2InitDurableLifecycle(m_owner); UstsS2InitAuditHistory(m_history);
      }
@@ -176,6 +238,7 @@ public:
    ENUM_USTS_S2_RECOVERY_OWNER_RESULT Management(UstsS2RecoveryAuthority &authority,
                                                  const UstsS2IntentProposal &proposal, int &decision)
      {
+      RevokePaper();
       decision = USTS_S2_INTENT_INVALID;
       if(!Gate(authority)) return(USTS_S2_OWNER_BLOCKED);
       if(proposal.kind == USTS_S2_INTENT_ENTRY) return(USTS_S2_OWNER_REFUSED);
@@ -189,6 +252,7 @@ public:
    ENUM_USTS_S2_RECOVERY_OWNER_RESULT Receipt(UstsS2RecoveryAuthority &authority, const string scope,
                  const string environment, const long config, const long context, const long request_id, int &decision)
      {
+      RevokePaper();
       decision = USTS_S2_INTENT_INVALID;
       if(!Gate(authority)) return(USTS_S2_OWNER_BLOCKED);
       UstsS2FoundationLifecycle next = m_owner.committed.state;
@@ -202,6 +266,7 @@ public:
                  const string environment, const long config, const long context, const long request_id,
                  const int outcome, const bool evidence_verified, int &decision)
      {
+      RevokePaper();
       decision = USTS_S2_INTENT_INVALID;
       if(!Gate(authority)) return(USTS_S2_OWNER_BLOCKED);
       UstsS2FoundationLifecycle next = m_owner.committed.state;
@@ -216,6 +281,7 @@ public:
    ENUM_USTS_S2_RECOVERY_OWNER_RESULT AppendEvent(UstsS2RecoveryAuthority &authority, const long observed_msc,
                                                  const int kind, const int reason, const int index, int &decision)
      {
+      RevokePaper();
       decision = USTS_S2_EVENT_INVALID;
       if(!Gate(authority)) return(USTS_S2_OWNER_BLOCKED);
       UstsS2FoundationLifecycle next = m_owner.committed.state;
@@ -227,6 +293,7 @@ public:
      }
    ENUM_USTS_S2_RECOVERY_OWNER_RESULT RebindAudit(UstsS2RecoveryAuthority &authority, const long observed_msc)
      {
+      RevokePaper();
       if(!Gate(authority)) return(USTS_S2_OWNER_BLOCKED);
       UstsS2FoundationLifecycle next = m_owner.committed.state;
       if(!UstsS2RebindDrainedAudit(next, observed_msc)) return(USTS_S2_OWNER_REFUSED);
@@ -234,6 +301,7 @@ public:
      }
    ENUM_USTS_S2_RECOVERY_OWNER_RESULT Drain(UstsS2RecoveryAuthority &authority, long &acknowledged_sequence)
      {
+      RevokePaper();
       acknowledged_sequence = 0;
       if(!Gate(authority)) return(USTS_S2_OWNER_BLOCKED);
       UstsS2FoundationLifecycle next = m_owner.committed.state;
@@ -272,13 +340,76 @@ public:
         }
       return(true);
      }
+   // Local request only, not an effective-state/entry acknowledgement. Off must
+   // remain available without a healthy file/root/evidence plane. On/Auto refuse.
+   bool RequestMode(UstsS2RecoveryAuthority &authority, const int mode)
+     {
+      RevokePaper();
+      if(mode == USTS_S2_LOCAL_OFF) return(true);
+      if(mode != USTS_S2_LOCAL_PAPER || !Gate(authority)) return(false);
+      m_requested_mode = mode; return(true);
+     }
+   bool SelectInstrument(UstsS2RecoveryAuthority &authority, const int index)
+     {
+      if(!Gate(authority) || m_requested_mode != USTS_S2_LOCAL_PAPER || index < 0 || index >= 10)
+        { RevokePaper(); return(false); }
+      m_selected = index; return(true);
+     }
+   int RequestedMode(void) { return(m_requested_mode); }
+   int SelectedInstrument(void) { return(m_selected); }
+   bool PaperReadiness(UstsS2RecoveryAuthority &authority, UstsS2LifecycleEvidenceSource &source, int &gate)
+     {
+      gate = USTS_S2_LOCAL_INVALID;
+      if(!Gate(authority)) return(false);
+      UstsS2FoundationLifecycle view; UstsS2LifecycleEvidence e;
+      if(!ProofView(source, view, e, gate)) return(false);
+      if(!ConfirmEvidence(authority, source, e)) { gate = USTS_S2_LOCAL_INVALID; return(false); }
+      return(true);
+     }
+   ENUM_USTS_S2_RECOVERY_OWNER_RESULT AdvanceCheckpoint(UstsS2RecoveryAuthority &authority,
+                                                        UstsS2LifecycleEvidenceSource &source)
+     {
+      RevokePaper();
+      if(!Gate(authority)) return(USTS_S2_OWNER_BLOCKED);
+      UstsS2LifecycleEvidence e; UstsS2Checkpoint checkpoint;
+      if(!ObserveEvidence(source, e, checkpoint) || checkpoint.generation <= m_head.checkpoint_floor)
+         return(USTS_S2_OWNER_REFUSED);
+      UstsS2FoundationLifecycle next = m_owner.committed.state;
+      if(!next.recovery.has_retained
+         || UstsS2RestoreCheckpoint(next.recovery, checkpoint, true) != USTS_S2_RECOVERY_OK
+         || !ConfirmEvidence(authority, source, e)) return(USTS_S2_OWNER_REFUSED);
+      next.recovery.checkpoint_ok = false; next.recovery.reconciled = false; next.recovery.connected = false;
+      return(CommitCandidate(authority, next, USTS_S2_ROOT_CHANGE));
+     }
+   ENUM_USTS_S2_RECOVERY_OWNER_RESULT PaperEntry(UstsS2RecoveryAuthority &authority,
+                     UstsS2LifecycleEvidenceSource &source, const UstsS2IntentProposal &proposal, int &decision)
+     {
+      decision = USTS_S2_LOCAL_INVALID;
+      if(!Gate(authority)) return(USTS_S2_OWNER_BLOCKED);
+      UstsS2FoundationLifecycle view; UstsS2LifecycleEvidence e; int gate = USTS_S2_LOCAL_INVALID;
+      if(!ProofView(source, view, e, gate)) { decision = gate; return(USTS_S2_OWNER_REFUSED); }
+      if(proposal.observed_msc != e.observed_msc || !ConfirmEvidence(authority, source, e))
+        { RevokePaper(); return(USTS_S2_OWNER_REFUSED); }
+      int result = (int)UstsS2ProposePaperEntry(view, proposal);
+      if(result != USTS_S2_LOCAL_PAPER_CANDIDATE) { RevokePaper(); decision = result; return(USTS_S2_OWNER_REFUSED); }
+      UstsS2FoundationLifecycle next = m_owner.committed.state;
+      next.intents = view.intents;
+      // Provider retains this exact (pre-root, revision) evidence independently.
+      // The durable root contains both the proposal and its queued receipt event.
+      if(UstsS2AppendEvent(next.events, e.observed_msc, USTS_S2_EVENT_RECONCILIATION,
+                          (int)e.source_revision, proposal.instrument_index) != USTS_S2_EVENT_OK)
+        { RevokePaper(); return(USTS_S2_OWNER_REFUSED); }
+      ENUM_USTS_S2_RECOVERY_OWNER_RESULT saved = CommitCandidate(authority, next, USTS_S2_ROOT_CHANGE);
+      if(saved == USTS_S2_OWNER_COMMITTED) decision = result;
+      return(saved);
+     }
    bool MayDeleteHistory(void) { return(false); }
    bool MayManage(const int index) { return(UstsS2LifecycleMayManage(m_owner.committed.state, index)); }
    bool Faulted(void) { return(m_fault); }
    long AttemptedGeneration(void) { return(m_attempted_generation); }
    bool Close(UstsS2RecoveryAuthority &authority)
      {
-      m_ready = false;
+      RevokePaper(); m_ready = false;
       if(m_lease == "") return(!m_fault);
       bool released = authority.Release(m_lease); m_lease = "";
       if(!released) { Freeze(); return(false); }

@@ -1,6 +1,37 @@
 # Tickframe — completion handoff
 
-## Current native continuation: mandatory rooted recovery/history owner — partial Stage 2
+## Current native continuation: proof-bound no-send Paper lifecycle and checkpoint advance
+
+The [proof-lifecycle report](Stage2ProofLifecycleChecks.md) is the latest continuation evidence.
+Extended the **same** rooted owner from `809415c`, not a disconnected reducer: strictly monotonic
+same-day checkpoint advancement; explicit ephemeral Off/Paper request and single selection;
+root-bound twice-read lifecycle evidence; original native reconciliation/mapping/Paper gates; and
+proposal plus source-revision event committed together before returning a no-send candidate.
+All durable snapshots remain **Off/unverified/unmapped**. Restart, changed/incomplete observations,
+root faults, close and attempted mutations revoke local intent; reconnect does not restore it.
+Local Off cancellation requires no healthy authority or file IO. Management eligibility is independent.
+
+**Not real evidence or arming:** root/evidence interfaces default to refusal; only supplied-fiction
+providers exist. No authenticated provider, trusted clock/TTL, real reconciliation/protection loop,
+broker-day/cash rebase, live On/Auto, complete entry-risk qualification or runtime EA connection.
+Known unresolved/unprotected exposure blocks no-send entry readiness but does not prevent saving
+safe checkpoint high-water/latch facts. Archive segmentation/backup custody/retention remain open.
+This extends the prior Off-only source wrapper; it does not turn the full system into a runnable EA.
+
+Fresh evidence: **173 new assertions / 17 compiled-executed semantic mutations; Paper and checkpoint
+each normal + 5 death/reply-loss windows**. Prior owner **207 assertions / 17 mutations** and all
+previous source/history tests remain. Full regression: **986 offline units / 23 suites, 5 scaffold
+guards, 22 script checkers, 528 Backend tests (2 dependency warnings), 25 JS tests**, exit zero.
+Fresh frontend build/browser attempts remain unavailable, missing `vite`/`playwright` (127 each);
+no network installation or historical-pass substitution. The original 22 native headers, protected
+scaffold and 18 frozen deliverables remain exact; only the two new owner/authority headers are
+extended. Working Paper source/data were not changed, reset, migrated or restarted.
+
+Full project/Stage 2 remain **unfinished**. No new owner-side action, terminal/collector/probe/order/
+EX5 execution, real credentials, deployment, remote push, risk/policy/gate change or stage sign-off.
+T0–T2/T7, D-007 and G1/G2/G3 unchanged. Report contains exact commands, failure windows and limits.
+
+## Prior native increment (`809415c`): mandatory rooted recovery/history owner — partial Stage 2
 
 The [native recovery-owner report](Stage2RecoveryOwnerChecks.md) is the latest continuation evidence;
 the older Paper sections below remain historical. Work continued from clean `af9efc9` without

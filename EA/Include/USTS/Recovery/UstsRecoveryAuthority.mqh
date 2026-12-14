@@ -126,4 +126,43 @@ public:
      { return(false); }
    virtual bool Release(const string lease) { return(false); }
   };
+// Independently retained supplied-observation contract, NOT an implementation of
+// broker provenance/freshness. Production must authenticate and retain each exact
+// (root, source_revision) record. No fixture is a native/account evidence source.
+struct UstsS2LifecycleEvidence
+  {
+   bool valid;
+   UstsS2RecoveryRoot root;
+   long source_revision;
+   long observed_msc;
+   string checkpoint_text;
+   string symbols[10];
+   bool connected;
+   bool whole_account;
+   bool coverage;
+   int unresolved;
+   int unprotected;
+  };
+void UstsS2InitLifecycleEvidence(UstsS2LifecycleEvidence &e)
+  {
+   e.valid = false; UstsS2InitRecoveryRoot(e.root); e.source_revision = 0; e.observed_msc = 0;
+   e.checkpoint_text = ""; e.connected = false; e.whole_account = false; e.coverage = false;
+   e.unresolved = -1; e.unprotected = -1;
+   for(int i = 0; i < 10; i++) e.symbols[i] = "";
+  }
+bool UstsS2SameLifecycleEvidence(const UstsS2LifecycleEvidence &a, const UstsS2LifecycleEvidence &b)
+  {
+   if(a.valid != b.valid || !UstsS2SameRecoveryRoot(a.root, b.root) || a.source_revision != b.source_revision
+      || a.observed_msc != b.observed_msc || a.checkpoint_text != b.checkpoint_text || a.connected != b.connected
+      || a.whole_account != b.whole_account || a.coverage != b.coverage || a.unresolved != b.unresolved
+      || a.unprotected != b.unprotected) return(false);
+   for(int i = 0; i < 10; i++) if(a.symbols[i] != b.symbols[i]) return(false);
+   return(true);
+  }
+class UstsS2LifecycleEvidenceSource
+  {
+public:
+   virtual bool Observe(const UstsS2RecoveryRoot &root, UstsS2LifecycleEvidence &e)
+     { UstsS2InitLifecycleEvidence(e); return(false); }
+  };
 #endif // USTS_S2_RECOVERY_AUTHORITY_MQH

@@ -9,6 +9,11 @@ order capability**. The complete trading system remains unfinished; the linked r
 working features from remaining native lifecycle, strategy, execution, security and validation work.
 No new owner-side terminal action is requested.
 
+**Latest native source continuation:** [proof-bound no-send lifecycle](Documentation/Testing/Stage2ProofLifecycleChecks.md)
+adds same-day checkpoint advancement and ephemeral local Paper proposals to the same recovery owner.
+Proofs are never restored/persisted as authority; default providers refuse. **Not a runnable EA,
+authenticated broker evidence, full protection loop or project completion.** Paper source/data preserved.
+
 **Current native continuation:** [mandatory recovery-root/history owner](Documentation/Testing/Stage2RecoveryOwnerChecks.md)
 joins bounded Off-only recovery transactions with reserve-before-write, full genesis-prefix checks
 and commit-before-ack. **Source-only partial Stage 2**: default authority refuses; real authenticated

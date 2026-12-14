@@ -25,6 +25,24 @@ The [authoritative risk arithmetic baseline](RiskLimitsChecks.md) resolves futur
 values, not the persistent Stage 5 enforcement. These are portable-tested helpers only;
 Stage 2 and Stage 5 remain unsigned and no operator gate is bypassed.
 
+## Proof-lifecycle continuation — source evidence only
+
+- [x] Pre-code contract; actual rooted owner extended, not a disconnected reducer.
+- [x] Canonical same-day checkpoint generation/floor advance with no rebase/peak/latch/fault loss.
+- [x] Default-refusing root-bound evidence source; two identical observations + final history check.
+- [x] Ephemeral local Off/Paper/one selection; original native gate; no-send proposal + source receipt
+  saved before output; restart/mutation/fault revocation; Off without IO; independent management eligibility.
+- [x] 173 new assertions, 17 executable semantic mutations, Paper/checkpoint each normal + five
+  interruption cases; original 207-assertion owner suite retained; full 986 units/23 suites,
+  5 guards/22 checkers/528 Backend + 25 JS tests passed.
+- [ ] Fresh build/browser: unavailable vite/playwright (127); no dependency/network installation.
+- [ ] Authenticated production evidence/root providers, genesis/custody/freshness/Windows validation.
+- [ ] Actual independent protection, connected runtime, broker day/cash/commands and live authorisation.
+- [ ] Authenticated archive segmentation, backup custody/restore/retention and all native stage evidence.
+
+[Contract, source boundaries, commands and limitations](Stage2ProofLifecycleChecks.md). No operator
+action or stage completion; previous sections below record earlier increments.
+
 ## Native recovery-owner continuation — partial evidence, no checked stage gate
 
 - [x] Pre-code contract for default-refusing independent root authority, mandatory genesis-prefix
