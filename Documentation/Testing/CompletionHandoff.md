@@ -1,6 +1,38 @@
 # Tickframe — completion handoff
 
-## Current native continuation: proof-bound no-send Paper lifecycle and checkpoint advance
+## Current native continuation: rooted immutable archive segments — bounded, no rollover
+
+The [archive-segment report](Stage2ArchiveSegmentsChecks.md) is the latest continuation evidence.
+The same recovery owner now derives immutable groups of **16 acknowledged events**, up to four
+segments, and anchors their complete canonical catalogue and spent generation in the independent
+root contract. Reservation/readback → segment → catalogue → unchanged-safe-state snapshot → full
+verification → authority commit/readback → result. Startup, ordinary operations and explicit
+pending resolution require every segment, every catalogue prefix/genesis and original full history.
+Missing/altered/partial/reordered/old-prefix files freeze, even with an empty queue. Backup checks
+also require the exact current catalogue and all segments. No deletion/eviction/automatic retry.
+
+**Bounded materialisation, not production archive completion:** all original events remain required;
+64-event active capacity still blocks event 65. No larger-history rollover, retention pruning, year
+of tick storage, backup copying/encryption/restore or authenticated platform custody. Exact payloads
+must be independently retained; Adler links are **not authentication**, providers still default to
+refusal and test providers are fixtures only. Root-contract archive fields/genesis are mandatory;
+no legacy-empty fallback or actual dataset migration. No EA/runtime or completed Paper source changed.
+Management eligibility and local Off cancellation remain independent of archive/storage faults.
+
+Fresh evidence: **2,138 new assertions; 18 compiling/executed mutations; normal + nine interruption/
+reply-loss scenarios with independent zlib golden bytes**. Prior **207/17 owner** and **173/17 proof**
+assertions/mutations retained and freshly pass. Full regression: **986 offline units / 23 suites,
+5 guards, 23 script checkers, 528 Backend tests (2 dependency warnings), 25 JS tests**, exit zero.
+Fresh build/browser remain unavailable (`vite`/`playwright`, 127 each); no dependency download or
+historical-pass substitution. Original 22 native headers/scaffold and 18 frozen deliverables preserved;
+only the two newer owner headers extended plus one new archive header. Actual Paper data untouched.
+
+Full product and Stage 2 remain **unfinished**. Real authenticated providers/genesis/Windows custody,
+independent runtime/protection/day/cash/command ownership, larger archives and native staged evidence
+remain open. No new owner action, terminal/probe/collector/order/EX5, credential/login, deployment,
+risk/policy/stage/demo gate change or remote push. T0–T2/T7, D-007 and G1/G2/G3 unchanged.
+
+## Prior native increment (`8967d25`): proof-bound no-send Paper lifecycle and checkpoint advance
 
 The [proof-lifecycle report](Stage2ProofLifecycleChecks.md) is the latest continuation evidence.
 Extended the **same** rooted owner from `809415c`, not a disconnected reducer: strictly monotonic

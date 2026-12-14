@@ -8,6 +8,7 @@ void proof_seed(FixtureAuthority &a,UstsS2RecoveryOwner &o,ProofFixture &p,int v
     if(variant==6)s.state.events.audit_fault=true;
     a.head=fixture_root(s,h);
     files[UstsS2SnapshotFileName(s,false)]=encode(s);files[UstsS2AuditHistoryFileName(h,false)]=history_text(h);
+    auto catalogue=empty_archive();files[UstsS2ArchiveFileName(catalogue,-1,false)]=archive_text(catalogue);
     if(o.Open(a,"fixture-account","demo",4)!=USTS_S2_OWNER_COMMITTED) {
         Print("FAILED proof fixture setup");std::exit(1);
     }

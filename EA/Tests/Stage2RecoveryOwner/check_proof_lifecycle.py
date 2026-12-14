@@ -30,7 +30,7 @@ MUTATIONS=[
 def host_checks(pure,adapters,fixture,source,helpers,cxx,temp):
     root=temp/'proof-data';root.mkdir();trusted=temp/'proof-independent-fixture';trusted.mkdir()
     host=(owner.store.HERE/'host_file_shim.hpp').read_text().replace('name.rfind("tickframe_cp_",0)!=0',
-      '(name.rfind("tickframe_ls_",0)!=0 && name.rfind("tickframe_audit_",0)!=0 && name.rfind("tickframe_ah_",0)!=0)')
+      '(name.rfind("tickframe_ls_",0)!=0 && name.rfind("tickframe_audit_",0)!=0 && name.rfind("tickframe_ah_",0)!=0 && name.rfind("tickframe_as_",0)!=0 && name.rfind("tickframe_ac_",0)!=0)')
     old='std::filesystem::rename(src,dst,error);'
     hook='if(from.rfind("tickframe_ls_",0)==0){host_die(5);} '+old+' if(!error && from.rfind("tickframe_ls_",0)==0){host_die(6);}'
     if host.count(old)!=1:raise AssertionError('Proof death hook nonunique')
@@ -73,8 +73,8 @@ def main():
     p=argparse.ArgumentParser(description=__doc__);p.add_argument('--cxx',default='g++');args=p.parse_args()
     pure,adapters,fixture,source=owner.load()
     memory=(owner.store.HERE/'memory_file_shim.hpp').read_text().replace('s.rfind("tickframe_cp_",0)!=0',
-      '(s.rfind("tickframe_ls_",0)!=0 && s.rfind("tickframe_audit_",0)!=0 && s.rfind("tickframe_ah_",0)!=0)')
-    helpers=(owner.history.HERE/'history_checks.cpp').read_text().split('void seed(',1)[0]
+      '(s.rfind("tickframe_ls_",0)!=0 && s.rfind("tickframe_audit_",0)!=0 && s.rfind("tickframe_ah_",0)!=0 && s.rfind("tickframe_as_",0)!=0 && s.rfind("tickframe_ac_",0)!=0)')
+    helpers=(owner.history.HERE/'history_checks.cpp').read_text().split('void seed(',1)[0]+(owner.HERE/'archive_fixture.hpp').read_text()
     prefix=pure+memory+adapters+fixture
     suffix=helpers+(owner.HERE/'fixture_authority.hpp').read_text()+(owner.HERE/'proof_fixture.hpp').read_text()+(owner.HERE/'proof_checks.cpp').read_text()
     with TemporaryDirectory(prefix='tickframe-proof-lifecycle-') as folder:

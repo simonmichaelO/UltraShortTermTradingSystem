@@ -10,6 +10,23 @@
 now have portable source tests. They do not implement native disk persistence, a chart-attached
 EA, independent position protection or the operational command path described in this design.
 
+## Root-owned archive materialisation — four fixed segments, no active rollover
+
+[Archive segment source/evidence](../Testing/Stage2ArchiveSegmentsChecks.md) now adds TFAS1 immutable
+16-event groups and a TFAC1 catalogue to the same rooted owner. Exact current/reserved catalogue
+payloads and spent floor are in the independent authority contract. Reserve/readback precedes segment
+→ catalogue → unchanged-state snapshot; full original history plus **all** segments/catalogue prefixes
+are verified before authority commit/readback and output. Missing/partial/altered archive objects
+block ordinary recovery/acceptance, including empty queues. Backup checks exact segments/catalogue
+as well; Off cancellation and management eligibility stay independent. No repair/delete/eviction.
+
+These are corruption/link checks plus an **independent authenticated-provider dependency**, not an
+implemented authenticated root service. Default authority/evidence providers refuse. Explicit genesis
+is mandatory; no legacy fallback or production migration. The active 64-event genesis index/original
+files remain required; this materialisation does not allow event 65, active-history rollover, year-long
+retention, backup encryption/copy/restore or custody approval. Native/runtime/platform integration
+remains absent. No EA or actual Paper source/data is changed by the new contract.
+
 ## Proof-bound native source lifecycle — ephemeral Paper, durable Off
 
 The [proof-lifecycle continuation](../Testing/Stage2ProofLifecycleChecks.md) extends that same rooted
@@ -23,7 +40,7 @@ proof/proposal requires double evidence reads and final full root/history valida
 
 The evidence interface defaults to refusal. Booleans in fixtures are supplied facts, not authenticated
 provenance. Actual root/evidence provider, clock/freshness qualification, broker-day/cash/protection/
-execution ownership and segmented archives remain unimplemented. This does not connect the EA or
+execution ownership and larger-history rollover/archive custody remain unimplemented. This does not connect the EA or
 modify the working Paper app, implement the full entry-risk engine or sign off native stages.
 
 ## Implemented native recovery transaction boundary — not installed production authority

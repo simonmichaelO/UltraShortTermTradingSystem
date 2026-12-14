@@ -10,6 +10,9 @@ int main(int argc,char **argv) {
         if(UstsS2SaveLifecycleSnapshot(snapshot,none,0,saved)!=USTS_S2_STORE_READBACK_OK)return 1;
         UstsS2AuditHistory nohistory;UstsS2InitAuditHistory(nohistory);
         if(UstsS2SaveAuditHistory(h,nohistory,0,saved)!=USTS_S2_STORE_READBACK_OK)return 1;
+        auto catalogue=empty_archive();UstsS2ArchiveCatalogue noarchive;UstsS2InitArchiveCatalogue(noarchive);
+        r.archive_text=archive_text(catalogue);r.archive_floor=1;
+        if(UstsS2SaveArchiveCatalogue(catalogue,noarchive,0,saved)!=USTS_S2_STORE_READBACK_OK)return 1;
         save_root(r);return 0;
     }
     if(command=="inspect") {

@@ -25,6 +25,25 @@ The [authoritative risk arithmetic baseline](RiskLimitsChecks.md) resolves futur
 values, not the persistent Stage 5 enforcement. These are portable-tested helpers only;
 Stage 2 and Stage 5 remain unsigned and no operator gate is bypassed.
 
+## Rooted archive-segment continuation — bounded source evidence
+
+- [x] Pre-code contract and integration into existing root/owner, not another detached archive reducer.
+- [x] Fixed 16-record TFAS1 / four-segment TFAC1; exact scoped prefix links, mandatory explicit genesis,
+  current/previous catalogues, non-overwriting adapters and independent current/pending root/floor.
+- [x] Segment → catalogue → safe snapshot → authority commit/readback before result; partial/uncertain
+  publication freezes; seal-only resolution never repairs missing files or restores a prior result.
+- [x] Backup checks exact original records/current catalogue/segments; no deletion/eviction/reset.
+- [x] 2,138 new assertions, 18 compiled/executed mutations, normal + nine process interruption windows,
+  independent zlib bytes; prior owner/proof suites retained; 986 units/23 suites, 5 guards,
+  23 checkers, 528 Backend and 25 JS passed.
+- [ ] Fresh build/browser unavailable (vite/playwright absent, 127); no dependency/network installation.
+- [ ] Larger active-history rollover/segmented retention: 64-event bound still blocks event 65.
+- [ ] Authenticated platform providers/keys/genesis/Windows custody and native/runtime integration.
+- [ ] Production backup copying/encryption/restore approval, retention duration/deletion policy.
+
+[Full contract, precise commands/window outcomes and limitations](Stage2ArchiveSegmentsChecks.md).
+No stage sign-off, owner-side task or broker/runtime permission is implied.
+
 ## Proof-lifecycle continuation — source evidence only
 
 - [x] Pre-code contract; actual rooted owner extended, not a disconnected reducer.

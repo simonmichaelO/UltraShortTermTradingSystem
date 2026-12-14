@@ -13,7 +13,8 @@ void save_root(const UstsS2RecoveryRoot &r) {
     out<<r.valid<<' '<<r.revision<<' '<<std::quoted(r.account_scope)<<' '<<std::quoted(r.environment)<<' '<<r.config_version<<' '
        <<std::quoted(r.snapshot_text)<<' '<<std::quoted(r.history_text)<<' '<<r.pending<<' '<<r.operation<<' '
        <<std::quoted(r.reserved_snapshot)<<' '<<std::quoted(r.reserved_history)<<' '<<r.generation_floor<<' '
-       <<r.context_floor<<' '<<r.id_floor<<' '<<r.checkpoint_floor;
+       <<r.context_floor<<' '<<r.id_floor<<' '<<r.checkpoint_floor<<' '
+       <<std::quoted(r.archive_text)<<' '<<std::quoted(r.reserved_archive)<<' '<<r.archive_floor;
     string bytes=out.str(),part=authority_path+".part";
     int fd=::open(part.c_str(),O_WRONLY|O_CREAT|O_EXCL,0600);
     if(fd<0)throw std::runtime_error("Fixture authority partial already present");
@@ -29,7 +30,7 @@ bool read_root(UstsS2RecoveryRoot &r) {
     in>>r.valid>>r.revision>>std::quoted(r.account_scope)>>std::quoted(r.environment)>>r.config_version
       >>std::quoted(r.snapshot_text)>>std::quoted(r.history_text)>>r.pending>>r.operation
       >>std::quoted(r.reserved_snapshot)>>std::quoted(r.reserved_history)>>r.generation_floor
-      >>r.context_floor>>r.id_floor>>r.checkpoint_floor;
+      >>r.context_floor>>r.id_floor>>r.checkpoint_floor>>std::quoted(r.archive_text)>>std::quoted(r.reserved_archive)>>r.archive_floor;
     return !in.fail()&&UstsS2RecoveryRootValid(r);
 }
 class HostAuthority : public UstsS2RecoveryAuthority {

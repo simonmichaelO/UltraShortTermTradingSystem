@@ -1,6 +1,6 @@
 #ifndef USTS_S2_RECOVERY_AUTHORITY_MQH
 #define USTS_S2_RECOVERY_AUTHORITY_MQH
-#include <USTS\Recovery\UstsAuditHistory.mqh>
+#include <USTS\Recovery\UstsArchiveSegments.mqh>
 
 // SOURCE CONTRACT, not an authenticated platform implementation. Exact expected
 // bytes/floors must be retained independently of the mutable data files. A local
@@ -11,7 +11,8 @@ enum ENUM_USTS_S2_ROOT_OPERATION
    USTS_S2_ROOT_IDLE = 0,
    USTS_S2_ROOT_RESTART,
    USTS_S2_ROOT_CHANGE,
-   USTS_S2_ROOT_DRAIN
+   USTS_S2_ROOT_DRAIN,
+   USTS_S2_ROOT_ARCHIVE
   };
 struct UstsS2RecoveryRoot
   {
@@ -22,27 +23,31 @@ struct UstsS2RecoveryRoot
    long config_version;
    string snapshot_text;
    string history_text;
+   string archive_text;
    bool pending;
    int operation;
    string reserved_snapshot;
    string reserved_history;
+   string reserved_archive;
    long generation_floor;
    long context_floor;
    long id_floor;
    long checkpoint_floor;
+   long archive_floor;
   };
 void UstsS2InitRecoveryRoot(UstsS2RecoveryRoot &r)
   {
    r.valid = false; r.revision = 0; r.account_scope = ""; r.environment = ""; r.config_version = 0;
    r.snapshot_text = ""; r.history_text = ""; r.pending = false; r.operation = USTS_S2_ROOT_IDLE;
-   r.reserved_snapshot = ""; r.reserved_history = "";
+   r.reserved_snapshot = ""; r.reserved_history = ""; r.archive_text = ""; r.reserved_archive = ""; r.archive_floor = 0;
    r.generation_floor = 0; r.context_floor = 0; r.id_floor = 0; r.checkpoint_floor = 0;
   }
 bool UstsS2SameRecoveryRoot(const UstsS2RecoveryRoot &a, const UstsS2RecoveryRoot &b)
   {
    return(a.valid == b.valid && a.revision == b.revision && a.account_scope == b.account_scope
       && a.environment == b.environment && a.config_version == b.config_version
-      && a.snapshot_text == b.snapshot_text && a.history_text == b.history_text
+      && a.snapshot_text == b.snapshot_text && a.history_text == b.history_text && a.archive_text == b.archive_text
+      && a.reserved_archive == b.reserved_archive && a.archive_floor == b.archive_floor
       && a.pending == b.pending && a.operation == b.operation && a.reserved_snapshot == b.reserved_snapshot
       && a.reserved_history == b.reserved_history && a.generation_floor == b.generation_floor
       && a.context_floor == b.context_floor && a.id_floor == b.id_floor && a.checkpoint_floor == b.checkpoint_floor);
@@ -73,11 +78,16 @@ bool UstsS2RecoveryRootValid(const UstsS2RecoveryRoot &r)
       || !UstsS2CheckpointScopeValid(r.account_scope) || (r.environment != "demo" && r.environment != "paper")
       || r.config_version < 1) return(false);
    UstsS2LifecycleSnapshot s; UstsS2AuditHistory h;
-   if(!UstsS2RootPairValid(r, r.snapshot_text, r.history_text, s, h)) return(false);
+   UstsS2ArchiveCatalogue archive;
+   string canonical;
+   if(!UstsS2RootPairValid(r, r.snapshot_text, r.history_text, s, h)
+      || !UstsS2DecodeArchiveCatalogue(r.archive_text, archive)
+      || !UstsS2EncodeArchiveCatalogue(archive, canonical) || canonical != r.archive_text
+      || !UstsS2ArchiveMatchesHistory(archive, h)) return(false);
    if(r.pending)
      {
       UstsS2LifecycleSnapshot next; UstsS2AuditHistory nh;
-      if(r.operation < USTS_S2_ROOT_RESTART || r.operation > USTS_S2_ROOT_DRAIN
+      if(r.operation < USTS_S2_ROOT_RESTART || r.operation > USTS_S2_ROOT_ARCHIVE
          || !UstsS2RootPairValid(r, r.reserved_snapshot, r.reserved_history, next, nh)
          || s.generation >= USTS_S2_RECOVERY_MAX_COUNTER || next.generation != s.generation + 1
          || !UstsS2SnapshotSupersedes(s, next)) return(false);
@@ -99,11 +109,23 @@ bool UstsS2RecoveryRootValid(const UstsS2RecoveryRoot &r)
          head.context = s.state.events.context;
          if(!UstsS2PeekEvent(s.state.events, head.event) || !UstsS2SameAuditRecord(head, nh.records[h.count])) return(false);
         }
-      s = next;
+      UstsS2ArchiveCatalogue reserved;
+      if(!UstsS2DecodeArchiveCatalogue(r.reserved_archive, reserved)
+         || !UstsS2EncodeArchiveCatalogue(reserved, canonical) || canonical != r.reserved_archive
+         || !UstsS2ArchiveMatchesHistory(reserved, nh)) return(false);
+      if(r.operation == USTS_S2_ROOT_ARCHIVE)
+        {
+         if(r.reserved_history != r.history_text || !UstsS2ArchiveExtends(archive, reserved)) return(false);
+         UstsS2LifecycleSnapshot unchanged = s; unchanged.generation = next.generation;
+         string expected;
+         if(!UstsS2EncodeLifecycleSnapshot(unchanged, expected) || expected != r.reserved_snapshot) return(false);
+        }
+      else if(r.reserved_archive != r.archive_text) return(false);
+      archive = reserved; s = next;
      }
-   else if(r.operation != USTS_S2_ROOT_IDLE || r.reserved_snapshot != "" || r.reserved_history != "") return(false);
+   else if(r.operation != USTS_S2_ROOT_IDLE || r.reserved_snapshot != "" || r.reserved_history != "" || r.reserved_archive != "") return(false);
    return(r.generation_floor == s.generation && r.context_floor == s.state.recovery.context
-      && r.id_floor == s.state.intents.last_request_id && r.checkpoint_floor == s.state.recovery.minimum_generation);
+      && r.id_floor == s.state.intents.last_request_id && r.checkpoint_floor == s.state.recovery.minimum_generation && r.archive_floor == archive.count + 1);
   }
 
 // Implementations must atomically compare ALL expected fields, persist before

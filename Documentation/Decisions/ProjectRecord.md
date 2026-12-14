@@ -1033,3 +1033,42 @@ remain open. Full project unfinished, no stage signed off. Local Git only, no pu
 network/dependency request, terminal/account/quote/collector/probe/order/position/pending change,
 credential/login, EX5 execution/attachment, funding/purchase, deployment or new operator task.
 No risk/mode policy change; T0–T2/T7, D-007 and G1/G2/G3 remain unchanged.
+
+## Rooted immutable archive segments — bounded materialisation, no retention/rollover approval
+
+Continued clean local `8967d25031bcb2385bce527a0afe6b19ffeeff84`; wrote
+[archive contract before code and recorded final evidence](../Testing/Stage2ArchiveSegmentsChecks.md).
+New `UstsArchiveSegments.mqh` provides bounded TFAS1 groups (16 exact acknowledged records) and TFAC1
+catalogue (up to four segments), predecessor links, canonical/shape/context/time/scope/config checks
+and immutable non-overwriting readback adapters. Adler-32 is not authentication. The real existing
+root owner now reserves/retains exact current/pending catalogue bytes and a spent catalogue floor,
+then writes segment/catalogue/unchanged-safe snapshot and commits/readbacks authority before result.
+No caller archive payload/provenance boolean; derives only the verified acknowledged prefix.
+
+Every original event plus every segment/current and previous catalogue/genesis is mandatory through
+root loading before startup, ordinary acceptance and explicit seal-only pending resolution. There
+is no reconstruction/retry/fallback, index reset, segment eviction or deletion. Backup verification
+now includes exact catalogue/segments. Management eligibility and local Off remain independent.
+Default providers still refuse: production authenticated keys/roots/custody/provisioning/freshness
+are not supplied. Root-source contract's archive fields/explicit genesis are required with no legacy
+fallback. Test root factories/serializer were explicitly extended; no installed runtime or actual
+Paper database/kernel/preview was changed, reset, migrated or restarted.
+
+New exact-source **2,138 assertions / 18 compiling and executed semantic mutations; ten process
+scenarios (normal + nine death/reply-loss)**, independent Python zlib segment/catalogue golden bytes.
+Prior **207 owner / 17 mutations** and **173 proof / 17 mutations** pass with all assertions retained;
+fixture setup now writes the mandatory empty genesis catalogue. Full runner **986 offline units /
+23 suites, 5 protected guards, 23 script checkers, 528 Backend tests**, plus **25 JS tests** passed.
+Two dependency deprecations remain; build/browser each **127**, missing vite/playwright. No external
+request/install or historical-pass substitution. Full runner approximately 506.6s; no timeout.
+Original **22** native headers, protected scaffold and **18** frozen deliverables preserved; all
+tracked Backend/Frontend/LocalData unchanged. Runtime source uses no new terminal/order/network API.
+
+This is **not** larger-history rollover or year-long archive implementation: the full 64-event
+active prefix remains, event 65 cannot be acknowledged, and no deletion permission is granted.
+Production authenticated archive/root custody, backup copying/encryption/restore approval, retention,
+platform/native evidence, actual position protection/runtime/day/cash/bridge and full strategy/risk
+qualification remain open. No stage/complete-product/demo/live claim. No owner task, risk/mode policy,
+T0–T2/T7, D-007 or G1/G2/G3 change. No terminal/account/quote collection, collector/probe, order/
+position/pending mutation, login/credentials, EX5 execution/attachment, funding/purchase, deployment,
+remote push or ZIP/reset. Local commit workflow only; report records commands/failures/limits/logs.

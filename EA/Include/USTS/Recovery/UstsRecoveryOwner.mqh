@@ -9,6 +9,9 @@ struct UstsS2RecoveryBundle
   {
    string snapshot_text;
    string history_text;
+   string archive_text;
+   int segment_count;
+   string segments[USTS_S2_ARCHIVE_SEGMENTS];
    int count;
    string records[USTS_S2_RECOVERY_BUNDLE_CAPACITY];
   };
@@ -42,7 +45,12 @@ bool UstsS2LoadRootPair(const UstsS2RecoveryRoot &r, const bool reserved,
    loaded.committed = snapshot; loaded.attempted_generation = snapshot.generation; loaded.ready = true;
    // Local checksums do not establish provenance. These exact expected bytes came
    // from the mandatory independent authority, and every historical file is read.
+   UstsS2ArchiveCatalogue catalogue;
+   string archive = reserved ? r.reserved_archive : r.archive_text;
    if(!UstsS2VerifyOwnedAuditHistory(loaded, history, true))
+     { loaded.ready = false; loaded.fault = true; return(false); }
+   if(!UstsS2DecodeArchiveCatalogue(archive, catalogue) || !UstsS2ArchiveMatchesHistory(catalogue, history)
+      || !UstsS2VerifyArchiveFiles(catalogue))
      { loaded.ready = false; loaded.fault = true; return(false); }
    return(true);
   }
@@ -88,7 +96,7 @@ private:
       return(true);
      }
    bool ReserveCandidate(UstsS2RecoveryAuthority &authority, const UstsS2FoundationLifecycle &candidate,
-                         const UstsS2AuditHistory &history, const int operation, UstsS2RecoveryRoot &reserved)
+                         const UstsS2AuditHistory &history, const string archive_text, const int operation, UstsS2RecoveryRoot &reserved)
      {
       RevokePaper();
       if(m_head.revision > USTS_S2_RECOVERY_MAX_COUNTER - 2
@@ -96,6 +104,9 @@ private:
       UstsS2LifecycleSnapshot snapshot;
       snapshot.valid = true; snapshot.generation = m_owner.committed.generation + 1; snapshot.state = candidate;
       reserved = m_head; reserved.revision++; reserved.pending = true; reserved.operation = operation;
+      UstsS2ArchiveCatalogue archive;
+      if(!UstsS2DecodeArchiveCatalogue(archive_text, archive)) { Freeze(); return(false); }
+      reserved.reserved_archive = archive_text; reserved.archive_floor = archive.count + 1;
       if(!UstsS2EncodeLifecycleSnapshot(snapshot, reserved.reserved_snapshot)
          || !UstsS2EncodeAuditHistory(history, reserved.reserved_history)) { Freeze(); return(false); }
       reserved.generation_floor = snapshot.generation; reserved.context_floor = candidate.recovery.context;
@@ -118,6 +129,7 @@ private:
          || !UstsS2LoadRootPair(reserved, true, published, history)) { Freeze(); return(false); }
       UstsS2RecoveryRoot closed = reserved;
       closed.revision++; closed.snapshot_text = reserved.reserved_snapshot; closed.history_text = reserved.reserved_history;
+      closed.archive_text = reserved.reserved_archive; closed.reserved_archive = "";
       closed.pending = false; closed.operation = USTS_S2_ROOT_IDLE; closed.reserved_snapshot = ""; closed.reserved_history = "";
       if(!UstsS2RecoveryRootValid(closed) || !authority.Commit(m_lease, reserved, closed)) { Freeze(); return(false); }
       UstsS2RecoveryRoot readback; UstsS2InitRecoveryRoot(readback);
@@ -129,7 +141,7 @@ private:
                                                        const UstsS2FoundationLifecycle &candidate, const int operation)
      {
       UstsS2RecoveryRoot reserved; UstsS2InitRecoveryRoot(reserved);
-      if(!ReserveCandidate(authority, candidate, m_history, operation, reserved)) return(USTS_S2_OWNER_FAULT);
+      if(!ReserveCandidate(authority, candidate, m_history, m_head.archive_text, operation, reserved)) return(USTS_S2_OWNER_FAULT);
       UstsS2DurableLifecycle work = m_owner;
       if(UstsS2CommitOwnedState(work, candidate) != USTS_S2_DURABLE_COMMITTED) return(Freeze());
       UstsS2AuditHistory history;
@@ -316,7 +328,7 @@ public:
       if(UstsS2AcknowledgeEvent(next.events, record.account_scope, record.environment, record.context,
              record.config_version, event.sequence, true) != USTS_S2_EVENT_OK) return(Freeze());
       UstsS2RecoveryRoot reserved; UstsS2InitRecoveryRoot(reserved);
-      if(!ReserveCandidate(authority, next, history, USTS_S2_ROOT_DRAIN, reserved)) return(USTS_S2_OWNER_FAULT);
+      if(!ReserveCandidate(authority, next, history, m_head.archive_text, USTS_S2_ROOT_DRAIN, reserved)) return(USTS_S2_OWNER_FAULT);
       UstsS2DurableLifecycle work = m_owner;
       UstsS2AuditHistory indexed = m_history;
       long attempted = 0, ack = 0;
@@ -337,6 +349,14 @@ public:
         {
          string expected;
          if(!UstsS2EncodeAuditRecord(m_history.records[i], expected) || bundle.records[i] != expected) return(false);
+        }
+      UstsS2ArchiveCatalogue catalogue;
+      if(bundle.archive_text != m_head.archive_text || !UstsS2DecodeArchiveCatalogue(m_head.archive_text, catalogue)
+         || bundle.segment_count != catalogue.count) return(false);
+      for(int i = 0; i < catalogue.count; i++)
+        {
+         string expected;
+         if(!UstsS2EncodeArchiveSegment(catalogue.segments[i], expected) || bundle.segments[i] != expected) return(false);
         }
       return(true);
      }
@@ -402,6 +422,41 @@ public:
       ENUM_USTS_S2_RECOVERY_OWNER_RESULT saved = CommitCandidate(authority, next, USTS_S2_ROOT_CHANGE);
       if(saved == USTS_S2_OWNER_COMMITTED) decision = result;
       return(saved);
+     }
+   ENUM_USTS_S2_RECOVERY_OWNER_RESULT ArchiveNextSegment(UstsS2RecoveryAuthority &authority)
+     {
+      RevokePaper();
+      if(!Gate(authority)) return(USTS_S2_OWNER_BLOCKED);
+      UstsS2ArchiveCatalogue previous;
+      if(!UstsS2DecodeArchiveCatalogue(m_head.archive_text, previous)) return(Freeze());
+      if(previous.count >= USTS_S2_ARCHIVE_SEGMENTS
+         || m_history.count < (previous.count + 1) * USTS_S2_ARCHIVE_SEGMENT_ROWS) return(USTS_S2_OWNER_REFUSED);
+      UstsS2ArchiveCatalogue next = previous;
+      UstsS2ArchiveSegment segment; UstsS2InitArchiveSegment(segment);
+      segment.valid = true; segment.account_scope = next.account_scope; segment.environment = next.environment;
+      segment.config_version = next.config_version; segment.ordinal = next.count + 1;
+      if(next.count > 0)
+        {
+         string prior;
+         if(!UstsS2EncodeArchiveSegment(next.segments[next.count - 1], prior)) return(Freeze());
+         segment.previous_checksum = UstsS2CheckpointChecksum(prior);
+        }
+      for(int i = 0; i < USTS_S2_ARCHIVE_SEGMENT_ROWS; i++)
+         segment.records[i] = m_history.records[next.count * USTS_S2_ARCHIVE_SEGMENT_ROWS + i];
+      next.segments[next.count] = segment; next.count++;
+      string text;
+      if(!UstsS2EncodeArchiveCatalogue(next, text) || !UstsS2ArchiveMatchesHistory(next, m_history)) return(Freeze());
+      UstsS2RecoveryRoot reserved; UstsS2InitRecoveryRoot(reserved);
+      if(!ReserveCandidate(authority, m_owner.committed.state, m_history, text, USTS_S2_ROOT_ARCHIVE, reserved)) return(USTS_S2_OWNER_FAULT);
+      long verified = 0;
+      if(UstsS2SaveArchiveCatalogue(next, previous, m_head.archive_floor, verified) != USTS_S2_STORE_READBACK_OK
+         || verified != reserved.archive_floor) return(Freeze());
+      UstsS2DurableLifecycle work = m_owner;
+      if(UstsS2CommitOwnedState(work, m_owner.committed.state) != USTS_S2_DURABLE_COMMITTED) return(Freeze());
+      UstsS2AuditHistory history;
+      if(!Seal(authority, reserved, work, history)) return(USTS_S2_OWNER_FAULT);
+      m_owner = work; m_history = history;
+      return(USTS_S2_OWNER_COMMITTED);
      }
    bool MayDeleteHistory(void) { return(false); }
    bool MayManage(const int index) { return(UstsS2LifecycleMayManage(m_owner.committed.state, index)); }

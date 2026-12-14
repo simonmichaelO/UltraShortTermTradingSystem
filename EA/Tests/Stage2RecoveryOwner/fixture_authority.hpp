@@ -35,11 +35,12 @@ UstsS2RecoveryRoot fixture_root(const UstsS2LifecycleSnapshot &s,const UstsS2Aud
     r.account_scope="fixture-account";r.environment="demo";r.config_version=4;
     UstsS2EncodeLifecycleSnapshot(s,r.snapshot_text);UstsS2EncodeAuditHistory(h,r.history_text);
     r.generation_floor=s.generation;r.context_floor=s.state.recovery.context;
-    r.id_floor=s.state.intents.last_request_id;r.checkpoint_floor=s.state.recovery.minimum_generation;return r;
+    r.id_floor=s.state.intents.last_request_id;r.checkpoint_floor=s.state.recovery.minimum_generation;r.archive_text=archive_text(empty_archive());r.archive_floor=1;return r;
 }
 void prepare(FixtureAuthority &a) {
     reset_fs();a=FixtureAuthority();auto s=genesis_fixture();auto h=empty_history();a.head=fixture_root(s,h);
     files[UstsS2SnapshotFileName(s,false)]=encode(s);files[UstsS2AuditHistoryFileName(h,false)]=history_text(h);
+    auto c=empty_archive();files[UstsS2ArchiveFileName(c,-1,false)]=archive_text(c);
     if(!UstsS2RecoveryRootValid(a.head))throw std::runtime_error("Fixture root invalid");
 }
 void opened(FixtureAuthority &a,UstsS2RecoveryOwner &o) {
@@ -51,6 +52,8 @@ UstsS2IntentProposal protection(long context=3,long id=4) {
 }
 UstsS2RecoveryBundle backup(const FixtureAuthority &a) {
     UstsS2RecoveryBundle b;b.snapshot_text=a.head.snapshot_text;b.history_text=a.head.history_text;
+    b.archive_text=a.head.archive_text;UstsS2ArchiveCatalogue c;UstsS2DecodeArchiveCatalogue(b.archive_text,c);b.segment_count=c.count;
+    for(int i=0;i<c.count;i++)UstsS2EncodeArchiveSegment(c.segments[i],b.segments[i]);
     UstsS2AuditHistory h;UstsS2DecodeAuditHistory(b.history_text,h);b.count=h.count;
     for(int i=0;i<h.count;i++)UstsS2EncodeAuditRecord(h.records[i],b.records[i]);
     return b;

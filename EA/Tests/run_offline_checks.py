@@ -50,6 +50,7 @@ def main():
         "Stage2AuditHistory/check_audit_history.py",
         "Stage2RecoveryOwner/check_recovery_owner.py",
         "Stage2RecoveryOwner/check_proof_lifecycle.py",
+        "Stage2RecoveryOwner/check_archive_segments.py",
         "IntegratedPaper/check_integrated_paper.py",
         "IntegratedPaper/check_native_decisions.py",
         "IntegratedPaper/check_native_execution.py",
@@ -60,7 +61,7 @@ def main():
     run(ROOT / "Backend/tests/check_paper_access_mutations.py")
     run(ROOT / "Backend/tests/check_paper_storage_mutations.py")
     run("-m", "pytest", "Backend", "-q")
-    print(f"\nOFFLINE_VERIFY PASS: {suites} offline unittest suites, foundation static suite, 22 script checks, Backend pytest.")
+    print(f"\nOFFLINE_VERIFY PASS: {suites} offline unittest suites, foundation static suite, 23 script checks, Backend pytest.")
     print("Synthetic/portable evidence ONLY. Not MetaEditor, broker or browser verification.")
 
 
