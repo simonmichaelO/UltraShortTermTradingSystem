@@ -24,7 +24,10 @@ CALLS=history.CALLS|{
  'UstsS2InitArchiveSegment','UstsS2InitArchiveCatalogue','UstsS2ArchiveSegmentValid','UstsS2EncodeArchiveSegment',
  'UstsS2DecodeArchiveSegment','UstsS2ArchiveCatalogueValid','UstsS2EncodeArchiveCatalogue','UstsS2DecodeArchiveCatalogue',
  'UstsS2ArchiveExtends','UstsS2ArchiveMatchesHistory','UstsS2ArchiveFileName','UstsS2VerifyArchiveFiles',
- 'UstsS2WriteArchiveObject','UstsS2SaveArchiveCatalogue'}
+ 'UstsS2WriteArchiveObject','UstsS2SaveArchiveCatalogue','ExportBackup','VerifyRetainedBackupOnly',
+ 'UstsS2EncodeBackupRoot','UstsS2BackupFramedText','UstsS2DecodeBackupRoot','UstsS2InitBackupSet','UstsS2BackupAdd',
+ 'UstsS2BuildBackupSet','UstsS2BackupFileName','UstsS2BackupRead','UstsS2BackupPathFree','UstsS2BackupObjectMatches',
+ 'UstsS2VerifyBackupPayloads','UstsS2VerifyBackupExport','UstsS2WriteBackupPayload','UstsS2WriteBackupExport'}
 
 MUTATIONS=[
  ('accept inconsistent generation floor','r.generation_floor == s.generation','r.generation_floor >= s.generation'),
@@ -53,7 +56,9 @@ def load():
       ('UstsArchiveSegments','USTS_S2_ARCHIVE_SEGMENTS_MQH','UstsAuditHistory',[
        '#define USTS_S2_ARCHIVE_SEGMENT_ROWS 16','#define USTS_S2_ARCHIVE_SEGMENTS 4','#define USTS_S2_ARCHIVE_TEXT_MAX 16384']),
       ('UstsRecoveryAuthority','USTS_S2_RECOVERY_AUTHORITY_MQH','UstsArchiveSegments',[]),
-      ('UstsRecoveryOwner','USTS_S2_RECOVERY_OWNER_MQH','UstsRecoveryAuthority',['#define USTS_S2_RECOVERY_BUNDLE_CAPACITY 64'])):
+      ('UstsBackupExport','USTS_S2_BACKUP_EXPORT_MQH','UstsRecoveryAuthority',[
+       '#define USTS_S2_BACKUP_OBJECTS 75','#define USTS_S2_BACKUP_MANIFEST_MAX 65536']),
+      ('UstsRecoveryOwner','USTS_S2_RECOVERY_OWNER_MQH','UstsBackupExport',['#define USTS_S2_RECOVERY_BUNDLE_CAPACITY 64'])):
         source=(ROOT/(name+'.mqh')).read_text(encoding='ascii')
         inc='#include <USTS\\Recovery\\'+include+'.mqh>'
         native.check_source(source,['#ifndef '+guard,'#define '+guard,inc,*extra,'#endif'],CALLS)
@@ -66,7 +71,7 @@ def load():
 def host_checks(pure,adapters,fixture,source,helpers,cxx,temp):
     root=temp/'data';root.mkdir();trusted=temp/'independent-fixture';trusted.mkdir()
     host=(store.HERE/'host_file_shim.hpp').read_text().replace('name.rfind("tickframe_cp_",0)!=0',
-      '(name.rfind("tickframe_ls_",0)!=0 && name.rfind("tickframe_audit_",0)!=0 && name.rfind("tickframe_ah_",0)!=0 && name.rfind("tickframe_as_",0)!=0 && name.rfind("tickframe_ac_",0)!=0)')
+      '(name.rfind("tickframe_ls_",0)!=0 && name.rfind("tickframe_audit_",0)!=0 && name.rfind("tickframe_ah_",0)!=0 && name.rfind("tickframe_as_",0)!=0 && name.rfind("tickframe_ac_",0)!=0 && name.rfind("tickframe_bk_",0)!=0)')
     old='std::filesystem::rename(src,dst,error);'
     hook='if(from.rfind("tickframe_ah_",0)==0){host_die(3);} if(from.rfind("tickframe_ls_",0)==0){host_die(5);} '
     hook+=old+' if(!error) { if(from.rfind("tickframe_audit_",0)==0)host_die(2); if(from.rfind("tickframe_ah_",0)==0)host_die(4); if(from.rfind("tickframe_ls_",0)==0)host_die(6); }'
@@ -124,7 +129,7 @@ def main():
     p=argparse.ArgumentParser(description=__doc__);p.add_argument('--cxx',default='g++');args=p.parse_args()
     pure,adapters,fixture,source=load()
     memory=(store.HERE/'memory_file_shim.hpp').read_text().replace('s.rfind("tickframe_cp_",0)!=0',
-      '(s.rfind("tickframe_ls_",0)!=0 && s.rfind("tickframe_audit_",0)!=0 && s.rfind("tickframe_ah_",0)!=0 && s.rfind("tickframe_as_",0)!=0 && s.rfind("tickframe_ac_",0)!=0)')
+      '(s.rfind("tickframe_ls_",0)!=0 && s.rfind("tickframe_audit_",0)!=0 && s.rfind("tickframe_ah_",0)!=0 && s.rfind("tickframe_as_",0)!=0 && s.rfind("tickframe_ac_",0)!=0 && s.rfind("tickframe_bk_",0)!=0)')
     helpers=(history.HERE/'history_checks.cpp').read_text().split('void seed(',1)[0]+(HERE/'archive_fixture.hpp').read_text()
     base=pure+memory+adapters+fixture+source+helpers+(HERE/'fixture_authority.hpp').read_text()
     tests=(HERE/'owner_checks.cpp').read_text()

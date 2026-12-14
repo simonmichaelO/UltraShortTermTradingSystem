@@ -1,5 +1,13 @@
 # System architecture — Stage 1 design
 
+**Bounded derived backup source update:** [contract and evidence](../Testing/Stage2BackupExportChecks.md).
+The recovery owner exports exact-root-derived immutable payloads under its existing exclusive lease,
+with full originals/root rechecks and manifest-last completion. No authority/floor/lifecycle advance.
+One-use retained-root diagnostics can inspect without primaries but never become ready or write a
+restore. Same adapter namespace is not independent media or authenticated custody. Default providers
+refuse; real providers/Windows/restore/runtime/protection and stage qualification remain open.
+Fresh native tests pass; Backend/build/browser are dependency-blocked, not a full regression pass.
+
 **Status:** architecture reference; partial implementations are identified below. No operational/native/broker stage is signed off. See the [master specification](../MasterSpecification.md) for requirements and the [project record](../Decisions/ProjectRecord.md) for decisions, status and approvals. A [web preview](../../Frontend/README.md) uses prewritten fixtures and [read-only web status and sample-delivery APIs](../../Backend/README.md). The separate [Access Lab](../../Backend/AuthLab.md) tests password hashing, TOTP and sessions using synthetic, temporary identities only. A [separate local SQLite exercise](../Testing/SQLiteStorageChecks.md) saves only synthetic snapshots and has no web endpoint; the [Sample History preview](../Testing/SampleHistoryChecks.md) serves an independently verified copy read-only. The opt-in [Local Workspace](../Testing/LocalWorkspaceChecks.md) serves the dashboard and the same read API on one loopback origin. It reuses the existing synthetic DB; it does not replace the standalone previews. No production user store, EA, broker data, operational database or command protocol is implemented.
 
 

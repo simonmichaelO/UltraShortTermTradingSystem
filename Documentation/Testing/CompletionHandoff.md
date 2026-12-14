@@ -1,8 +1,31 @@
 # Tickframe — completion handoff
 
-## Current native continuation: rooted immutable archive segments — bounded, no rollover
+## Current native continuation: exact-root derived backup export — verification only
 
-The [archive-segment report](Stage2ArchiveSegmentsChecks.md) is the latest continuation evidence.
+The [backup export report](Stage2BackupExportChecks.md) records a bounded source-only derivative
+copy under the existing recovery-owner lease. Exact current root/full originals are checked before
+and after copy; up to **75 immutable payloads plus a manifest published last** are read back. No
+root/floor/lifecycle advance, retry, overwrite, deletion or acknowledgement replay. A fresh one-use
+retained-root diagnostic can verify after primary-file loss but stays **non-ready**, writes nothing
+and cannot restore or repair files. Default providers still refuse; checksums are not authentication.
+
+Fresh evidence: **868 assertions, 18 compiled/executed semantic mutations, ten process scenarios**,
+independent zlib manifest comparison. Prior owner **207/17**, proof **173/17** and archive **2,138/18**
+checks/windows freshly pass. Broad runner: **986 offline units / 23 suites, five guards, all 21 EA
+scripts passed**, then **exit 1** at Backend collection because `fastapi` is missing. Other Backend
+mutation attempts also failed collection; direct pytest **exit 2 / 13 collection errors**, missing
+`fastapi`/`pyotp`. **No fresh full-run or Backend-pass claim.** Paper JS **25 passed**; build/browser
+**127** (missing Vite/Playwright). No install/network. Historical results below belong to prior runs.
+
+Paper source/data, protected EA and prior tests preserved. Same adapter namespace is **not independent
+media, authenticated custody, encryption, restore approval or Windows/power-loss qualification**.
+The 64-event limit remains. Production providers, runtime/protection/day/cash/bridge, larger-history
+retention and native/stage evidence remain open; complete product/Stage 2 unfinished. No gate/risk
+change, terminal/orders/EX5/credentials, new operator action or remote push.
+
+## Prior native continuation: rooted immutable archive segments — bounded, no rollover
+
+The [archive-segment report](Stage2ArchiveSegmentsChecks.md) records the prior increment evidence.
 The same recovery owner now derives immutable groups of **16 acknowledged events**, up to four
 segments, and anchors their complete canonical catalogue and spent generation in the independent
 root contract. Reservation/readback → segment → catalogue → unchanged-safe-state snapshot → full

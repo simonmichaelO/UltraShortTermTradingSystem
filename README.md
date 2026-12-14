@@ -9,7 +9,13 @@ order capability**. The complete trading system remains unfinished; the linked r
 working features from remaining native lifecycle, strategy, execution, security and validation work.
 No new owner-side terminal action is requested.
 
-**Latest native source continuation:** [root-owned archive segments](Documentation/Testing/Stage2ArchiveSegmentsChecks.md)
+**Latest native source continuation:** [exact-root derived backup export](Documentation/Testing/Stage2BackupExportChecks.md)
+adds immutable manifest-last copying and a non-ready retained-root diagnostic, not restore/repair
+or independent-media custody. **868 assertions, 18 mutations and ten process scenarios passed.**
+The native/offline and 25 JS checks pass; fresh Backend/build/browser checks are dependency-blocked,
+so this is **not a full regression pass**. Default providers refuse; no EA or Paper source/data change.
+
+**Prior native source continuation:** [root-owned archive segments](Documentation/Testing/Stage2ArchiveSegmentsChecks.md)
 adds immutable 16-event groups/catalogues, mandatory exact-prefix verification and backup checks to
 the same recovery owner. **Bounded to the existing 64 events: no rollover, deletion or authenticated
 production custody.** Default providers refuse; EA and working Paper source/data remain untouched.

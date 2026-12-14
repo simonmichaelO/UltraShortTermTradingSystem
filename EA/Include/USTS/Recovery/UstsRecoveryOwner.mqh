@@ -1,6 +1,6 @@
 #ifndef USTS_S2_RECOVERY_OWNER_MQH
 #define USTS_S2_RECOVERY_OWNER_MQH
-#include <USTS\Recovery\UstsRecoveryAuthority.mqh>
+#include <USTS\Recovery\UstsBackupExport.mqh>
 
 // Bounded native-source integration. No EA invokes this owner. No market/account/
 // terminal/network/order API, authority provider, genesis bootstrap or fault repair.
@@ -22,7 +22,9 @@ enum ENUM_USTS_S2_RECOVERY_OWNER_RESULT
    USTS_S2_OWNER_BLOCKED,
    USTS_S2_OWNER_FAULT,
    USTS_S2_OWNER_EMPTY,
-   USTS_S2_OWNER_SEALED_ONLY
+   USTS_S2_OWNER_SEALED_ONLY,
+   USTS_S2_OWNER_BACKUP_EXPORTED,
+   USTS_S2_OWNER_BACKUP_VERIFIED
   };
 
 bool UstsS2LoadRootPair(const UstsS2RecoveryRoot &r, const bool reserved,
@@ -457,6 +459,28 @@ public:
       if(!Seal(authority, reserved, work, history)) return(USTS_S2_OWNER_FAULT);
       m_owner = work; m_history = history;
       return(USTS_S2_OWNER_COMMITTED);
+     }
+   // Derived output only: no authority/lifecycle generation advances, and no
+   // lifecycle acknowledgement. The existing exclusive root lease spans the copy.
+   ENUM_USTS_S2_RECOVERY_OWNER_RESULT ExportBackup(UstsS2RecoveryAuthority &authority)
+     {
+      RevokePaper();
+      if(!Gate(authority)) return(USTS_S2_OWNER_BLOCKED);
+      if(UstsS2WriteBackupExport(m_head) != USTS_S2_STORE_READBACK_OK) return(Freeze());
+      if(!Gate(authority) || !UstsS2VerifyBackupExport(m_head)) return(Freeze());
+      return(USTS_S2_OWNER_BACKUP_EXPORTED);
+     }
+   // Fresh instance only, including after primary data loss. Expected bytes come
+   // from the retained independent authority, NEVER from the manifest being read.
+   // Verify only: no state loading, repairs, proof restoration or ready lifecycle.
+   ENUM_USTS_S2_RECOVERY_OWNER_RESULT VerifyRetainedBackupOnly(UstsS2RecoveryAuthority &authority,
+                                      const string scope, const string environment, const long config)
+     {
+      if(!AcquireRoot(authority, scope, environment, config, false)) return(USTS_S2_OWNER_FAULT);
+      if(!UstsS2VerifyBackupExport(m_head)) return(Freeze());
+      UstsS2RecoveryRoot confirmed; UstsS2InitRecoveryRoot(confirmed);
+      if(!authority.Read(m_lease, confirmed) || !UstsS2SameRecoveryRoot(confirmed, m_head)) return(Freeze());
+      return(USTS_S2_OWNER_BACKUP_VERIFIED);
      }
    bool MayDeleteHistory(void) { return(false); }
    bool MayManage(const int index) { return(UstsS2LifecycleMayManage(m_owner.committed.state, index)); }

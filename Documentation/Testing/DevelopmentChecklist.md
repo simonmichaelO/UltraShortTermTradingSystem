@@ -1,5 +1,19 @@
 # Development checklist and test plan
 
+### Bounded backup export increment (source-only)
+
+- [x] Contract before code; derived exact-root inventory, immutable payload readbacks and manifest last.
+- [x] Integrated owner export revokes Paper; final originals/root/copy checks; no root/floor advancement.
+- [x] Non-ready retained-root diagnostic; no repair/restore or acknowledgement replay after reply loss.
+- [x] 868 assertions, 18 compiled/executed mutations and ten process scenarios; prior native checks pass.
+- [x] Broad attempt recorded honestly: 986 offline units, five guards, 21 EA scripts and 25 JS pass.
+- [ ] Fresh full regression: Backend missing fastapi/pyotp; build/browser missing Vite/Playwright.
+- [ ] Independent media, authenticated custody, encryption, approved restore and Windows qualification.
+- [ ] Native runtime/protection/providers, retention/rollover and stage completion remain gated/open.
+
+[Exact commands, failures and limitations](Stage2BackupExportChecks.md). No dependency download or
+new terminal/order/EX5/operator action. Risk and broker gates unchanged; local commit only, no push.
+
 **Status:** Stage 1 broker verification is in progress. An [offline symbol and lot-size suite](OfflineSymbolSizingChecks.md) tests synthetic boundary cases while broker and quote checks remain open. At the user’s request, the [read-only web status and sample preview](WebSampleChecks.md) and the [separate Access Lab](AuthLabChecks.md) were developed early using fixtures. The [offline SQLite storage exercise](SQLiteStorageChecks.md) verifies synthetic sample persistence and restore; the [separate Sample History view](SampleHistoryChecks.md) reads a verified copy. The [loopback-only Local Workspace](LocalWorkspaceChecks.md) adds that view to the dashboard without creating or seeding a store. None of these completes Stage 6 or bypasses any broker, safety or integration gate. The documentation and local repository are not a broker runtime validation. Items below refer to this project's code and environment, not to a vendor's claims. Record the date, version, result and sanitized evidence with each completed check.
 
 **Implementation update:** [Stage 2 foundation increments](Stage2FoundationChecks.md) now include
