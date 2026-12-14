@@ -1,5 +1,16 @@
 # Development checklist and test plan
 
+### Native daily policy core
+
+- [x] Contract first; peak-equity 40% drawdown and 16× start target, sticky latches.
+- [x] Overflow-safe inclusive/fractional boundaries; no unproved reset/bootstrap or cash rebasing.
+- [x] 452 assertions, 21 compiled/executed mutation kills, three repeated fresh-process runs.
+- [x] Fresh full runner retains all 24 EA scripts; Backend missing dependency recorded, not waived.
+- [ ] Durable recovery-owner integration and crash-window evidence for native daily state.
+- [ ] Qualified broker-day/equity/cash evidence, approved rollover/cash policy and emergency execution.
+
+[Contract/evidence and remaining integration](Stage2DailySafetyChecks.md). Pure no-send source only.
+
 ### Joined advisory whole-account safety review
 
 - [x] Contract first; one combined source and exact second read for protection plus monetary exposure.

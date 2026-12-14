@@ -299,3 +299,11 @@ This is not a trusted checkpoint floor. Process-local references cannot prove a 
 rollback, and an unused path cannot reveal loss if every witness/reference was also deleted. Same-owner
 malicious filesystem races, OS compromise, Windows custody, authenticated backup/restore and native
 account durability remain open. No HTTP repair/reset endpoint or production deployment approval.
+
+## Native daily policy core (source only)
+
+The [daily policy reducer](../Testing/Stage2DailySafetyChecks.md) accepts supplied known day state
+and complete same-day observations. It preserves sticky target/drawdown latches, raises holds on
+uncertainty, and never authorises entry or resets a day. There is no recovery-owner/runtime call
+yet; authenticated durable state and provider integration are explicitly outstanding. This does
+not supersede broker-time, cash policy or emergency execution approval requirements.

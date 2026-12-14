@@ -1144,3 +1144,13 @@ authenticated account evidence, actual stop execution, dynamic sizing/correlatio
 engine**. Day/cash, real providers/conversions, pending reconciliation, independent scheduling,
 emergency procedure and native/stage evidence remain open. Full product/Stage 2 unfinished; no gate/
 risk change, terminal/order/EX5, new operator task, deployment, credentials or remote push.
+
+## Autonomous continuation — native daily policy core
+
+Owner reiterated autonomous completion rather than stopping after small increments. Existing
+approval, network, terminal, order and push restrictions remain unchanged. Added the
+[daily policy core](../Testing/Stage2DailySafetyChecks.md), contract before implementation: 452
+assertions, 21 compiled/executed mutations, three repeated fresh-process checks. Fresh broad run
+passes all 24 EA scripts, 986 offline units and five foundation guards; exits 1 at Backend missing
+fastapi. No new dependencies/network, stage sign-off or installed enforcement. Recovery-owner
+daily persistence, native providers/rollover and emergency integration remain required work.

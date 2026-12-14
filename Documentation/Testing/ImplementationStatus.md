@@ -1,5 +1,21 @@
 # Tickframe — implementation status and completion report
 
+## Native daily safety policy core — not installed enforcement
+
+[Daily safety contract and evidence](Stage2DailySafetyChecks.md): a pure supplied-fact reducer
+implements floating-inclusive peak drawdown at 40% (equality included), the 16× start target,
+sticky latches and conservative holds for missing continuity/cash coverage, scope changes and
+unproved day changes. No bootstrap, reset, cash rebasing, clock provider or entry authority.
+**452 assertions, 21 compiled/executed mutations and three repeated fresh-process checks pass**;
+these process repeats are not durability tests. Fresh full runner: 986 units / 23 suites,
+five guards and all 24 EA scripts pass, then **exit 1** at missing Backend `fastapi`.
+No dependency install/network request; no fresh Backend/build/browser qualification.
+
+The reducer is not yet connected to the recovery owner, durable daily snapshots, a broker-day
+provider, scheduler or emergency executor. These are required work, not completed capability.
+Full system and Stage 2 unfinished; no terminal/EX5/order operation, risk/gate change or push.
+
+
 ## Bottom line
 
 **The complete trading system is NOT finished. It is not ready for demo-order testing or live

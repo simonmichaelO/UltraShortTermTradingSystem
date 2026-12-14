@@ -9,7 +9,13 @@ order capability**. The complete trading system remains unfinished; the linked r
 working features from remaining native lifecycle, strategy, execution, security and validation work.
 No new owner-side terminal action is requested.
 
-**Latest native source continuation:** [joined whole-account safety review](Documentation/Testing/Stage2AccountSafetyChecks.md)
+**Latest native source continuation:** [native daily safety policy core](Documentation/Testing/Stage2DailySafetyChecks.md)
+adds overflow-safe peak drawdown/target latches and conservative continuity/cash/day holds.
+**452 assertions and 21 mutations pass.** All 24 EA scripts pass in a fresh broad run, which then
+fails at missing Backend dependencies. This pure core is not installed daily enforcement; durable
+owner integration, trusted providers, rollover and emergency execution remain open.
+
+**Prior native source continuation:** [joined whole-account safety review](Documentation/Testing/Stage2AccountSafetyChecks.md)
 composes protection, remaining-stop risk, margin and pending reservations from one rechecked view.
 **405 assertions, 32 mutations and eight fresh-process checks pass.** No risk release on a cancel
 request or unknown outcome; no entry permission or broker mutation. Prior native checks and 25 JS
