@@ -25,6 +25,26 @@ The [authoritative risk arithmetic baseline](RiskLimitsChecks.md) resolves futur
 values, not the persistent Stage 5 enforcement. These are portable-tested helpers only;
 Stage 2 and Stage 5 remain unsigned and no operator gate is bypassed.
 
+## Native recovery-owner continuation — partial evidence, no checked stage gate
+
+- [x] Pre-code contract for default-refusing independent root authority, mandatory genesis-prefix
+  checks, reserve-before-write / commit-before-output, explicit seal-only pending resolution.
+- [x] New Off-only joined owner portable-tested: 207 assertions, 17 compiling/executing mutations,
+  drain normal + 8 and restart normal + 5 death/reply-loss windows; management eligibility independent.
+- [x] Exact current bounded backup-prefix verification and no-eviction/capacity refusal.
+- [x] Fresh 986 offline units/23 suites, 5 protected guards, 21 script checkers, 528 Backend and 25 JS
+  tests; existing native modules/Paper source/18 frozen deliverables preserved.
+- [ ] Fresh frontend production build/browser run in this continuation: unavailable `vite`/`playwright`
+  dependencies, exit 127; no network installation. Prior results are historical only.
+- [ ] Real authenticated independently retained platform root, approved genesis provisioning,
+  Windows custody/atomicity/lease qualification and global runtime integration.
+- [ ] Supplied-proof then real native connected/reconciled/unprotected-position lifecycle/arming,
+  broker checkpoint/day/cash reconciliation and independent actual protection loop.
+- [ ] Authenticated archive segments/rollover, backup custody, restore approval and retention.
+
+[Report, exact commands, limitations and remaining priority A–D work](Stage2RecoveryOwnerChecks.md).
+No terminal/operator action requested; no native compilation/execution or stage sign-off implied.
+
 ## Integrated Paper implementation evidence — no stage sign-off
 
 The [native-source Paper workbench](IntegratedPaperChecks.md) joins data/features, decisions, risk,

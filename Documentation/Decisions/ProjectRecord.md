@@ -952,3 +952,46 @@ purchase, production deployment or GitHub push. T0–T2/T7, D-007 and G1/G2/G3 u
 Final delivery checks: **546 relative README/Documentation Markdown links resolved / zero broken**;
 whitespace clean. No executable source changed after the successful final regression/browser build
 and actual-preview smoke. This increment is committed locally; no GitHub update is claimed.
+
+## Native continuation — mandatory recovery-root/history coordinator (partial Stage 2)
+
+Continued from clean local `main` `af9efc9dd67f7a78f040b10be399308faad68dbc`, the actual reviewed
+workspace. The two supplied review/continuation attachments and authoritative docs were read first.
+The [pre-code contract and resulting evidence](../Testing/Stage2RecoveryOwnerChecks.md) record this
+source increment. No previous Paper feature was reapplied, replaced, migrated or extended.
+
+New `UstsRecoveryAuthority.mqh` and `UstsRecoveryOwner.mqh` require an exact independently retained
+root, exclusive lease, spent generation/context/ID/checkpoint floors and compare/reserve/commit
+readbacks around the existing real snapshot/audit/history adapters. Complete genesis-prefix history
+is mandatory through this owner's cold startup, ordinary reads/mutations, drain, backup verification
+and explicit pending-pair resolution. No ack/accepted decision before authority commit/readback.
+No missing file is reconstructed; fully published pending state may only be explicitly sealed and
+then separately cold-opened in a newly spent context. Faults/pending storage/daily locks/unresolved
+intents remain retained. Management eligibility remains independent of storage/audit/root/entry mode.
+
+This does **not** finish recovery authority or the full lifecycle: default provider refuses; the
+in-memory and separately persisted POSIX providers are **fixtures only**, not authenticated trust.
+Approved genesis provisioning, Windows custody, independently retained anti-rollback provenance,
+real connected/reconciled proof ownership, position protection, day/cash joining, and arming remain
+open. The new source is Off-only and is not invoked by the compile-only EA or Paper application.
+Underlying low-level adapters remain available trusted primitives, not globally access-controlled.
+Backup verifies an exact current 64-record prefix; segmented archives/custody/restore/retention remain
+open. Capacity faults instead of resetting/evicting; no future segment or provenance is fabricated.
+
+Executed **207 new exact-source portable assertions, 17/17 compiling/executing semantic mutations,
+15 new-process scenarios (two normal + 13 death/reply-loss windows)**. Full regression: **986 offline
+units / 23 suites, 5 protected scaffold guards, 21 script checkers, 528 Backend tests**, plus **25
+Paper JavaScript tests**, all exit zero; two dependency deprecations remain. Fresh build and browser
+commands each exit **127**, missing `vite` / `playwright` in this snapshot. No dependency installation
+or network request and no reuse of historical browser/build passes as new results. Prior tests remain
+intact; runner now invokes the new suite. Exact source/semantic mutations use the real `.mqh` chain,
+not a Python replacement or an executed `.mq5` probe. Linux process tests are not native/Windows or
+power-loss/broker evidence. Report contains precise commands/window outcomes/log paths and limits.
+
+Preserved **22 original native headers**, eight tracked placeholders and protected EA scaffold exact
+against `af9efc9`; **18/18 frozen deliverable digests** match. All tracked Backend, Frontend and LocalData
+unchanged; actual preview/SQLite data not touched/restarted. No source-control reset or remote push.
+Local commit workflow only. Full MT5 system and Stage 2 remain unfinished; no risk/policy/stage/demo
+permission or operator task changed. No terminal/account/quote collection, recurring recording,
+collector/probe/order/position/pending-order change, login/credential, EX5 execution/attachment,
+funding/purchase or deployment. T0–T2/T7, D-007 and G1/G2/G3 remain unchanged.

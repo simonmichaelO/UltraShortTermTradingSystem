@@ -10,6 +10,25 @@
 now have portable source tests. They do not implement native disk persistence, a chart-attached
 EA, independent position protection or the operational command path described in this design.
 
+## Implemented native recovery transaction boundary — not installed production authority
+
+[The recovery owner source/report](../Testing/Stage2RecoveryOwnerChecks.md) now joins the existing
+Off-only snapshot/queue/audit/history adapters under one private bounded coordinator. Exact
+independently retained root → full local prefix verification → durable reservation/readback →
+local files (event → index → queue-removal snapshot for drain) → full exact verification → authority
+commit/readback → accepted output. Every ordinary owner operation rechecks history even with an
+empty queue. An explicitly resolved fully published pending pair is sealed-only, never a ready
+owner or replayed acknowledgement; a separate restart spends a new context. No local repair/fallback.
+
+The authority interface defaults to refusal. Fixture implementations are **not authenticated
+provenance**; actual independently retained provider, genesis/custody/Windows lease/atomicity and
+anti-rollback qualification are missing. No source is called by the EA or working Paper application.
+The old trusted low-level primitives are unchanged and not made globally inaccessible. The new
+owner has no generic state setter or mode/arming API. Management eligibility remains independent;
+actual protection/reconciliation/lifecycle proof ownership is still unimplemented. Exact current
+backup-prefix verification confers no deletion/restore authority; the 64-event bound freezes rather
+than evicts/resets. Authenticated segment chaining, rollover, retention and backup custody remain open.
+
 ## Ownership of decisions
 
 | Component | Owns | Does not own |

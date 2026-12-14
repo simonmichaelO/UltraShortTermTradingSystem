@@ -9,6 +9,12 @@ order capability**. The complete trading system remains unfinished; the linked r
 working features from remaining native lifecycle, strategy, execution, security and validation work.
 No new owner-side terminal action is requested.
 
+**Current native continuation:** [mandatory recovery-root/history owner](Documentation/Testing/Stage2RecoveryOwnerChecks.md)
+joins bounded Off-only recovery transactions with reserve-before-write, full genesis-prefix checks
+and commit-before-ack. **Source-only partial Stage 2**: default authority refuses; real authenticated
+platform custody, full proof/protection lifecycle and archive segmentation remain unfinished.
+Paper source/data preserved. No EA attachment, broker access or new owner-side action.
+
 **Current continuity update:** the active [Paper workspace](Documentation/Testing/PaperWorkspaceContinuityChecks.md)
 is now journalled before acknowledgement, survives browser/service restarts, rejects stale/duplicate
 commands, and recovers Off without losing supplied exposure or unresolved reservations. Ten Chromium

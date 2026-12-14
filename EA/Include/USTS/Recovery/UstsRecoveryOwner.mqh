@@ -1,0 +1,288 @@
+#ifndef USTS_S2_RECOVERY_OWNER_MQH
+#define USTS_S2_RECOVERY_OWNER_MQH
+#include <USTS\Recovery\UstsRecoveryAuthority.mqh>
+
+// Bounded native-source integration. No EA invokes this owner. No market/account/
+// terminal/network/order API, authority provider, genesis bootstrap or fault repair.
+#define USTS_S2_RECOVERY_BUNDLE_CAPACITY 64
+struct UstsS2RecoveryBundle
+  {
+   string snapshot_text;
+   string history_text;
+   int count;
+   string records[USTS_S2_RECOVERY_BUNDLE_CAPACITY];
+  };
+enum ENUM_USTS_S2_RECOVERY_OWNER_RESULT
+  {
+   USTS_S2_OWNER_COMMITTED = 0,
+   USTS_S2_OWNER_REFUSED,
+   USTS_S2_OWNER_BLOCKED,
+   USTS_S2_OWNER_FAULT,
+   USTS_S2_OWNER_EMPTY,
+   USTS_S2_OWNER_SEALED_ONLY
+  };
+
+bool UstsS2LoadRootPair(const UstsS2RecoveryRoot &r, const bool reserved,
+                       UstsS2DurableLifecycle &loaded, UstsS2AuditHistory &history)
+  {
+   UstsS2InitDurableLifecycle(loaded); UstsS2InitAuditHistory(history);
+   UstsS2LifecycleSnapshot expected; UstsS2AuditHistory expected_history;
+   string st = reserved ? r.reserved_snapshot : r.snapshot_text;
+   string ht = reserved ? r.reserved_history : r.history_text;
+   if(!UstsS2RecoveryRootValid(r) || (reserved && !r.pending)
+      || !UstsS2RootPairValid(r, st, ht, expected, expected_history)) return(false);
+   UstsS2LifecycleSnapshot snapshot;
+   if(UstsS2LoadLifecycleSnapshot(r.account_scope, r.environment, r.config_version,
+           expected.generation, expected.generation, snapshot) != USTS_S2_STORE_READBACK_OK
+      || UstsS2LoadAuditHistory(r.account_scope, r.environment, r.config_version,
+           expected_history.generation, expected_history.generation, true, history) != USTS_S2_STORE_READBACK_OK) return(false);
+   string actual, index;
+   if(!UstsS2EncodeLifecycleSnapshot(snapshot, actual) || actual != st
+      || !UstsS2EncodeAuditHistory(history, index) || index != ht) return(false);
+   loaded.committed = snapshot; loaded.attempted_generation = snapshot.generation; loaded.ready = true;
+   // Local checksums do not establish provenance. These exact expected bytes came
+   // from the mandatory independent authority, and every historical file is read.
+   if(!UstsS2VerifyOwnedAuditHistory(loaded, history, true))
+     { loaded.ready = false; loaded.fault = true; return(false); }
+   return(true);
+  }
+
+class UstsS2RecoveryOwner
+  {
+private:
+   bool m_used;
+   bool m_ready;
+   bool m_fault;
+   string m_lease;
+   long m_attempted_generation;
+   UstsS2RecoveryRoot m_head;
+   UstsS2DurableLifecycle m_owner;
+   UstsS2AuditHistory m_history;
+
+   ENUM_USTS_S2_RECOVERY_OWNER_RESULT Freeze(void)
+     { m_ready = false; m_fault = true; return(USTS_S2_OWNER_FAULT); }
+   bool AcquireRoot(UstsS2RecoveryAuthority &authority, const string scope, const string environment,
+                    const long config, const bool pending)
+     {
+      if(m_used || m_fault) { Freeze(); return(false); }
+      m_used = true;
+      if(!authority.Acquire(scope, environment, config, m_lease, m_head)
+         || !UstsS2CheckpointScopeValid(m_lease) || !UstsS2RecoveryRootValid(m_head)
+         || m_head.account_scope != scope || m_head.environment != environment || m_head.config_version != config
+         || m_head.pending != pending) { Freeze(); return(false); }
+      UstsS2RecoveryRoot readback; UstsS2InitRecoveryRoot(readback);
+      if(!authority.Read(m_lease, readback) || !UstsS2SameRecoveryRoot(m_head, readback))
+        { Freeze(); return(false); }
+      return(true);
+     }
+   bool Gate(UstsS2RecoveryAuthority &authority)
+     {
+      if(!m_ready || m_fault) return(false);
+      UstsS2RecoveryRoot current; UstsS2InitRecoveryRoot(current);
+      if(!authority.Read(m_lease, current) || !UstsS2SameRecoveryRoot(current, m_head)
+         || !UstsS2LoadRootPair(current, false, m_owner, m_history))
+        { Freeze(); return(false); }
+      return(true);
+     }
+   bool ReserveCandidate(UstsS2RecoveryAuthority &authority, const UstsS2FoundationLifecycle &candidate,
+                         const UstsS2AuditHistory &history, const int operation, UstsS2RecoveryRoot &reserved)
+     {
+      if(m_head.revision > USTS_S2_RECOVERY_MAX_COUNTER - 2
+         || m_owner.committed.generation >= USTS_S2_RECOVERY_MAX_COUNTER) { Freeze(); return(false); }
+      UstsS2LifecycleSnapshot snapshot;
+      snapshot.valid = true; snapshot.generation = m_owner.committed.generation + 1; snapshot.state = candidate;
+      reserved = m_head; reserved.revision++; reserved.pending = true; reserved.operation = operation;
+      if(!UstsS2EncodeLifecycleSnapshot(snapshot, reserved.reserved_snapshot)
+         || !UstsS2EncodeAuditHistory(history, reserved.reserved_history)) { Freeze(); return(false); }
+      reserved.generation_floor = snapshot.generation; reserved.context_floor = candidate.recovery.context;
+      reserved.id_floor = candidate.intents.last_request_id; reserved.checkpoint_floor = candidate.recovery.minimum_generation;
+      m_attempted_generation = snapshot.generation;
+      if(!UstsS2RecoveryRootValid(reserved)) { Freeze(); return(false); }
+      // Reserve/read back BEFORE any local record is written. Failed provider
+      // calls may already have persisted their result; never retry this instance.
+      if(!authority.Reserve(m_lease, m_head, reserved)) { Freeze(); return(false); }
+      UstsS2RecoveryRoot readback; UstsS2InitRecoveryRoot(readback);
+      if(!authority.Read(m_lease, readback) || !UstsS2SameRecoveryRoot(readback, reserved))
+        { Freeze(); return(false); }
+      return(true);
+     }
+   bool Seal(UstsS2RecoveryAuthority &authority, const UstsS2RecoveryRoot &reserved,
+             UstsS2DurableLifecycle &published, UstsS2AuditHistory &history)
+     {
+      UstsS2RecoveryRoot before; UstsS2InitRecoveryRoot(before);
+      if(!authority.Read(m_lease, before) || !UstsS2SameRecoveryRoot(before, reserved)
+         || !UstsS2LoadRootPair(reserved, true, published, history)) { Freeze(); return(false); }
+      UstsS2RecoveryRoot closed = reserved;
+      closed.revision++; closed.snapshot_text = reserved.reserved_snapshot; closed.history_text = reserved.reserved_history;
+      closed.pending = false; closed.operation = USTS_S2_ROOT_IDLE; closed.reserved_snapshot = ""; closed.reserved_history = "";
+      if(!UstsS2RecoveryRootValid(closed) || !authority.Commit(m_lease, reserved, closed)) { Freeze(); return(false); }
+      UstsS2RecoveryRoot readback; UstsS2InitRecoveryRoot(readback);
+      if(!authority.Read(m_lease, readback) || !UstsS2SameRecoveryRoot(readback, closed)) { Freeze(); return(false); }
+      m_head = closed;
+      return(true);
+     }
+   ENUM_USTS_S2_RECOVERY_OWNER_RESULT CommitCandidate(UstsS2RecoveryAuthority &authority,
+                                                       const UstsS2FoundationLifecycle &candidate, const int operation)
+     {
+      UstsS2RecoveryRoot reserved; UstsS2InitRecoveryRoot(reserved);
+      if(!ReserveCandidate(authority, candidate, m_history, operation, reserved)) return(USTS_S2_OWNER_FAULT);
+      UstsS2DurableLifecycle work = m_owner;
+      if(UstsS2CommitOwnedState(work, candidate) != USTS_S2_DURABLE_COMMITTED) return(Freeze());
+      UstsS2AuditHistory history;
+      if(!Seal(authority, reserved, work, history)) return(USTS_S2_OWNER_FAULT);
+      m_owner = work; m_history = history; m_ready = true;
+      return(USTS_S2_OWNER_COMMITTED);
+     }
+
+public:
+   UstsS2RecoveryOwner(void)
+     {
+      m_used = false; m_ready = false; m_fault = false; m_lease = ""; m_attempted_generation = 0;
+      UstsS2InitRecoveryRoot(m_head); UstsS2InitDurableLifecycle(m_owner); UstsS2InitAuditHistory(m_history);
+     }
+   ENUM_USTS_S2_RECOVERY_OWNER_RESULT Open(UstsS2RecoveryAuthority &authority, const string scope,
+                                         const string environment, const long config)
+     {
+      if(!AcquireRoot(authority, scope, environment, config, false)) return(USTS_S2_OWNER_FAULT);
+      // History validation precedes any cold-restore publication, not just drain.
+      if(!UstsS2LoadRootPair(m_head, false, m_owner, m_history)
+         || m_head.context_floor >= USTS_S2_RECOVERY_MAX_COUNTER) return(Freeze());
+      UstsS2FoundationLifecycle cold; UstsS2InitColdTarget(cold);
+      if(!UstsS2ColdRestoreSnapshot(m_owner.committed, scope, environment, config,
+             m_head.generation_floor, m_head.context_floor, m_head.id_floor, m_head.checkpoint_floor,
+             m_head.context_floor + 1, true, cold)) return(Freeze());
+      return(CommitCandidate(authority, cold, USTS_S2_ROOT_RESTART));
+     }
+   // Explicit resolution only: no missing file is reconstructed and no old ack is
+   // reissued. This instance remains non-ready. Close and cold-open a NEW owner to
+   // spend another context before further operations, even after a successful seal.
+   ENUM_USTS_S2_RECOVERY_OWNER_RESULT RecoverPublished(UstsS2RecoveryAuthority &authority,
+                                      const string scope, const string environment, const long config)
+     {
+      if(!AcquireRoot(authority, scope, environment, config, true)) return(USTS_S2_OWNER_FAULT);
+      m_attempted_generation = m_head.generation_floor;
+      UstsS2DurableLifecycle published; UstsS2AuditHistory history;
+      UstsS2RecoveryRoot reserved = m_head;
+      if(!Seal(authority, reserved, published, history)) return(USTS_S2_OWNER_FAULT);
+      m_owner = published; m_history = history;
+      return(USTS_S2_OWNER_SEALED_ONLY);
+     }
+   bool Read(UstsS2RecoveryAuthority &authority, UstsS2LifecycleSnapshot &snapshot)
+     {
+      snapshot.valid = false;
+      if(!Gate(authority)) return(false);
+      snapshot = m_owner.committed; return(true);
+     }
+   ENUM_USTS_S2_RECOVERY_OWNER_RESULT Management(UstsS2RecoveryAuthority &authority,
+                                                 const UstsS2IntentProposal &proposal, int &decision)
+     {
+      decision = USTS_S2_INTENT_INVALID;
+      if(!Gate(authority)) return(USTS_S2_OWNER_BLOCKED);
+      if(proposal.kind == USTS_S2_INTENT_ENTRY) return(USTS_S2_OWNER_REFUSED);
+      UstsS2FoundationLifecycle next = m_owner.committed.state;
+      int result = (int)UstsS2RecordManagementProposal(next, proposal);
+      if(result != USTS_S2_INTENT_OK) { decision = result; return(USTS_S2_OWNER_REFUSED); }
+      ENUM_USTS_S2_RECOVERY_OWNER_RESULT saved = CommitCandidate(authority, next, USTS_S2_ROOT_CHANGE);
+      if(saved == USTS_S2_OWNER_COMMITTED) decision = result;
+      return(saved);
+     }
+   ENUM_USTS_S2_RECOVERY_OWNER_RESULT Receipt(UstsS2RecoveryAuthority &authority, const string scope,
+                 const string environment, const long config, const long context, const long request_id, int &decision)
+     {
+      decision = USTS_S2_INTENT_INVALID;
+      if(!Gate(authority)) return(USTS_S2_OWNER_BLOCKED);
+      UstsS2FoundationLifecycle next = m_owner.committed.state;
+      int result = (int)UstsS2IntentReceipt(next.intents, scope, environment, config, context, request_id);
+      if(result != USTS_S2_INTENT_OK) { decision = result; return(USTS_S2_OWNER_REFUSED); }
+      ENUM_USTS_S2_RECOVERY_OWNER_RESULT saved = CommitCandidate(authority, next, USTS_S2_ROOT_CHANGE);
+      if(saved == USTS_S2_OWNER_COMMITTED) decision = result;
+      return(saved);
+     }
+   ENUM_USTS_S2_RECOVERY_OWNER_RESULT SimulatedOutcome(UstsS2RecoveryAuthority &authority, const string scope,
+                 const string environment, const long config, const long context, const long request_id,
+                 const int outcome, const bool evidence_verified, int &decision)
+     {
+      decision = USTS_S2_INTENT_INVALID;
+      if(!Gate(authority)) return(USTS_S2_OWNER_BLOCKED);
+      UstsS2FoundationLifecycle next = m_owner.committed.state;
+      int result = (int)UstsS2ReconcileSimulatedIntent(next.intents, scope, environment, config, context,
+                                                   request_id, outcome, evidence_verified);
+      if(result != USTS_S2_INTENT_OK && result != USTS_S2_INTENT_UNVERIFIED && result != USTS_S2_INTENT_CONFLICT)
+        { decision = result; return(USTS_S2_OWNER_REFUSED); }
+      ENUM_USTS_S2_RECOVERY_OWNER_RESULT saved = CommitCandidate(authority, next, USTS_S2_ROOT_CHANGE);
+      if(saved == USTS_S2_OWNER_COMMITTED) decision = result;
+      return(saved);
+     }
+   ENUM_USTS_S2_RECOVERY_OWNER_RESULT AppendEvent(UstsS2RecoveryAuthority &authority, const long observed_msc,
+                                                 const int kind, const int reason, const int index, int &decision)
+     {
+      decision = USTS_S2_EVENT_INVALID;
+      if(!Gate(authority)) return(USTS_S2_OWNER_BLOCKED);
+      UstsS2FoundationLifecycle next = m_owner.committed.state;
+      if(next.events.context != next.recovery.context) return(USTS_S2_OWNER_REFUSED);
+      int result = (int)UstsS2AppendEvent(next.events, observed_msc, kind, reason, index);
+      ENUM_USTS_S2_RECOVERY_OWNER_RESULT saved = CommitCandidate(authority, next, USTS_S2_ROOT_CHANGE);
+      if(saved == USTS_S2_OWNER_COMMITTED) decision = result;
+      return(saved);
+     }
+   ENUM_USTS_S2_RECOVERY_OWNER_RESULT RebindAudit(UstsS2RecoveryAuthority &authority, const long observed_msc)
+     {
+      if(!Gate(authority)) return(USTS_S2_OWNER_BLOCKED);
+      UstsS2FoundationLifecycle next = m_owner.committed.state;
+      if(!UstsS2RebindDrainedAudit(next, observed_msc)) return(USTS_S2_OWNER_REFUSED);
+      return(CommitCandidate(authority, next, USTS_S2_ROOT_CHANGE));
+     }
+   ENUM_USTS_S2_RECOVERY_OWNER_RESULT Drain(UstsS2RecoveryAuthority &authority, long &acknowledged_sequence)
+     {
+      acknowledged_sequence = 0;
+      if(!Gate(authority)) return(USTS_S2_OWNER_BLOCKED);
+      UstsS2FoundationLifecycle next = m_owner.committed.state;
+      UstsS2Event event;
+      if(!UstsS2PeekEvent(next.events, event)) return(USTS_S2_OWNER_EMPTY);
+      UstsS2AuditHistory history = m_history;
+      if(history.count >= USTS_S2_AUDIT_HISTORY_CAPACITY) return(Freeze());
+      UstsS2AuditRecord record; record.valid = true; record.account_scope = next.events.account_scope;
+      record.environment = next.events.environment; record.config_version = next.events.config_version;
+      record.context = next.events.context; record.event = event;
+      history.records[history.count] = record; history.count++; history.generation++;
+      if(UstsS2AcknowledgeEvent(next.events, record.account_scope, record.environment, record.context,
+             record.config_version, event.sequence, true) != USTS_S2_EVENT_OK) return(Freeze());
+      UstsS2RecoveryRoot reserved; UstsS2InitRecoveryRoot(reserved);
+      if(!ReserveCandidate(authority, next, history, USTS_S2_ROOT_DRAIN, reserved)) return(USTS_S2_OWNER_FAULT);
+      UstsS2DurableLifecycle work = m_owner;
+      UstsS2AuditHistory indexed = m_history;
+      long attempted = 0, ack = 0;
+      if(UstsS2DrainWithAuditHistory(work, indexed, true, attempted, ack) != USTS_S2_HISTORY_DRAIN_COMMITTED
+         || ack != event.sequence) return(Freeze());
+      if(!Seal(authority, reserved, work, indexed)) return(USTS_S2_OWNER_FAULT);
+      m_owner = work; m_history = indexed;
+      acknowledged_sequence = ack;
+      return(USTS_S2_OWNER_COMMITTED);
+     }
+   // Non-mutating application contract, not a file-copy/restore procedure. A good
+   // backup never grants deletion, advances a floor, repairs a fault or arms entries.
+   bool VerifyBackup(UstsS2RecoveryAuthority &authority, const UstsS2RecoveryBundle &bundle)
+     {
+      if(!Gate(authority) || bundle.snapshot_text != m_head.snapshot_text || bundle.history_text != m_head.history_text
+         || bundle.count != m_history.count || bundle.count < 0 || bundle.count > USTS_S2_RECOVERY_BUNDLE_CAPACITY) return(false);
+      for(int i = 0; i < bundle.count; i++)
+        {
+         string expected;
+         if(!UstsS2EncodeAuditRecord(m_history.records[i], expected) || bundle.records[i] != expected) return(false);
+        }
+      return(true);
+     }
+   bool MayDeleteHistory(void) { return(false); }
+   bool MayManage(const int index) { return(UstsS2LifecycleMayManage(m_owner.committed.state, index)); }
+   bool Faulted(void) { return(m_fault); }
+   long AttemptedGeneration(void) { return(m_attempted_generation); }
+   bool Close(UstsS2RecoveryAuthority &authority)
+     {
+      m_ready = false;
+      if(m_lease == "") return(!m_fault);
+      bool released = authority.Release(m_lease); m_lease = "";
+      if(!released) { Freeze(); return(false); }
+      return(true);
+     }
+  };
+#endif // USTS_S2_RECOVERY_OWNER_MQH

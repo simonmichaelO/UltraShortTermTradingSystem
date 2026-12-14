@@ -10,6 +10,40 @@ must not be substituted for those deliverables or broker evidence.
 [Completion handoff and remaining work](CompletionHandoff.md) summarises the finished offline batch
 without claiming the complete trading system or native evidence is finished.
 
+## Current native continuation: mandatory rooted recovery/history owner — partial Stage 2
+
+The [native recovery-owner report](Stage2RecoveryOwnerChecks.md) is the latest continuation evidence;
+the older Paper sections below remain historical. Work continued from clean `af9efc9` without
+restoring a ZIP or changing completed Paper source. Two new source-only headers join independent
+root reservations, lifecycle snapshots, queue and mandatory full genesis-to-prefix history checks.
+Cold open and ordinary operations verify exact authority-selected data/history before publishing;
+reserve/readback precedes local writes; root commit/readback precedes every accepted decision/ack.
+Explicit pending resolution only seals a fully published exact pair, never reconstructs missing data,
+returns no old acknowledgement and requires a separate new-context cold open. Faults remain sticky.
+
+**Trust is not invented:** the default authority refuses; only test fixture providers are supplied.
+A real authenticated independently retained provider, genesis provisioning, Windows custody and
+anti-rollback qualification remain open. Source operations remain **Off-only**; this is not the full
+connected/reconciled proof/arming/protection owner. Backup checking verifies only the exact current
+bounded 64-event prefix; no automatic segment rollover, eviction/reset, restoration or retention
+permission exists. Management eligibility stays independent, not an actual broker protection loop.
+The old lower-level adapters remain trusted primitives; only the new owner's paths mandate this join.
+No EA or production runtime is connected to it and no stage is signed off.
+
+Fresh results: **207 new exact-source assertions / 17 compiling and executed semantic mutations;
+drain normal + 8 death/reply-loss windows; restart normal + 5 windows; 986 offline units / 23 suites;
+5 scaffold guards; 21 script checkers; 528 Backend tests (2 dependency warnings); 25 Paper JS tests**.
+**Fresh frontend build and browser checks could not run:** snapshot lacks `vite`/`playwright`
+(exit 127); no dependency installation/network request was made and historical passes are not reused
+as new evidence. All **22 pre-existing native headers**, scaffold and **18 frozen deliverable digests**
+match baseline. Backend, Frontend, LocalData and actual preview datasets were not edited/restarted.
+
+The full MT5 system remains **unfinished**. Next source work: explicit proof/reconciliation lifecycle
+ownership, authenticated archive-segment/custody contracts, followed by real independently retained
+platform authority and gated native evidence. No new owner action, risk/policy/permission change,
+terminal/collector/probe/order/EX5 execution, credential/account access, deployment or remote push.
+T0–T2/T7, D-007 and G1/G2/G3 unchanged. Details, limits, commands, failures and logs are in the report.
+
 ## Current continuation: fail-closed storage in the working Paper app
 
 The [Paper storage-continuity report](PaperStorageContinuityChecks.md) is the newest evidence reference.
