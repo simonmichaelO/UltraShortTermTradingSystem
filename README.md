@@ -9,7 +9,13 @@ order capability**. The complete trading system remains unfinished; the linked r
 working features from remaining native lifecycle, strategy, execution, security and validation work.
 No new owner-side terminal action is requested.
 
-**Latest native source continuation:** [durable daily-policy owner integration](Documentation/Testing/Stage2DailyOwnerChecks.md)
+**Latest native source continuation:** [bounded management-first cycle](Documentation/Testing/Stage2ManagementCycleChecks.md)
+delivers whole-account safety review before persistence, then attempts one daily update and at most
+one audit drain. **92 assertions, 15 mutations and 30 host scenarios pass**; all 26 EA scripts pass
+in a fresh broad run that stops at missing Backend dependencies. Source-level coordination only:
+no installed timer/EA, provider trust, actual protection, entry permission or stage sign-off.
+
+**Prior native source continuation:** [durable daily-policy owner integration](Documentation/Testing/Stage2DailyOwnerChecks.md)
 connects peak/latch updates and conservative holds to the existing snapshot/root commit path.
 **71 assertions, 16 mutations and 18 process scenarios pass**; all 25 EA scripts pass in a fresh
 broad run, which then stops at missing Backend dependencies. Production providers, Windows/MT5

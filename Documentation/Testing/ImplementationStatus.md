@@ -1,6 +1,26 @@
 # Tickframe — implementation status and completion report
 
-## Durable native daily-policy owner integration — no broker runtime
+## Bounded management-first cycle — source-level integration only
+
+The [management cycle](Stage2ManagementCycleChecks.md) invokes whole-account safety review and
+its report-only sink **before** any authority read/daily commit/audit work. Independent review
+remains available for unopened, closed, faulted or storage-impaired owners. A readable owner must
+match supplied context before persistence. Each invocation attempts one daily update and at most
+one audit drain; sink refusal or safety emergency does not suppress daily bookkeeping. Nested
+calls refuse without work. No entry arming, broker operation, reset or hidden retry/drain loop.
+
+**92 assertions, 15 compiled/executed mutations and 30 host scenarios pass**. Fresh broad run:
+**986 units / 23 suites, five guards, all 26 EA scripts pass**, then **exit 1** at Backend missing
+`fastapi`. No package/network operation or fresh full-run/Backend/build/browser qualification.
+All earlier native headers/tests/Paper data preserved; only runner registration is extended.
+
+This is not installed EA scheduling, a wall-clock watchdog, authenticated provider/sink, actual
+notification/protection or a simultaneous safety/daily snapshot. Qualified runtime/providers,
+Windows/MT5, rollover/cash/emergency policy and execution remain outstanding. Full system/Stage 2
+unfinished; no terminal/EX5/order, gate/risk change, operator task, deployment or push.
+
+
+## Prior durable native daily-policy owner integration — no broker runtime
 
 The [daily owner report](Stage2DailyOwnerChecks.md) connects the native daily reducer to the
 existing authority/reservation/snapshot/seal path. Peak and sticky target/drawdown checkpoint

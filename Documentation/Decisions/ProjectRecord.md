@@ -1166,3 +1166,15 @@ lifecycle hold. No reset/cash rebasing/bootstrap/provider or broker execution wa
 tests and daily core preserved. No install/network, operator task, terminal/EX5/order, gate/risk
 change, remote push or stage sign-off. Production custody, providers, rollover/policy, native
 qualification and runtime/emergency integration remain outstanding.
+
+## Autonomous continuation — management-first source cycle
+
+Added a [bounded cycle](../Testing/Stage2ManagementCycleChecks.md) around the existing owner;
+report-only management delivery precedes root access/daily/audit persistence. Context mismatch
+refuses persistence; sink refusal/unsafe safety report does not suppress daily bookkeeping.
+One daily attempt/one conditional audit drain, same-thread reentrancy refusal, no hidden retries
+or entry arming. 92 assertions, 15 compiled/executed mutation kills and 30 host scenarios pass.
+Fresh broad run passes 986 units, five guards and all 26 EA scripts, then exits 1 at missing
+Backend fastapi. All old native source/tests/Paper data preserved. Not installed scheduling,
+provider authentication, broker protection, notification or stage sign-off. No install/network,
+terminal/EX5/order, operator task, deployment, risk/gate change or remote push.

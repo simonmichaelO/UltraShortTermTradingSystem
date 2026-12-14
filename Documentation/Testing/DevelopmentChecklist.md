@@ -1,5 +1,17 @@
 # Development checklist and test plan
 
+### Bounded management-first coordinator
+
+- [x] Deliver independent safety report before all persistence attempts, even with unavailable owner.
+- [x] One daily update/at most one audit drain, no hidden retry or reentrant work; scope binding.
+- [x] Sink refusal/emergency does not suppress daily bookkeeping; never arm entries.
+- [x] 92 assertions, 15 compiled/executed mutation kills and 30 host scenarios.
+- [x] All 26 EA scripts freshly pass; Backend dependency failure recorded, not waived.
+- [ ] Qualified native scheduling/watchdog, trusted providers/sink and actual emergency execution.
+- [ ] Verified platform/broker evidence, day/cash policy/rollover, unlimited retention and readiness.
+
+[Contract, evidence and production limits](Stage2ManagementCycleChecks.md). No runnable-EA change.
+
 ### Durable daily-policy integration
 
 - [x] Same recovery owner, twice-read complete evidence and post-source root/file revalidation.

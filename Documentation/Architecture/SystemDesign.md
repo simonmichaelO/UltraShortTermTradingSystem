@@ -318,3 +318,14 @@ persists a sticky lifecycle fault without changing retained daily values. Report
 withheld until commit/readback. This supersedes the prior unconnected-core status, not the absence
 of qualified platform/providers/runtime. Broad lifecycle holds are intentionally nonrepairable
 by this API. Independent protection review remains available outside persistence readiness.
+
+## Bounded management-first cycle (source only)
+
+[Management-cycle integration](../Testing/Stage2ManagementCycleChecks.md) sequences the existing
+owner's independent account-safety review/report sink, root-context check, daily update and one
+conditional audit drain. It does not require a ready root before report delivery. Reentrant calls
+refuse without work; ordinary calls never request an entry mode. Reports identify delivery versus
+commit versus audit acknowledgement, not executed protection. This source class is not wired to
+the protected EA or an OS/terminal scheduler. Callback operation counts are bounded; callback
+latency, production provenance, actual protection and all qualified platform/runtime evidence
+remain open. Sequential safety/daily views are not one atomic account snapshot.
