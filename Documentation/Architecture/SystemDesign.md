@@ -329,3 +329,13 @@ commit versus audit acknowledgement, not executed protection. This source class 
 the protected EA or an OS/terminal scheduler. Callback operation counts are bounded; callback
 latency, production provenance, actual protection and all qualified platform/runtime evidence
 remain open. Sequential safety/daily views are not one atomic account snapshot.
+
+## Bounded supplied-quote ingress (source only)
+
+[Quote ingress](../Testing/Stage2QuoteIngressChecks.md) owns one exact-symbol pipeline and supplied
+cursor. Two whole batch reads must agree before a copy of the existing tick pipeline is advanced.
+All rows must succeed before pipeline/cursor/replay-cache publication. Per-row snapshots preserve
+every completion pulse across a bounded batch. Replay/idle carry no new signal input. Faults latch
+without automatic resync, reconnect repair or fabricated quotes. This memory-only adapter is not
+wired into the protected EA or coordinator; terminal cursor identity/provenance, durable recovery,
+verified time/grid/session providers and native runtime/strategy integration remain required.

@@ -1,5 +1,17 @@
 # Development checklist and test plan
 
+### Bounded native quote ingress
+
+- [x] Exact symbol/context, twice-read whole batches, contiguous supplied IDs and atomic publication.
+- [x] Replay/idle produce no new ticks; gaps/changed/stale/invalid batches fault without partial publish.
+- [x] Preserve every per-row completion pulse, including all 64-row batch/frame boundaries.
+- [x] 136 assertions, 17 compiled/executed mutations, five stateless fresh-process repeats.
+- [x] All 27 EA scripts freshly pass; Backend dependency failure recorded, not waived.
+- [ ] Qualified provider/clock/symbol/grid/session source, durable cursor and catch-up scheduling.
+- [ ] Mandatory native runtime/strategy integration, native platform and real-data validation.
+
+[Evidence and limits](Stage2QuoteIngressChecks.md). No terminal ingestion, source authentication or entry authority.
+
 ### Bounded management-first coordinator
 
 - [x] Deliver independent safety report before all persistence attempts, even with unavailable owner.

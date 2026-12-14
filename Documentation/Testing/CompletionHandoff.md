@@ -1,6 +1,26 @@
 # Tickframe — completion handoff
 
-## Bounded management-first cycle — source-level integration only
+## Bounded quote ingress into native tick pipeline — supplied data only
+
+The [quote-ingress report](Stage2QuoteIngressChecks.md) records a one-symbol, exact-context adapter
+for the existing native tick pipeline. Twice-read batches of at most 64 contiguous supplied cursor
+IDs publish atomically; exact replay/empty batches emit no ticks, changed replay/gaps/stale/future/
+invalid data latch refusal without overwriting retained pipeline/cursor bytes. Per-row outputs
+preserve intermediate bucket-completion pulses. Same-ms distinct IDs are supported, not inferred
+from timestamps. Every result blocks entries; no clock/terminal/quote/provider authentication.
+
+**136 assertions, 17 compiled/executed mutants and five stateless fresh-process repeats pass**.
+Fresh broad run: **986 units / 23 suites, five guards and all 27 EA scripts pass**, then **exit 1** at
+Backend missing `fastapi`. No installation/network or fresh complete-run/Backend/build/browser pass.
+All old source/tests/Paper data preserved except explicit runner registration.
+
+The ingress is not called by the protected EA/management cycle. Qualified providers, durable
+cursor recovery/catch-up scheduling, native strategy/runtime integration and real validation
+remain outstanding. This is not a finished intelligence engine, trusted feed or entry permission.
+Full system/Stage 2 unfinished; no terminal/EX5/order, gate/risk change, deployment or push.
+
+
+## Prior bounded management-first cycle — source-level integration only
 
 The [management cycle](Stage2ManagementCycleChecks.md) invokes whole-account safety review and
 its report-only sink **before** any authority read/daily commit/audit work. Independent review

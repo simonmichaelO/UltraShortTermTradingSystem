@@ -1178,3 +1178,14 @@ Fresh broad run passes 986 units, five guards and all 26 EA scripts, then exits 
 Backend fastapi. All old native source/tests/Paper data preserved. Not installed scheduling,
 provider authentication, broker protection, notification or stage sign-off. No install/network,
 terminal/EX5/order, operator task, deployment, risk/gate change or remote push.
+
+## Autonomous continuation — bounded native quote ingress
+
+Added [quote ingress](../Testing/Stage2QuoteIngressChecks.md) into the existing tick pipeline:
+exact-symbol/context, twice-read batches, contiguous supplied IDs, atomic publication, replay/
+idle distinction and retained per-row completion pulses. Same-ms IDs are supplied, not broker
+identity proof. 136 assertions, 17 compiled/executed mutation kills and five stateless process
+repeats pass. Fresh broad run: 986 units, five guards and all 27 EA scripts pass; exit 1 at missing
+Backend fastapi. Original native source/tests/Paper data preserved except runner registration.
+No install/network, terminal reader, order/EX5, operator task, risk/gate change or push. Qualified
+providers/cursor durability, runtime/strategy integration and real validation remain unfinished.

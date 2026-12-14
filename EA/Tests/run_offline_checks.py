@@ -41,6 +41,7 @@ def main():
         "Stage2AccountDetector/check_account_detector.py",
         "Stage2InstrumentManager/check_instrument_manager.py",
         "Stage2Foundation/check_native_sources.py",
+        "Stage2QuoteIngress/check_quote_ingress.py",
         "Stage2CheckpointCodec/check_checkpoint_codec.py",
         "Stage2CheckpointStore/check_checkpoint_store.py",
         "Stage2IntentLifecycle/check_intent_lifecycle.py",
@@ -67,7 +68,7 @@ def main():
     run(ROOT / "Backend/tests/check_paper_access_mutations.py")
     run(ROOT / "Backend/tests/check_paper_storage_mutations.py")
     run("-m", "pytest", "Backend", "-q")
-    print(f"\nOFFLINE_VERIFY PASS: {suites} offline unittest suites, foundation static suite, 29 script checks, Backend pytest.")
+    print(f"\nOFFLINE_VERIFY PASS: {suites} offline unittest suites, foundation static suite, 30 script checks, Backend pytest.")
     print("Synthetic/portable evidence ONLY. Not MetaEditor, broker or browser verification.")
 
 
