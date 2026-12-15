@@ -1247,3 +1247,13 @@ Backend `fastapi`. All safely implementable offline native source wiring is comp
 items are real external/gated blockers (Windows/MetaEditor, Exness Stage 1 terms/hedging,
 authenticated providers, approved rollover/cash/emergency policies, out-of-sample strategy
 calibration, and Backend/Frontend dependencies). No push, install, terminal, or order action.
+
+## Autonomous continuation — complete offline Stage 3 native stack (47 headers)
+
+Completed the four remaining safely implementable offline native modules preserving all 41 earlier
+native headers and protected `EA/Experts/TickframeFoundation.mq5` (`INIT_FAILED`) byte-identically:
+- [Stage3StrategyRegimeChecks.md](../Testing/Stage3StrategyRegimeChecks.md): `UstsRegimeEngine.mqh` + `UstsStrategyEngine.mqh` — 47 assertions, 20 mutations, 5 stateless repeats (`84b5b8d`).
+- [Stage3PositionManagerChecks.md](../Testing/Stage3PositionManagerChecks.md): `UstsPositionManager.mqh` — 26 assertions, 18 mutations, 5 stateless repeats (`5f8b97e`).
+- [Stage3DynamicSizerChecks.md](../Testing/Stage3DynamicSizerChecks.md): `UstsDynamicSizer.mqh` — 23 assertions, 18 mutations, 5 stateless repeats (`71e68e5`).
+- [Stage3TradingEngineChecks.md](../Testing/Stage3TradingEngineChecks.md): `UstsDashboardBridge.mqh` + `UstsTradingEngine.mqh` — 31 assertions, 21 mutations, 5 stateless repeats.
+Fresh broad `run_offline_checks.py` run passes **986 units / 23 suites + 5 foundation guards + all 37 EA scripts**, exiting 1 only at Backend missing `fastapi`. Permanently enforces `entry_blocked = true`, `live_send_blocked = true`, `overall_shutdown = false`, `uncalibrated_baseline = true`. Ready for operator-side Windows/MT5 qualification starting at T1. No push, install, terminal, or order action.

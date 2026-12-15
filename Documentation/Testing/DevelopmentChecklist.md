@@ -1,5 +1,14 @@
 # Development checklist and test plan
 
+### Complete offline native Stage 3 orchestration stack (47 headers)
+
+- [x] Market-regime classifier (`UstsRegimeEngine.mqh`) & 4-strategy uncalibrated baseline + hybrid order-type selector (`UstsStrategyEngine.mqh`): **47 assertions, 20 mutations, 5 repeats** ([evidence](Stage3StrategyRegimeChecks.md)).
+- [x] Adaptive EA + manual + hedged position manager (`UstsPositionManager.mqh`): **26 assertions, 18 mutations, 5 repeats** ([evidence](Stage3PositionManagerChecks.md)).
+- [x] Dynamic risk sizer (`<= 10%` hard cap), 10-instrument correlation/directional caps & cumulative overall-drawdown tracker (`overall_shutdown = false`) (`UstsDynamicSizer.mqh`): **23 assertions, 18 mutations, 5 repeats** ([evidence](Stage3DynamicSizerChecks.md)).
+- [x] Dashboard telemetry codec (Adler-32), priority alert queue, intensity presets, safe operator command state machine refusing live `AUTO`, and unified `UstsTradingEngine.mqh`: **31 assertions, 21 mutations, 5 repeats** ([evidence](Stage3TradingEngineChecks.md)).
+- [x] Fresh broad run passes **986 units / 23 suites + 5 foundation guards + all 37 EA scripts**; Backend missing `fastapi` recorded without waiver.
+- [ ] External/gated operator testing: Windows T1–T2 -> T7 MetaEditor compile-only, Stage 1 Exness terms/hedging (T4–T5), Lane B G1–G3, authenticated providers, approved policies, calibrated out-of-sample strategy validation, Backend/Frontend dependencies, and user-approved GitHub push.
+
 ### End-to-end native advisory cycle (`UstsAdvisoryCycle.mqh`)
 
 - [x] Atomic one-shot configuration and unconditional management-first sequencing across all ten feeds.

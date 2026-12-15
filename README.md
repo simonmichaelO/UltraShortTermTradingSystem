@@ -9,7 +9,9 @@ order capability**. The complete trading system remains unfinished; the linked r
 working features from remaining native lifecycle, strategy, execution, security and validation work.
 No new owner-side terminal action is requested.
 
-**Latest native source continuation:** [end-to-end native advisory cycle](Documentation/Testing/Stage2AdvisoryCycleChecks.md)
+**Latest native source continuation:** Complete offline Stage 3 native stack (**47 native `.mqh` headers**, preserving all 41 prior headers byte-identically): [market-regime intelligence & uncalibrated multi-strategy baseline](Documentation/Testing/Stage3StrategyRegimeChecks.md) (`UstsRegimeEngine.mqh`, `UstsStrategyEngine.mqh`: **47 assertions, 20 mutations**), [adaptive EA + manual + hedged position manager](Documentation/Testing/Stage3PositionManagerChecks.md) (`UstsPositionManager.mqh`: **26 assertions, 18 mutations**), [dynamic risk sizer, correlation/directional caps & cumulative drawdown tracker with `overall_shutdown=false`](Documentation/Testing/Stage3DynamicSizerChecks.md) (`UstsDynamicSizer.mqh`: **23 assertions, 18 mutations**), and [dashboard telemetry bridge, safe operator controls & unified `UstsTradingEngine`](Documentation/Testing/Stage3TradingEngineChecks.md) (`UstsDashboardBridge.mqh`, `UstsTradingEngine.mqh`: **31 assertions, 21 mutations**). Fresh broad run passes **986 units / 23 suites + 5 guards + all 37 EA scripts** before stopping at missing Backend `fastapi`. Protected EA unchanged (`INIT_FAILED`); permanently `entry_blocked=true`, `live_send_blocked=true`, `overall_shutdown=false`.
+
+**Prior native source continuation:** [end-to-end native advisory cycle](Documentation/Testing/Stage2AdvisoryCycleChecks.md)
 (`UstsAdvisoryCycle.mqh`) wires management-first whole-account safety, durable daily/owner state,
 ten-feed ingress, micro and M1/M3/M5/optional-H1 context, twice-read execution reliability and
 pending-order reassessment, per-strategy loss protection, and exact integer pre-trade risk gating

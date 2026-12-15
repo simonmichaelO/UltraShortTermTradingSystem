@@ -1,6 +1,26 @@
 # Tickframe — implementation status and completion report
 
-## End-to-end native advisory cycle — source integration complete; external/gated blockers remain
+## Complete offline native Stage 3 stack (47 headers) — ready for operator testing; external/gated blockers remain
+
+All safely implementable offline native modules per `MasterSpecification.md` are now built and
+mutation-verified while preserving all **41 earlier native headers** and protected
+`EA/Experts/TickframeFoundation.mq5` (`INIT_FAILED`) byte-identically:
+- [Market-regime intelligence & uncalibrated multi-strategy baseline](Stage3StrategyRegimeChecks.md) (`UstsRegimeEngine.mqh`, `UstsStrategyEngine.mqh`): **47 assertions, 20 compiled/executed mutations, 5 stateless repeats**.
+- [Adaptive EA + manual + hedged position manager](Stage3PositionManagerChecks.md) (`UstsPositionManager.mqh`): **26 assertions, 18 compiled/executed mutations, 5 stateless repeats**.
+- [Dynamic risk sizer, correlation/directional caps & cumulative drawdown tracker](Stage3DynamicSizerChecks.md) (`UstsDynamicSizer.mqh`): **23 assertions, 18 compiled/executed mutations, 5 stateless repeats** (`overall_shutdown = false` permanently enforced).
+- [Dashboard telemetry bridge, safe operator controls & unified `UstsTradingEngine`](Stage3TradingEngineChecks.md) (`UstsDashboardBridge.mqh`, `UstsTradingEngine.mqh`): **31 assertions, 21 compiled/executed mutations, 5 stateless repeats**.
+
+Fresh broad `EA/Tests/run_offline_checks.py` run: **986 units / 23 suites + 5 foundation guards +
+all 37 EA scripts pass**, then **exit 1** at Backend missing `fastapi`. Permanently enforces
+`entry_blocked = true`, `live_send_blocked = true`, `live_execution_enabled = false`,
+`overall_shutdown = false`, and `uncalibrated_baseline = true`. Remaining work consists solely of
+real external/gated operator tasks (starting with T1–T2 -> T7 Windows/MetaEditor qualification,
+Stage 1 Exness terms/hedging T4–T5, Lane B G1–G3, authenticated providers, approved policies,
+out-of-sample strategy calibration, and Backend/Frontend environment dependencies). No push,
+install, terminal, or order action.
+
+
+## Prior end-to-end native advisory cycle — source integration complete; external/gated blockers remain
 
 The [advisory cycle report](Stage2AdvisoryCycleChecks.md) (`UstsAdvisoryCycle.mqh`) composes the
 entire guarded native source stack behind one atomic one-shot, reentrancy-guarded, management-first
