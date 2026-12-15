@@ -373,3 +373,12 @@ limit (retaining `cancel_requested` pending slots), non-rescaled volume flooring
 reliability/spread/stop/cost vetoes, and durable `target_latched`/`drawdown_latched`/unresolved-intent
 checks. Permanent `entry_blocked = true` and `live_send_blocked = true`; no order sender or
 calibrated strategy authority is asserted.
+
+## Native M1/M3/M5/H1 context, execution reliability & strategy health (source only)
+
+- [Multi-frame completed-bar context](../Testing/Stage2MultiFrameContextChecks.md) (`UstsMultiFrameContext.mqh`) aggregates consecutive 10s completions into aligned M1, M3, M5, and optional H1 completed bars with cold/gap partial-bar exclusion, checked integer metrics, and sticky atomic faults.
+- [Execution quality & pending reassessment](../Testing/Stage2ExecutionHealthChecks.md) (`UstsExecutionQuality.mqh`) tracks per-instrument hard spread/latency/entry-exit-partial slippage/reject/requote/modify ceilings, rolling integer median spread, and N-clean recovery streaks while keeping existing management active, alongside a no-send pending-order reassessment advisor.
+- [Strategy-level loss protection](../Testing/Stage2ExecutionHealthChecks.md) (`UstsStrategyHealth.mqh`) enforces per-strategy configurable policies across isolated `(strategy, instrument, regime)` buckets on verified reconciled outcomes, with explicit monotone-approval resume and no silent auto-unlatch.
+
+All three modules permanently keep `entry_blocked = true` and assert no live order permission,
+calibrated thresholds, authenticated providers, or native Windows/MT5/broker evidence.

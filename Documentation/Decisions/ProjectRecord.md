@@ -1225,3 +1225,14 @@ broad run passes 986 units, five guards, and all 30 EA scripts; exits 1 at missi
 Permanent `entry_blocked = true` and `live_send_blocked = true`; not calibrated strategy, order
 sender, trusted provider, or native/broker evidence. No package/network, terminal/EX5/order,
 operator task, risk/gate change, deployment, or push; full system/Stage 2 unfinished.
+
+## Autonomous continuation — native multi-frame context, execution reliability, pending reassessment & strategy health
+
+Added [M1/M3/M5/H1 completed-bar context](../Testing/Stage2MultiFrameContextChecks.md) (53
+assertions, 20 mutations) and [execution-quality monitor, no-send pending-order reassessment, and
+per-strategy consecutive-loss protection](../Testing/Stage2ExecutionHealthChecks.md) (59 assertions,
+26 mutations), preserving all 37 prior native headers byte-identically. Fresh broad run passes 986
+units / 23 suites, five guards, and all 32 EA scripts; exits 1 at missing Backend `fastapi`.
+Permanent `entry_blocked = true`; no order sender, calibrated strategy, trusted provider, durable
+runtime wiring, or native/broker evidence. No package/network, terminal/EX5/order, operator task,
+risk/gate change, deployment, or push; full system/Stage 2 unfinished.

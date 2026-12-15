@@ -1,6 +1,19 @@
 # Tickframe — implementation status and completion report
 
-## Native pre-trade entry risk & sizing gate — advisory no-send only
+## Multi-timeframe context (M1/M3/M5/H1), execution quality, pending reassessment & strategy health — source only
+
+Added two verified native source increments preserving all 37 earlier headers byte-identically:
+- [Multi-timeframe completed-bar context](Stage2MultiFrameContextChecks.md) (`UstsMultiFrameContext.mqh`): aggregates accepted 10s completions into verified aligned M1/M3/M5 and optional H1 completed bars with cold/gap partial-bar exclusion, chunking invariance, checked integer metrics, and sticky atomic faults (**53 assertions, 20 compiled/executed mutations, five stateless repeats**).
+- [Execution quality, pending reassessment & strategy loss protection](Stage2ExecutionHealthChecks.md) (`UstsExecutionQuality.mqh`, `UstsStrategyHealth.mqh`): per-instrument hard spread/latency/entry-exit-partial slippage/reject/requote/modify ceilings with rolling integer median spread and N-clean recovery streaks while preserving existing position management; no-send pending-order reassessment (`RETAIN`/`CANCEL_ADVISORY`/`INVALID`) with duplicate detection; and isolated per-(strategy, instrument, regime) consecutive-loss, rolling-loss, and rolling-drawdown pausing with per-strategy configurable policies and explicit monotone-approval resume (**59 assertions, 26 compiled/executed mutations, five stateless repeats**).
+
+Fresh broad run: **986 units / 23 suites, five guards, all 32 EA scripts pass**, then **exit 1** at
+Backend missing `fastapi`. Permanent `entry_blocked = true` (and `live_send_blocked = true` on
+pending reassessment); no order sender, calibrated strategy, authenticated provider, durable runtime
+wiring, or native/broker evidence. Full system/Stage 2 unfinished; no protected-EA, terminal/EX5/
+order, risk/gate, operator task, deployment, or push change.
+
+
+## Prior native pre-trade entry risk & sizing gate — advisory no-send only
 
 The [entry risk gate report](Stage2EntryRiskGateChecks.md) connects the unchanged
 `UstsMarketFeatureCycle` and durable `UstsRecoveryOwner` snapshot to an exact integer pre-trade

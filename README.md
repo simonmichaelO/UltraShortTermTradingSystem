@@ -9,7 +9,15 @@ order capability**. The complete trading system remains unfinished; the linked r
 working features from remaining native lifecycle, strategy, execution, security and validation work.
 No new owner-side terminal action is requested.
 
-**Latest native source continuation:** [integrated pre-trade entry risk & sizing gate](Documentation/Testing/Stage2EntryRiskGateChecks.md)
+**Latest native source continuation:** [M1/M3/M5/H1 completed-bar context](Documentation/Testing/Stage2MultiFrameContextChecks.md)
+(**53 assertions, 20 mutations**) and [execution reliability, no-send pending-order reassessment, and
+per-strategy consecutive-loss protection](Documentation/Testing/Stage2ExecutionHealthChecks.md)
+(**59 assertions, 26 mutations**) extend the guarded native stack with zero changes to earlier
+headers or the protected EA. All **32 EA scripts** freshly pass before the broad run stops at
+missing Backend dependencies. No calibrated strategy, order sender, actual runtime/protection, or
+full-product completion.
+
+**Prior native source continuation:** [integrated pre-trade entry risk & sizing gate](Documentation/Testing/Stage2EntryRiskGateChecks.md)
 connects management-first whole-account safety, durable owner/daily snapshots, ten-feed ingress, and
 completed-bucket features to exact integer 10%/40%/70%/5-slot ceilings, non-rescaled volume grids,
 and twice-read session/calendar/reliability/spread/cost vetoes while keeping `entry_blocked` and

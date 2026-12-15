@@ -1,5 +1,16 @@
 # Development checklist and test plan
 
+### Native M1/M3/M5/H1 context, execution reliability, pending reassessment & strategy health
+
+- [x] Deterministic M1/M3/M5 and optional H1 completed-bar aggregation with aligned cold/gap exclusion and chunking invariance (53 assertions, 20 mutations).
+- [x] Per-instrument hard spread/latency/entry-exit-partial slippage/reject/requote/modify-fail monitor with integer median spread and N-clean recovery streaks (preserving existing management).
+- [x] No-send pending-order reassessment (`RETAIN`/`CANCEL_ADVISORY`/`INVALID`) for safety emergency, expiry, spread, broker suspension, setup/structure invalidation, and duplicate IDs.
+- [x] Per-strategy configurable (strategy, instrument, regime) consecutive-loss, rolling-window-loss, and rolling-drawdown pausing with isolation and explicit monotone-approval resume (59 assertions, 26 mutations).
+- [x] All 32 EA scripts freshly pass; Backend dependency failure recorded without waiver.
+- [ ] Qualified providers, durable stream/health recovery, calibrated strategy validation, actual runtime/protection, and native Windows/MT5/broker evidence.
+
+Reports: [multi-frame context](Stage2MultiFrameContextChecks.md) and [execution/strategy health](Stage2ExecutionHealthChecks.md). Advisory source only, never live order permission.
+
 ### Native pre-trade entry risk & sizing gate
 
 - [x] Source-level wrapper runs management/feed/features first across ten slots; gates only the single selected instrument.
