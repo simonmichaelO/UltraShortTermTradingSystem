@@ -350,3 +350,14 @@ supplied identity, not a verified owner lease. Quote analysis may continue as di
 when persistence is unavailable; no output upgrades entry authority. This class is not called by
 the protected EA and does not supply a terminal reader, durable stream recovery, qualified timer,
 strategy consumer or actual emergency executor. Those remain separate required integrations.
+
+## Integrated completed-bucket measurements (source only)
+
+The [feature wrapper](../Testing/Stage2MarketFeaturesChecks.md) composes the unchanged management/
+feed cycle with ten bounded three-frame histories. First cold/gap completions are excluded and
+all remaining per-row pulses are consumed atomically. Integer measurements distinguish momentum,
+path, observed range and true range using preceding closes, prior structure, quote counts and
+nominal duration. Historical inspection never reports fresh data. The eight-bucket memory bound
+and two-sample definability condition are not calibrated entry thresholds. No production strategy
+or model authority is asserted. Native runtime, durable recovery, trusted sources/costs, approved
+emergency execution and real-data validation remain required.

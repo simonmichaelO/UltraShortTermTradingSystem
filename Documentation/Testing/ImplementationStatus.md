@@ -1,6 +1,26 @@
 # Tickframe — implementation status and completion report
 
-## Ten-instrument feed/management coordinator — source integration only
+## Integrated completed-bucket measurements — no strategy or entry authority
+
+The [market-feature report](Stage2MarketFeaturesChecks.md) connects accepted ten-feed ingress
+outputs to bounded per-frame completed-bucket histories. It consumes every intermediate pulse,
+discards cold/after-gap partial buckets, checks arithmetic, and measures net move/path, ranges,
+prior-close true range, prior-window structure and quote counts. Replay/idle/failure are never
+fresh observations; inspection is explicitly historical. No arbitrary signal score, probability,
+profit estimate, entry selection or broker action is produced.
+
+**123 assertions, 20 compiled/executed mutations and five stateless process repeats pass**. Fresh
+broad run: **986 units / 23 suites, five guards, all 29 EA scripts pass**, then **exit 1** at Backend
+missing `fastapi`. All earlier headers/tests and host scenarios preserved; only runner registration
+is extended. No fresh full-run/Backend/build/browser qualification, installation or network request.
+
+This closes source-level feature consumption, not strategy calibration/selection, trusted source
+qualification, durable stream/feature recovery, actual runtime/emergency execution or native/broker
+validation. Existing Paper research decisions stay unchanged. Full system/Stage 2 unfinished;
+no protected-EA, terminal/EX5/order, risk/gate, operator task, deployment or push change.
+
+
+## Prior ten-instrument feed/management coordinator — source integration only
 
 The [feed-cycle report](Stage2FeedCycleChecks.md) connects existing independent management and
 quote-ingress components. Every invocation performs management first, then at most one exact-

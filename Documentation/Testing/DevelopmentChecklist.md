@@ -1,5 +1,17 @@
 # Development checklist and test plan
 
+### Native completed-bucket measurements
+
+- [x] Source-level wrapper consumes accepted ingress pulses after management/feed sequencing.
+- [x] Bounded histories, cold/gap warm-up, checked momentum/path/range/structure numerators.
+- [x] Replay/idle/refusal are not fresh data; no-completion quotes do not become feature signals.
+- [x] 123 assertions, 20 compiled/executed mutation kills and five stateless process repeats.
+- [x] All 29 EA scripts freshly pass; Backend dependency failure recorded without waiver.
+- [ ] Evidence-based strategy selection/calibration and real-data/out-of-sample validation.
+- [ ] Qualified providers, durable recovery, actual runtime/protection and native/broker evidence.
+
+[Evidence and limits](Stage2MarketFeaturesChecks.md). Measurements are not calibrated strategies or entry authority.
+
 ### Ten-instrument feed/management integration
 
 - [x] Existing management-first cycle runs before at most one round-robin ingress attempt.

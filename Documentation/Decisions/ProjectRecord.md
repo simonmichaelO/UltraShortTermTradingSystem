@@ -1200,3 +1200,15 @@ compiled/executed mutation kills and five stateless process repeats pass. Fresh 
 source/tests/Paper data preserved except runner registration. Not installed scheduling, provider
 trust, durable stream recovery, strategy consumption, broker protection or stage sign-off. No
 package/network, terminal/EX5/order, operator task, risk/gate change, deployment or push.
+
+## Autonomous continuation — native completed-bucket feature consumption
+
+Added [explainable measurements](../Testing/Stage2MarketFeaturesChecks.md) behind the existing
+management/feed cycle without changing prior headers or Paper decisions. Accepted completion
+pulses update bounded per-frame histories; cold/gap exclusion, checked arithmetic, monotone cursor
+consumption and historical-only inspection prevent replay/idle/invalid data becoming fresh signals.
+123 assertions, 20 compiled/executed mutation kills and five stateless process repeats pass.
+Fresh broad run passes 986 units, five guards and all 29 EA scripts; exits 1 at missing Backend
+fastapi. Not calibrated strategy selection, durable feature recovery, installed runtime/protection
+or native/broker evidence. No package/network, terminal/EX5/order, operator task, risk/gate change,
+deployment or push; full system/Stage 2 unfinished.

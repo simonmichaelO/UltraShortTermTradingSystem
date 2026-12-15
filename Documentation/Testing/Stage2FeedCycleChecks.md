@@ -75,7 +75,8 @@ permission. Feed/management/daily observations are sequential, not a coherent at
 
 There is no persisted ingress cursor, catch-up recovery, trusted quote/time/grid/session/mapping
 provider, actual notification/protection executor, wall-clock watchdog, calibrated strategy or
-profitability evidence. Quote results are not yet consumed by the native strategy engine. No
+profitability evidence. The later [completed-feature wrapper](Stage2MarketFeaturesChecks.md) consumes quote completions
+into explainable measurements; calibrated native strategy selection remains unfinished. No
 reconnect repair, reset or mutable diagnostic handle is supplied. Qualified platform/provider/
 recovery/runtime/strategy integration and real gated validation remain required. Full product and
 Stage 2 unfinished; no terminal/EX5/order/credential, operator task, risk/gate change, deployment
