@@ -1,5 +1,17 @@
 # Development checklist and test plan
 
+### Native pre-trade entry risk & sizing gate
+
+- [x] Source-level wrapper runs management/feed/features first across ten slots; gates only the single selected instrument.
+- [x] Exact integer 10%/40%/70% floored ceilings, 5-slot cap (retaining `cancel_requested` pending orders), and non-rescaled volume-grid flooring.
+- [x] Twice-read entry context (39 field-level race checks), session/calendar/reliability/spread/stop/cost vetoes, and simultaneous multi-veto bitmask.
+- [x] Durable snapshot checks block on `target_latched` (even non-flat), `drawdown_latched`, lifecycle/storage faults, and unresolved intents; `entry_blocked` and `live_send_blocked` stay true.
+- [x] 84 assertions, 25 compiled/executed mutation kills, and five stateless process repeats.
+- [x] All 30 EA scripts freshly pass; Backend dependency failure recorded without waiver.
+- [ ] Qualified providers (valuation, session, calendar, reliability), calibrated strategies, actual runtime/execution, and native/broker evidence.
+
+[Evidence and limits](Stage2EntryRiskGateChecks.md). Advisory cap-fit diagnostic only, never live order permission.
+
 ### Native completed-bucket measurements
 
 - [x] Source-level wrapper consumes accepted ingress pulses after management/feed sequencing.

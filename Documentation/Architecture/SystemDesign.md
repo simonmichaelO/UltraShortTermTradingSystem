@@ -361,3 +361,15 @@ nominal duration. Historical inspection never reports fresh data. The eight-buck
 and two-sample definability condition are not calibrated entry thresholds. No production strategy
 or model authority is asserted. Native runtime, durable recovery, trusted sources/costs, approved
 emergency execution and real-data validation remain required.
+
+## Native pre-trade entry risk & sizing gate (source only)
+
+The [entry risk gate](../Testing/Stage2EntryRiskGateChecks.md) layers exact integer pre-trade cap
+and condition checks (`UstsEntryRiskGate.mqh`, `UstsEntryGateCycle.mqh`) on top of the unchanged
+`UstsMarketFeatureCycle` and durable `UstsRecoveryOwner`. Every cycle runs management-first across
+all ten monitored feeds; entry gating executes only for the single selected instrument against a
+default-refusing twice-read context source. Enforces exact floored 10%/40%/70% caps, the 5-slot
+limit (retaining `cancel_requested` pending slots), non-rescaled volume flooring, session/calendar/
+reliability/spread/stop/cost vetoes, and durable `target_latched`/`drawdown_latched`/unresolved-intent
+checks. Permanent `entry_blocked = true` and `live_send_blocked = true`; no order sender or
+calibrated strategy authority is asserted.

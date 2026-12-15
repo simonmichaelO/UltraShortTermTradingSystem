@@ -1,6 +1,30 @@
 # Tickframe — completion handoff
 
-## Integrated completed-bucket measurements — no strategy or entry authority
+## Native pre-trade entry risk & sizing gate — advisory no-send only
+
+The [entry risk gate report](Stage2EntryRiskGateChecks.md) connects the unchanged
+`UstsMarketFeatureCycle` and durable `UstsRecoveryOwner` snapshot to an exact integer pre-trade
+risk, volume-grid, and execution-condition gate (`UstsEntryRiskGate.mqh`, `UstsEntryGateCycle.mqh`).
+Management runs unconditionally first on all ten monitored slots; the entry gate evaluates only the
+single selected instrument against a default-refusing twice-read context source. Enforces floored
+10%/40%/70% ceilings, the 5-slot cap (including `cancel_requested` pending orders), non-rescaled
+volume-grid flooring, session/calendar/reliability/spread/stop/cost vetoes, and durable `target_latched`
+(even while non-flat), `drawdown_latched`, and unresolved-intent checks. Permanently sets
+`entry_blocked = true` and `live_send_blocked = true`; no order sender or strategy calibration.
+
+**84 assertions, 25 compiled/executed mutations, and five stateless process repeats pass**. Fresh
+broad run: **986 units / 23 suites, five guards, all 30 EA scripts pass**, then **exit 1** at Backend
+missing `fastapi`. All 35 earlier native headers, old tests/fixtures, protected EA, and Paper data
+preserved; only runner registration is extended. No fresh full-run/Backend/build/browser qualification,
+installation, or network request.
+
+This closes source-level pre-trade risk/sizing gate wiring, not calibrated strategy selection,
+trusted provider authentication, actual runtime/emergency execution, or native/broker validation.
+Full system/Stage 2 unfinished; no protected-EA, terminal/EX5/order, risk/gate, operator task,
+deployment, or push change.
+
+
+## Prior integrated completed-bucket measurements — no strategy or entry authority
 
 The [market-feature report](Stage2MarketFeaturesChecks.md) connects accepted ten-feed ingress
 outputs to bounded per-frame completed-bucket histories. It consumes every intermediate pulse,

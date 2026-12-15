@@ -1212,3 +1212,16 @@ Fresh broad run passes 986 units, five guards and all 29 EA scripts; exits 1 at 
 fastapi. Not calibrated strategy selection, durable feature recovery, installed runtime/protection
 or native/broker evidence. No package/network, terminal/EX5/order, operator task, risk/gate change,
 deployment or push; full system/Stage 2 unfinished.
+
+## Autonomous continuation — native pre-trade entry risk & sizing gate
+
+Added [native pre-trade entry risk & sizing gate](../Testing/Stage2EntryRiskGateChecks.md) behind
+the unchanged `UstsMarketFeatureCycle` and `UstsRecoveryOwner`. Management stays unconditional and
+first on all ten feeds; entry gating evaluates only the selected instrument using a twice-read
+context source, exact integer 10%/40%/70%/5-slot caps, non-rescaled volume-grid flooring,
+session/calendar/reliability/spread/stop/cost vetoes, and durable snapshot latch/unresolved checks.
+84 assertions, 25 compiled/executed mutation kills, and five stateless process repeats pass. Fresh
+broad run passes 986 units, five guards, and all 30 EA scripts; exits 1 at missing Backend `fastapi`.
+Permanent `entry_blocked = true` and `live_send_blocked = true`; not calibrated strategy, order
+sender, trusted provider, or native/broker evidence. No package/network, terminal/EX5/order,
+operator task, risk/gate change, deployment, or push; full system/Stage 2 unfinished.

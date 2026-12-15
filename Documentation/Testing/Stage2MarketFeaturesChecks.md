@@ -79,7 +79,7 @@ or network request claimed. Log: `/home/user/paper-runtime/market-features-full-
 bounded completed-bucket measurement consumer without changing the earlier components. The
 protected EA invokes none of these classes. Production source authentication, symbol/grid/session/
 cost qualification, durable stream and feature recovery, actual timer/watchdog, emergency policy/
-execution, strategy selection/calibration/out-of-sample testing, native Windows/MT5 and broker
+execution, the later [pre-trade entry risk gate](Stage2EntryRiskGateChecks.md) now checks integer caps/grid/conditions on top of these measurements, while strategy selection/calibration/out-of-sample testing, native Windows/MT5 and broker
 validation remain unfinished. Existing research-only Paper decision logic is preserved and is
 not asserted calibrated or silently repurposed as production strategy authority.
 
