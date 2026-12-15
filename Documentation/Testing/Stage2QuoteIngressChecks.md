@@ -63,8 +63,9 @@ Log: `/home/user/paper-runtime/quote-ingress-full-final.log`.
 
 ## Limits and remaining integration
 
-This component invokes the existing tick pipeline, but **neither the EA nor management-cycle
-coordinator invokes this ingress yet**. The supplied sequence IDs must come from a qualified
+This component invokes the existing tick pipeline. The later
+[ten-feed coordinator](Stage2FeedCycleChecks.md) now sequences it after management review;
+**the protected EA still invokes neither component**. The supplied sequence IDs must come from a qualified
 provider capable of representing distinct same-ms records, not guessed uniqueness from an MT5
 timestamp. Exact replay and idle never assert current quote freshness or new signal output.
 Freshness is only a supplied-time comparison, not verified broker/session evidence. A new

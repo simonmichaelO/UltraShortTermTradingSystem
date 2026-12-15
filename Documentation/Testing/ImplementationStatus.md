@@ -1,6 +1,26 @@
 # Tickframe — implementation status and completion report
 
-## Bounded quote ingress into native tick pipeline — supplied data only
+## Ten-instrument feed/management coordinator — source integration only
+
+The [feed-cycle report](Stage2FeedCycleChecks.md) connects existing independent management and
+quote-ingress components. Every invocation performs management first, then at most one exact-
+context round-robin feed attempt. Ten distinct stream bindings/cursor floors configure once;
+failed feeds remain faulted without starving other slots. Idle/replay cannot become new ticks.
+Read-only diagnostics and reentrancy refusal add no reset, entry arming or terminal interface.
+
+**275 assertions, 15 compiled/executed mutations and five stateless process repeats pass**. Fresh
+broad run: **986 units / 23 suites, five guards and all 28 EA scripts pass**, then **exit 1** at
+Backend missing `fastapi`. Earlier quote/management/daily/recovery tests and host windows pass
+unchanged. No fresh complete-run/Backend/build/browser qualification or package/network operation.
+
+This closes source component wiring, not EA/runtime scheduling, authenticated providers, durable
+stream-cursor recovery, strategy consumption, actual protection or platform/broker validation.
+Ingestion context is supplied stream identity, not a verified lifecycle lease. Diagnostic quotes
+never upgrade a failed management/persistence result to permission. Full system/Stage 2 unfinished;
+no protected-EA, terminal/EX5/order, gate/risk, operator task, deployment or push change.
+
+
+## Prior bounded quote ingress into native tick pipeline — supplied data only
 
 The [quote-ingress report](Stage2QuoteIngressChecks.md) records a one-symbol, exact-context adapter
 for the existing native tick pipeline. Twice-read batches of at most 64 contiguous supplied cursor

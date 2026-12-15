@@ -339,3 +339,14 @@ every completion pulse across a bounded batch. Replay/idle carry no new signal i
 without automatic resync, reconnect repair or fabricated quotes. This memory-only adapter is not
 wired into the protected EA or coordinator; terminal cursor identity/provenance, durable recovery,
 verified time/grid/session providers and native runtime/strategy integration remain required.
+
+## Ten-instrument feed/management source integration
+
+[Feed-cycle integration](../Testing/Stage2FeedCycleChecks.md) owns ten quote-ingress instances and
+a bounded round-robin index. Existing management-first sequencing runs before one feed slot,
+regardless of feed readiness/fault. One-shot exact configuration, per-feed sticky faults and
+read-only status prevent automatic cursor lowering or reconnect repair. Stream context remains
+supplied identity, not a verified owner lease. Quote analysis may continue as diagnostic output
+when persistence is unavailable; no output upgrades entry authority. This class is not called by
+the protected EA and does not supply a terminal reader, durable stream recovery, qualified timer,
+strategy consumer or actual emergency executor. Those remain separate required integrations.

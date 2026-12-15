@@ -9,7 +9,13 @@ order capability**. The complete trading system remains unfinished; the linked r
 working features from remaining native lifecycle, strategy, execution, security and validation work.
 No new owner-side terminal action is requested.
 
-**Latest native source continuation:** [bounded native quote ingress](Documentation/Testing/Stage2QuoteIngressChecks.md)
+**Latest native source continuation:** [ten-feed management-first coordinator](Documentation/Testing/Stage2FeedCycleChecks.md)
+connects the existing management cycle to ten independent quote ingresses, one round-robin slot
+per invocation with fault isolation. **275 assertions and 15 mutations pass**; all 28 EA scripts
+pass in a fresh broad run that stops at missing Backend dependencies. No EA/runtime installation,
+authenticated feed, durable cursor recovery, strategy consumption or entry authority.
+
+**Prior native source continuation:** [bounded native quote ingress](Documentation/Testing/Stage2QuoteIngressChecks.md)
 feeds the existing tick pipeline with twice-read, exact-context cursor batches; replay/gaps and
 partial publication are guarded and all intermediate bucket completions are retained.
 **136 assertions and 17 mutations pass**; all 27 EA scripts pass in a fresh broad run that stops

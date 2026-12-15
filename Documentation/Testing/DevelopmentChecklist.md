@@ -1,5 +1,17 @@
 # Development checklist and test plan
 
+### Ten-instrument feed/management integration
+
+- [x] Existing management-first cycle runs before at most one round-robin ingress attempt.
+- [x] One-shot exact ten-symbol/cursor configuration; fault isolation, replay/idle and fairness.
+- [x] Source ordering, context checks, read-only diagnostics and reentrant-work refusal; no arming.
+- [x] 275 assertions, 15 compiled/executed mutation kills and five stateless process repeats.
+- [x] All 28 EA scripts freshly pass; Backend dependency failure recorded without waiver.
+- [ ] Qualified native scheduler/providers and authenticated lifecycle/stream binding/recovery.
+- [ ] Durable cursor/catch-up, native strategy consumption, actual protection and gated validation.
+
+[Evidence and limits](Stage2FeedCycleChecks.md). Source integration is not installed runtime or broker authority.
+
 ### Bounded native quote ingress
 
 - [x] Exact symbol/context, twice-read whole batches, contiguous supplied IDs and atomic publication.
