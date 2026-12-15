@@ -382,3 +382,13 @@ calibrated strategy authority is asserted.
 
 All three modules permanently keep `entry_blocked = true` and assert no live order permission,
 calibrated thresholds, authenticated providers, or native Windows/MT5/broker evidence.
+
+## End-to-end native advisory cycle (source only)
+
+[UstsAdvisoryCycle.mqh](../Testing/Stage2AdvisoryCycleChecks.md) composes all verified native
+Stage 2 source modules behind atomic one-shot configuration and same-thread reentrancy protection:
+management-first safety/daily/audit -> ten-feed ingress -> 1s/5s/10s micro features -> M1/M3/M5/
+optional-H1 context -> twice-read execution reliability & live-injected pending-order reassessment
+-> isolated per-(strategy, instrument, regime) loss protection -> exact integer 10%/40%/70%/5-slot
+pre-trade risk gating on the single selected instrument. Permanently blocks live entry/sending;
+real Windows/MT5/broker/provider/strategy-calibration gates remain required before runnable EA work.

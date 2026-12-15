@@ -1,6 +1,30 @@
 # Tickframe — completion handoff
 
-## Multi-timeframe context (M1/M3/M5/H1), execution quality, pending reassessment & strategy health — source only
+## End-to-end native advisory cycle — source integration complete; external/gated blockers remain
+
+The [advisory cycle report](Stage2AdvisoryCycleChecks.md) (`UstsAdvisoryCycle.mqh`) composes the
+entire guarded native source stack behind one atomic one-shot, reentrancy-guarded, management-first
+orchestrator while preserving all **40 earlier native headers byte-identically**:
+management-first whole-account safety/daily/audit -> ten-feed ingress -> 1s/5s/10s micro features
+-> M1/M3/M5/optional-H1 multi-frame context -> twice-read execution reliability & live-injected
+pending-order reassessment -> per-(strategy, instrument, regime) loss protection -> exact integer
+10%/40%/70%/5-slot pre-trade risk & volume-grid gate on the single selected instrument.
+Permanently enforces `entry_blocked = true` and `live_send_blocked = true`; `advisory_ready`
+requires every layer clean simultaneously (with H1 strictly optional).
+
+**23 assertions, 18 compiled/executed mutations, and five stateless process repeats pass**. Fresh
+broad run: **986 units / 23 suites, five guards, and all 33 EA scripts pass**, then **exit 1** at
+Backend missing `fastapi`. No package install, network request, or fresh Backend/build/browser pass.
+
+All safely implementable offline native source wiring is now in place and verified. Remaining work
+consists of real external/gated blockers: Windows/MetaEditor compilation & runtime scheduling,
+Stage 1 broker/Exness terms & hedging/FIFO evidence, authenticated providers & durable media,
+approved rollover/cash/emergency policies, calibrated out-of-sample strategy validation, and
+Backend/Frontend environment dependencies. Full system/Stage 2 unfinished; no protected-EA,
+terminal/EX5/order, risk/gate, operator task, deployment, or remote push change.
+
+
+## Prior multi-timeframe context, execution quality, pending reassessment & strategy health — source only
 
 Added two verified native source increments preserving all 37 earlier headers byte-identically:
 - [Multi-timeframe completed-bar context](Stage2MultiFrameContextChecks.md) (`UstsMultiFrameContext.mqh`): aggregates accepted 10s completions into verified aligned M1/M3/M5 and optional H1 completed bars with cold/gap partial-bar exclusion, chunking invariance, checked integer metrics, and sticky atomic faults (**53 assertions, 20 compiled/executed mutations, five stateless repeats**).

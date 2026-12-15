@@ -1236,3 +1236,14 @@ units / 23 suites, five guards, and all 32 EA scripts; exits 1 at missing Backen
 Permanent `entry_blocked = true`; no order sender, calibrated strategy, trusted provider, durable
 runtime wiring, or native/broker evidence. No package/network, terminal/EX5/order, operator task,
 risk/gate change, deployment, or push; full system/Stage 2 unfinished.
+
+## Autonomous continuation — end-to-end native advisory cycle
+
+Added [UstsAdvisoryCycle.mqh](../Testing/Stage2AdvisoryCycleChecks.md) composing all verified
+native Stage 2 source subsystems without modifying any of the 40 earlier headers or the protected
+EA. 23 assertions, 18 compiled/executed mutations, and five stateless process repeats pass. Fresh
+broad run passes 986 units / 23 suites, five guards, and all 33 EA scripts; exits 1 at missing
+Backend `fastapi`. All safely implementable offline native source wiring is complete; remaining
+items are real external/gated blockers (Windows/MetaEditor, Exness Stage 1 terms/hedging,
+authenticated providers, approved rollover/cash/emergency policies, out-of-sample strategy
+calibration, and Backend/Frontend dependencies). No push, install, terminal, or order action.

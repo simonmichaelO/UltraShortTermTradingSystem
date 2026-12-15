@@ -1,5 +1,16 @@
 # Development checklist and test plan
 
+### End-to-end native advisory cycle (`UstsAdvisoryCycle.mqh`)
+
+- [x] Atomic one-shot configuration and unconditional management-first sequencing across all ten feeds.
+- [x] Composes micro features, M1/M3/M5/optional-H1 context, twice-read execution reliability, live-injected pending reassessment, per-strategy health, and integer pre-trade risk gating.
+- [x] Strict multi-layer `advisory_ready` conjunction (no single-layer bypass) with permanent `entry_blocked = true` and `live_send_blocked = true`, plus reentrancy refusal across `Run`, `RecordStrategyOutcome`, and `ResumeStrategyBucket`.
+- [x] 23 assertions, 18 compiled/executed mutation kills, and five stateless process repeats.
+- [x] All 33 EA scripts freshly pass; Backend dependency failure recorded without waiver.
+- [ ] External/gated blockers: Windows/MetaEditor/MT5 qualification, Stage 1 broker evidence, authenticated providers, approved policies, calibrated out-of-sample strategies, and Backend/Frontend sandbox dependencies.
+
+[Evidence and blockers](Stage2AdvisoryCycleChecks.md). Source-level advisory orchestrator only; protected EA unchanged.
+
 ### Native M1/M3/M5/H1 context, execution reliability, pending reassessment & strategy health
 
 - [x] Deterministic M1/M3/M5 and optional H1 completed-bar aggregation with aligned cold/gap exclusion and chunking invariance (53 assertions, 20 mutations).

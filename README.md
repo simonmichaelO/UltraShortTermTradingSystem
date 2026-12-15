@@ -9,7 +9,15 @@ order capability**. The complete trading system remains unfinished; the linked r
 working features from remaining native lifecycle, strategy, execution, security and validation work.
 No new owner-side terminal action is requested.
 
-**Latest native source continuation:** [M1/M3/M5/H1 completed-bar context](Documentation/Testing/Stage2MultiFrameContextChecks.md)
+**Latest native source continuation:** [end-to-end native advisory cycle](Documentation/Testing/Stage2AdvisoryCycleChecks.md)
+(`UstsAdvisoryCycle.mqh`) wires management-first whole-account safety, durable daily/owner state,
+ten-feed ingress, micro and M1/M3/M5/optional-H1 context, twice-read execution reliability and
+pending-order reassessment, per-strategy loss protection, and exact integer pre-trade risk gating
+into one reentrancy-guarded orchestrator (**23 assertions, 18 mutations**; all **33 EA scripts**
+freshly pass before the broad run stops at missing Backend `fastapi`). Protected EA unchanged; real
+Windows/MT5, broker, provider, policy, and strategy-calibration gates remain open.
+
+**Prior native source continuation:** [M1/M3/M5/H1 completed-bar context](Documentation/Testing/Stage2MultiFrameContextChecks.md)
 (**53 assertions, 20 mutations**) and [execution reliability, no-send pending-order reassessment, and
 per-strategy consecutive-loss protection](Documentation/Testing/Stage2ExecutionHealthChecks.md)
 (**59 assertions, 26 mutations**) extend the guarded native stack with zero changes to earlier
