@@ -341,3 +341,102 @@ def test_rate_limiter_enforces_429(tmp_path: Path):
     finally:
         server.shutdown()
         server.server_close()
+
+
+def test_security_management_exports_metrics_and_live_simulator(tmp_path: Path):
+    from app.platform.demo_simulator import LiveDemoSimulator
+
+    static_dir = Path(__file__).resolve().parents[1] / "app/platform/static"
+    db = TickframeDatabase(tmp_path / "mgmt.db")
+    svc = TickframePlatformService(db)
+    svc.create_user("boss", "BossStrongPass99!", role="OWNER", enable_totp=False)
+    server = create_http_server("127.0.0.1", 0, svc, static_dir=static_dir, max_requests_per_min=500)
+    port = server.server_address[1]
+    base = f"http://127.0.0.1:{port}"
+    t = threading.Thread(target=server.serve_forever, daemon=True)
+    t.start()
+    sim = LiveDemoSimulator(svc, device_id="sim-live-test", interval_sec=0.2)
+    sim.start()
+    try:
+        time.sleep(0.5)
+        with httpx.Client(timeout=10.0) as client:
+            # Zero-build standalone UI served at /
+            ui = client.get(f"{base}/")
+            assert ui.status_code == 200 and "Tickframe Operational Console" in ui.text
+
+            tok = _login(client, base, "boss", "BossStrongPass99!").json()["token"]
+            auth = {"Authorization": f"Bearer {tok}"}
+
+            # Self-service TOTP 2FA setup -> enable -> disable
+            setup = client.post(f"{base}/api/v1/auth/2fa/setup", headers=auth).json()
+            assert setup["otpauth_uri"].startswith("otpauth://totp/Tickframe:boss")
+            assert client.post(f"{base}/api/v1/auth/2fa/enable", headers=auth, json={"totp_code": "000000"}).status_code == 400
+            assert client.post(
+                f"{base}/api/v1/auth/2fa/enable", headers=auth, json={"totp_code": totp_code(setup["totp_secret"])}
+            ).status_code == 200
+            assert client.post(
+                f"{base}/api/v1/auth/2fa/disable", headers=auth, json={"password": "BossStrongPass99!"}
+            ).status_code == 200
+
+            # Create & deactivate an OPERATOR user
+            created = client.post(
+                f"{base}/api/v1/users",
+                headers=auth,
+                json={"username": "op1", "password": "OperatorPass123!", "role": "OPERATOR"},
+            )
+            assert created.status_code == 201
+            op_id = created.json()["user_id"]
+            assert len(client.get(f"{base}/api/v1/users", headers=auth).json()["users"]) == 2
+            assert client.put(f"{base}/api/v1/users/{op_id}/active", headers=auth, json={"active": False}).status_code == 200
+            assert _login(client, base, "op1", "OperatorPass123!").status_code == 401
+
+            # Strategy toggle + Metrics + CSV exports
+            st_off = client.put(f"{base}/api/v1/strategies/0", headers=auth, json={"enabled": False}).json()
+            assert st_off["enabled"] is False
+            metrics = client.get(f"{base}/api/v1/metrics", headers=auth).json()
+            assert metrics["live_trading_locked"] is True and metrics["connected_eas"] >= 1
+            trades_csv = client.get(f"{base}/api/v1/export/trades.csv", headers=auth).json()
+            assert "source_tag" in trades_csv["csv"]
+            audit_csv = client.get(f"{base}/api/v1/export/audit.csv", headers=auth).json()
+            assert "TOGGLE_STRATEGY" in audit_csv["csv"]
+
+            # Device token rotate & revoke
+            reg = client.post(
+                f"{base}/api/v1/ea/devices",
+                headers=auth,
+                json={"device_id": "rot-ea-1", "label": "Rotate Test", "environment": "DEMO"},
+            ).json()
+            old_tok = reg["device_token"]
+            rot = client.post(f"{base}/api/v1/ea/devices/rot-ea-1/rotate", headers=auth).json()
+            assert rot["device_token"] != old_tok
+            # Old token rejected, new token accepted
+            assert client.post(
+                f"{base}/api/v1/bridge/heartbeat",
+                headers={"X-Tickframe-Protocol": "1", "X-Tickframe-Device-Id": "rot-ea-1", "X-Tickframe-Device-Token": old_tok},
+                json={"protocol_version": 1, "account_mode": "DEMO", "overall_shutdown": False},
+            ).status_code == 401
+            assert client.post(
+                f"{base}/api/v1/bridge/heartbeat",
+                headers={"X-Tickframe-Protocol": "1", "X-Tickframe-Device-Id": "rot-ea-1", "X-Tickframe-Device-Token": rot["device_token"]},
+                json={"protocol_version": 1, "account_mode": "DEMO", "overall_shutdown": False},
+            ).status_code == 200
+            # Revoke permanently blocks even the rotated token
+            assert client.post(f"{base}/api/v1/ea/devices/rot-ea-1/revoke", headers=auth).status_code == 200
+            assert client.post(
+                f"{base}/api/v1/bridge/heartbeat",
+                headers={"X-Tickframe-Protocol": "1", "X-Tickframe-Device-Id": "rot-ea-1", "X-Tickframe-Device-Token": rot["device_token"]},
+                json={"protocol_version": 1, "account_mode": "DEMO", "overall_shutdown": False},
+            ).status_code == 401
+
+            # Password rotation revokes prior session token
+            assert client.post(
+                f"{base}/api/v1/auth/password",
+                headers=auth,
+                json={"current_password": "BossStrongPass99!", "new_password": "BossNewStrongPass77!"},
+            ).status_code == 200
+            assert client.get(f"{base}/api/v1/overview", headers=auth).status_code == 401
+            assert _login(client, base, "boss", "BossNewStrongPass77!").status_code == 200
+    finally:
+        sim.stop()
+        server.shutdown()
+        server.server_close()

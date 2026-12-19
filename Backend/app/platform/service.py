@@ -156,6 +156,107 @@ class TickframePlatformService:
             self._audit(conn, "USER", "session", "LOGOUT", "session", "OK")
         return {"logged_out": True}
 
+    def setup_totp(self, user: dict[str, Any]) -> dict[str, Any]:
+        secret = generate_totp_secret()
+        with self.db.connect() as conn:
+            conn.execute("UPDATE users SET totp_secret = ?, totp_enabled = 0 WHERE user_id = ?", (secret, user["user_id"]))
+            self._audit(conn, "USER", user["username"], "SETUP_TOTP", user["username"], "PENDING")
+        uri = f"otpauth://totp/Tickframe:{user['username']}?secret={secret}&issuer=Tickframe"
+        return {"totp_secret": secret, "otpauth_uri": uri, "totp_enabled": False}
+
+    def enable_totp(self, user: dict[str, Any], code: str) -> dict[str, Any]:
+        with self.db.connect() as conn:
+            row = conn.execute("SELECT totp_secret FROM users WHERE user_id = ?", (user["user_id"],)).fetchone()
+            if not row or not row["totp_secret"]:
+                raise ApiError(400, "TOTP_NOT_INITIALIZED", "Run /api/v1/auth/2fa/setup first.")
+            if not verify_totp(row["totp_secret"], code):
+                self._audit(conn, "USER", user["username"], "ENABLE_TOTP", user["username"], "DENIED")
+                raise ApiError(400, "INVALID_TOTP", "Invalid 6-digit verification code.")
+            conn.execute("UPDATE users SET totp_enabled = 1 WHERE user_id = ?", (user["user_id"],))
+            self._audit(conn, "USER", user["username"], "ENABLE_TOTP", user["username"], "OK")
+        return {"totp_enabled": True}
+
+    def disable_totp(self, user: dict[str, Any], password: str) -> dict[str, Any]:
+        with self.db.connect() as conn:
+            row = conn.execute("SELECT password_hash FROM users WHERE user_id = ?", (user["user_id"],)).fetchone()
+            if not row or not verify_password(row["password_hash"], password):
+                raise ApiError(401, "INVALID_CREDENTIALS", "Current password verification failed.")
+            conn.execute("UPDATE users SET totp_enabled = 0, totp_secret = NULL WHERE user_id = ?", (user["user_id"],))
+            self._audit(conn, "USER", user["username"], "DISABLE_TOTP", user["username"], "OK")
+        return {"totp_enabled": False}
+
+    def change_password(self, user: dict[str, Any], current_password: str, new_password: str) -> dict[str, Any]:
+        now = int(time.time())
+        with self.db.connect() as conn:
+            row = conn.execute("SELECT password_hash FROM users WHERE user_id = ?", (user["user_id"],)).fetchone()
+            if not row or not verify_password(row["password_hash"], current_password):
+                raise ApiError(401, "INVALID_CREDENTIALS", "Current password is incorrect.")
+            try:
+                new_hash = hash_password(new_password)
+            except ValueError as exc:
+                raise ApiError(400, "WEAK_PASSWORD", str(exc)) from exc
+            conn.execute("UPDATE users SET password_hash = ? WHERE user_id = ?", (new_hash, user["user_id"]))
+            # Revoke all existing sessions for safety on password rotation
+            conn.execute("UPDATE sessions SET revoked_at = ? WHERE user_id = ? AND revoked_at IS NULL", (now, user["user_id"]))
+            self._audit(conn, "USER", user["username"], "CHANGE_PASSWORD", user["username"], "OK")
+        return {"password_changed": True, "sessions_revoked": True}
+
+    def list_users(self, actor: dict[str, Any]) -> dict[str, Any]:
+        if actor["role"] != "OWNER":
+            raise ApiError(403, "FORBIDDEN", "Only OWNER may list users.")
+        with self.db.connect() as conn:
+            rows = [
+                dict(r)
+                for r in conn.execute(
+                    "SELECT user_id, username, role, totp_enabled, active, created_at FROM users ORDER BY user_id ASC"
+                ).fetchall()
+            ]
+        return {"users": rows}
+
+    def set_user_active(self, actor: dict[str, Any], target_user_id: int, active: bool) -> dict[str, Any]:
+        if actor["role"] != "OWNER":
+            raise ApiError(403, "FORBIDDEN", "Only OWNER may manage users.")
+        if target_user_id == actor["user_id"] and not active:
+            raise ApiError(400, "SELF_DISABLE_FORBIDDEN", "Cannot deactivate your own OWNER account.")
+        now = int(time.time())
+        with self.db.connect() as conn:
+            cur = conn.execute("UPDATE users SET active = ? WHERE user_id = ?", (1 if active else 0, target_user_id))
+            if cur.rowcount == 0:
+                raise ApiError(404, "USER_NOT_FOUND", "User not found.")
+            if not active:
+                conn.execute("UPDATE sessions SET revoked_at = ? WHERE user_id = ? AND revoked_at IS NULL", (now, target_user_id))
+            self._audit(conn, "USER", actor["username"], "SET_USER_ACTIVE", f"user:{target_user_id}", "OK", {"active": active})
+        return {"user_id": target_user_id, "active": active}
+
+    def rotate_device_token(self, actor: dict[str, Any], device_id: str) -> dict[str, Any]:
+        if actor["role"] != "OWNER":
+            raise ApiError(403, "FORBIDDEN", "Only OWNER may rotate device tokens.")
+        new_secret = generate_token(32)
+        with self.db.connect() as conn:
+            cur = conn.execute(
+                "UPDATE devices SET token_hash = ?, active = 1 WHERE device_id = ?",
+                (hash_token(new_secret), device_id),
+            )
+            if cur.rowcount == 0:
+                raise ApiError(404, "DEVICE_NOT_FOUND", "Device not found.")
+            self._audit(conn, "USER", actor["username"], "ROTATE_DEVICE_TOKEN", device_id, "OK")
+        return {"device_id": device_id, "device_token": new_secret}
+
+    def revoke_device(self, actor: dict[str, Any], device_id: str) -> dict[str, Any]:
+        if actor["role"] != "OWNER":
+            raise ApiError(403, "FORBIDDEN", "Only OWNER may revoke devices.")
+        now = int(time.time())
+        with self.db.connect() as conn:
+            cur = conn.execute("UPDATE devices SET active = 0 WHERE device_id = ?", (device_id,))
+            if cur.rowcount == 0:
+                raise ApiError(404, "DEVICE_NOT_FOUND", "Device not found.")
+            conn.execute(
+                "UPDATE ea_instances SET connection_status = 'DISCONNECTED', last_error = 'Device revoked by OWNER', updated_at = ? WHERE device_id = ?",
+                (now, device_id),
+            )
+            self._audit(conn, "USER", actor["username"], "REVOKE_DEVICE", device_id, "OK")
+        return {"device_id": device_id, "active": False}
+
     # ---------------- Device Registration & Auth ----------------
     def register_device(
         self,
@@ -701,3 +802,97 @@ class TickframePlatformService:
             )
             row = conn.execute("SELECT * FROM instrument_configs WHERE instrument_index = ?", (index,)).fetchone()
             return dict(row)
+
+    def toggle_strategy(self, user: dict[str, Any], strategy_id: int, enabled: bool) -> dict[str, Any]:
+        if user["role"] not in COMMAND_ROLES:
+            raise ApiError(403, "FORBIDDEN", "Insufficient role.")
+        now = int(time.time())
+        with self.db.connect() as conn:
+            row = conn.execute("SELECT value_json FROM app_settings WHERE setting_key = 'strategy_status'").fetchone()
+            items = json.loads(row["value_json"]) if row else []
+            found = None
+            for st in items:
+                if int(st.get("id", -1)) == strategy_id:
+                    st["enabled"] = bool(enabled)
+                    if not enabled:
+                        st["status"] = "DISABLED_BY_OPERATOR"
+                    elif st.get("status") == "DISABLED_BY_OPERATOR":
+                        st["status"] = "IDLE"
+                    found = st
+                    break
+            if found is None:
+                raise ApiError(404, "STRATEGY_NOT_FOUND", f"Strategy {strategy_id} not found.")
+            conn.execute(
+                "UPDATE app_settings SET value_json = ?, updated_by = ?, updated_at = ? WHERE setting_key = 'strategy_status'",
+                (json.dumps(items), user["username"], now),
+            )
+            self._audit(
+                conn, "USER", user["username"], "TOGGLE_STRATEGY", f"strategy:{strategy_id}", "OK",
+                {"enabled": bool(enabled), "name": found.get("name")},
+            )
+            return found
+
+    def get_metrics(self) -> dict[str, Any]:
+        now = int(time.time())
+        with self.db.connect() as conn:
+            self._refresh_connection_timeouts(conn, now)
+            connected_eas = conn.execute("SELECT COUNT(*) AS c FROM ea_instances WHERE connection_status = 'CONNECTED'").fetchone()["c"]
+            total_eas = conn.execute("SELECT COUNT(*) AS c FROM ea_instances").fetchone()["c"]
+            open_positions = conn.execute("SELECT COUNT(*) AS c FROM positions").fetchone()["c"]
+            total_trades = conn.execute("SELECT COUNT(*) AS c FROM trade_history").fetchone()["c"]
+            pending_cmds = conn.execute("SELECT COUNT(*) AS c FROM commands WHERE status IN ('ACCEPTED','DELIVERED')").fetchone()["c"]
+            confirmed_cmds = conn.execute("SELECT COUNT(*) AS c FROM commands WHERE status = 'CONFIRMED'").fetchone()["c"]
+            unread_alerts = conn.execute("SELECT COUNT(*) AS c FROM alerts WHERE acknowledged = 0").fetchone()["c"]
+            telemetry_rows = conn.execute("SELECT COUNT(*) AS c FROM telemetry_records").fetchone()["c"]
+            acct = conn.execute("SELECT equity_cents, daily_drawdown_bps, overall_shutdown FROM trading_accounts ORDER BY updated_at DESC LIMIT 1").fetchone()
+            return {
+                "server_time": now,
+                "environment": "DEMO_ONLY",
+                "live_trading_locked": True,
+                "overall_shutdown": False,
+                "connected_eas": connected_eas,
+                "total_eas": total_eas,
+                "open_positions": open_positions,
+                "closed_trades": total_trades,
+                "pending_commands": pending_cmds,
+                "confirmed_commands": confirmed_cmds,
+                "unread_alerts": unread_alerts,
+                "telemetry_records": telemetry_rows,
+                "equity_cents": acct["equity_cents"] if acct else 0,
+                "daily_drawdown_bps": acct["daily_drawdown_bps"] if acct else 0,
+            }
+
+    def export_trades_csv(self) -> str:
+        import csv
+        import io
+
+        buf = io.StringIO()
+        writer = csv.writer(buf)
+        writer.writerow([
+            "trade_id", "ticket", "device_id", "symbol", "direction", "is_manual",
+            "source_tag", "volume_lots", "entry_price", "exit_price",
+            "realized_pnl_cents", "fees_cents", "strategy_name", "exit_reason", "opened_at", "closed_at",
+        ])
+        with self.db.connect() as conn:
+            for r in conn.execute("SELECT * FROM trade_history ORDER BY closed_at DESC").fetchall():
+                writer.writerow([
+                    r["trade_id"], r["ticket"], r["device_id"], r["symbol"], r["direction"], r["is_manual"],
+                    r["source_tag"], r["volume_lots"], r["entry_price"], r["exit_price"],
+                    r["realized_pnl_cents"], r["fees_cents"], r["strategy_name"], r["exit_reason"], r["opened_at"], r["closed_at"],
+                ])
+        return buf.getvalue()
+
+    def export_audit_csv(self) -> str:
+        import csv
+        import io
+
+        buf = io.StringIO()
+        writer = csv.writer(buf)
+        writer.writerow(["audit_id", "actor_type", "actor_id", "action", "target", "outcome", "detail_json", "created_at"])
+        with self.db.connect() as conn:
+            for r in conn.execute("SELECT * FROM audit_events ORDER BY audit_id DESC").fetchall():
+                writer.writerow([
+                    r["audit_id"], r["actor_type"], r["actor_id"], r["action"],
+                    r["target"], r["outcome"], r["detail_json"], r["created_at"],
+                ])
+        return buf.getvalue()

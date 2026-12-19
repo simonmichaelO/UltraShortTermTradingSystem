@@ -11,6 +11,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from app.platform.database import TickframeDatabase
+from app.platform.demo_simulator import LiveDemoSimulator
 from app.platform.http_server import create_http_server
 from app.platform.service import TickframePlatformService
 
@@ -23,6 +24,7 @@ def main() -> int:
     parser.add_argument("--static-dir", default=os.environ.get("TICKFRAME_STATIC_DIR", "../Frontend/dist"))
     parser.add_argument("--bootstrap-user", default=os.environ.get("TICKFRAME_BOOTSTRAP_USER", ""))
     parser.add_argument("--bootstrap-password", default=os.environ.get("TICKFRAME_BOOTSTRAP_PASSWORD", ""))
+    parser.add_argument("--simulate", action="store_true", help="Run continuous SIMULATED EA loop in background")
     args = parser.parse_args()
 
     db = TickframeDatabase(args.db)
@@ -37,13 +39,25 @@ def main() -> int:
     static_path = Path(args.static_dir)
     if not static_path.is_absolute():
         static_path = (ROOT / static_path).resolve()
-    server = create_http_server(args.host, args.port, svc, static_dir=static_path if static_path.is_dir() else None)
-    print(f"Tickframe Operational Backend (DEMO-ONLY) listening on http://{args.host}:{args.port} (db={args.db})")
+    if not static_path.is_dir():
+        fallback = Path(__file__).resolve().parent / "static"
+        static_path = fallback if fallback.is_dir() else None
+
+    sim = None
+    if args.simulate:
+        sim = LiveDemoSimulator(svc)
+        sim.start()
+        print("[simulator] LiveDemoSimulator active (SIMULATED source, DEMO-ONLY)")
+
+    server = create_http_server(args.host, args.port, svc, static_dir=static_path)
+    print(f"Tickframe Operational Backend (DEMO-ONLY) listening on http://{args.host}:{args.port} (db={args.db}, ui={static_path})")
     try:
         server.serve_forever()
     except KeyboardInterrupt:
         pass
     finally:
+        if sim is not None:
+            sim.stop()
         server.server_close()
     return 0
 

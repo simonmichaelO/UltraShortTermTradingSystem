@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Tickframe Operational Console (DEMO-ONLY)</title>
+<style>
+:root{--bg:#0b1018;--sf:#121926;--sf2:#182234;--bd:#253349;--tx:#e6edf7;--mt:#8fa3bf;--ac:#38bdf8;--gd:#22c55e;--wn:#f59e0b;--dn:#ef4444;--sm:#a855f7}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--tx);font-size:14px}
+.banner{background:linear-gradient(90deg,#1e1b4b,#312e81);border-bottom:1px solid #4338ca;padding:8px 16px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;font-size:12px;font-weight:600}
+.pill{display:inline-flex;align-items:center;padding:3px 10px;border-radius:999px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;border:1px solid transparent}
+.pill.good{background:rgba(34,197,94,.14);color:#86efac;border-color:rgba(34,197,94,.35)}
+.pill.warn{background:rgba(245,158,11,.14);color:#fcd34d;border-color:rgba(245,158,11,.35)}
+.pill.danger{background:rgba(239,68,68,.16);color:#fca5a5;border-color:rgba(239,68,68,.4)}
+.pill.sim{background:rgba(168,85,247,.16);color:#d8b4fe;border-color:rgba(168,85,247,.4)}
+.pill.info{background:rgba(56,189,248,.14);color:#7dd3fc;border-color:rgba(56,189,248,.35)}
+.wrap{max-width:1360px;margin:0 auto;padding:18px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.btn{background:var(--sf2);color:var(--tx);border:1px solid var(--bd);border-radius:7px;padding:8px 13px;font-size:13px;font-weight:600;cursor:pointer}
+.btn:hover:not(:disabled){border-color:var(--ac)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.active,.btn.primary{background:#0284c7;border-color:#0ea5e9;color:#fff}
+.btn.warn{background:#b45309;border-color:#f59e0b;color:#fff}
+.btn.danger{background:#b91c1c;border-color:#ef4444;color:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin-bottom:16px}
+.card{background:var(--sf);border:1px solid var(--bd);border-radius:10px;padding:16px;margin-bottom:14px}
+.card h3{margin:0 0 10px;font-size:13px;color:var(--mt);text-transform:uppercase;letter-spacing:.05em}
+.kpi{font-size:22px;font-weight:700;margin:4px 0;font-variant-numeric:tabular-nums}
+.sub{font-size:12px;color:var(--mt)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;color:var(--mt);font-size:11px;text-transform:uppercase;padding:8px;border-bottom:1px solid var(--bd)}
+td{padding:8px;border-bottom:1px solid rgba(37,51,73,.55);font-variant-numeric:tabular-nums}
+.input{width:100%;background:var(--bg);border:1px solid var(--bd);border-radius:7px;color:var(--tx);padding:9px 11px;font-size:13px;margin-top:4px}
+.login{min-height:100vh;display:grid;place-items:center;padding:16px}
+.login-box{width:100%;max-width:400px;background:var(--sf);border:1px solid var(--bd);border-radius:12px;padding:24px}
+.alert{background:rgba(239,68,68,.14);border:1px solid rgba(239,68,68,.45);color:#fecaca;border-radius:8px;padding:10px 12px;margin-bottom:14px}
+.okbox{background:rgba(56,189,248,.12);border:1px solid rgba(56,189,248,.4);color:#e0f2fe;border-radius:8px;padding:10px 12px;margin-bottom:14px}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+const state = {
+  token: sessionStorage.getItem('tickframe_session_token') || '',
+  tab: 'overview',
+  user: null,
+  overview: null,
+  trading: { positions: [], trade_history: [] },
+  strategies: { strategies: [] },
+  risk: { limits: {}, account: null, risk_events: [], overall_shutdown: false },
+  eas: [],
+  alerts: [],
+  commands: { commands: [], acks: [] },
+  audit: [],
+  metrics: null,
+  msg: '',
+  err: ''
+};
+
+function money(c){return (Number(c||0)/100).toLocaleString('en-US',{style:'currency',currency:'USD'});}
+function bps(b){return (Number(b||0)/100).toFixed(2)+'%';}
+function esc(s){return String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));}
+
+async function api(path, opts={}){
+  const headers={'Accept':'application/json'};
+  if(state.token && opts.noAuth!==true) headers['Authorization']='Bearer '+state.token;
+  let body;
+  if(opts.body!==undefined){headers['Content-Type']='application/json'; body=JSON.stringify(opts.body);}
+  const r = await fetch(path,{method:opts.method||'GET',headers,body,cache:'no-store'});
+  const d = await r.json().catch(()=>({error:'PARSE',message:'Invalid JSON'}));
+  if(!r.ok){ const e=new Error(d.message||('HTTP '+r.status)); e.status=r.status; throw e; }
+  return d;
+}
+
+async function refresh(){
+  if(!state.token) return;
+  try{
+    const [me,ov,tr,st,rk,ea,al,cm,au,mt] = await Promise.all([
+      api('/api/v1/auth/me'), api('/api/v1/overview'), api('/api/v1/trading'),
+      api('/api/v1/strategies'), api('/api/v1/risk'), api('/api/v1/ea/instances'),
+      api('/api/v1/alerts'), api('/api/v1/commands'), api('/api/v1/audit'), api('/api/v1/metrics')
+    ]);
+    state.user=me.user; state.overview=ov; state.trading=tr; state.strategies=st; state.risk=rk;
+    state.eas=ea.instances||[]; state.alerts=al.alerts||[]; state.commands=cm; state.audit=au.audit_events||[]; state.metrics=mt;
+    state.err='';
+    render();
+  }catch(e){
+    if(e.status===401){state.token=''; sessionStorage.removeItem('tickframe_session_token'); render(); return;}
+    state.err=e.message; render();
+  }
+}
+
+async function sendCmd(kind, argInt=0, confirmText=null){
+  const devId = state.overview?.ea?.device_id || state.eas[0]?.device_id;
+  if(!devId){state.err='No registered EA device.'; render(); return;}
+  if(confirmText){
+    const typed = window.prompt(confirmText+' Type CONFIRM to proceed:');
+    if(typed !== 'CONFIRM') return;
+  }
+  try{
+    const res = await api('/api/v1/commands',{method:'POST',body:{device_id:devId,kind,arg_int:argInt,confirmed:true,idempotency_key:kind+'-'+argInt+'-'+Date.now()}});
+    state.msg = `Queued command #${res.command_id} (${res.kind_name}) [${res.status}]`;
+    await refresh();
+  }catch(e){state.err=e.message; render();}
+}
+
+async function downloadCsv(endpoint){
+  try{
+    const res = await api(endpoint);
+    const blob = new Blob([res.csv], {type:'text/csv;charset=utf-8'});
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = res.filename || 'export.csv';
+    a.click();
+  }catch(e){state.err=e.message; render();}
+}
+
+function render(){
+  const root = document.getElementById('root');
+  if(!state.token){
+    root.innerHTML = `<div class="login"><form class="login-box" id="lf">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+        <h2 style="margin:0">Tickframe</h2><span class="pill warn">DEMO-ONLY</span>
+      </div>
+      <p class="sub">Authenticated operational console. Live trading is permanently locked.</p>
+      ${state.err?`<div class="alert">${esc(state.err)}</div>`:''}
+      <label class="sub">Username<input class="input" name="u" required></label><br><br>
+      <label class="sub">Password<input class="input" name="p" type="password" required></label><br><br>
+      <label class="sub">2FA TOTP (if enabled)<input class="input" name="t" placeholder="6-digit code"></label><br><br>
+      <button class="btn primary" style="width:100%" type="submit">Sign In</button>
+    </form></div>`;
+    document.getElementById('lf').onsubmit = async (ev)=>{
+      ev.preventDefault();
+      const fd = new FormData(ev.target);
+      try{
+        const res = await api('/api/v1/auth/login',{method:'POST',noAuth:true,body:{username:fd.get('u'),password:fd.get('p'),totp_code:fd.get('t')||undefined}});
+        state.token=res.token; sessionStorage.setItem('tickframe_session_token',res.token); state.err='';
+        await refresh();
+      }catch(e){state.err=e.message; render();}
+    };
+    return;
+  }
+
+  const ov = state.overview||{}; const acct = ov.account||{}; const ea = ov.ea||{};
+  const conn = ea.connection_status==='CONNECTED';
+  const sim = ov.source_tag==='SIMULATED';
+  const canCmd = state.user && (state.user.role==='OWNER' || state.user.role==='OPERATOR');
+
+  let body = '';
+  if(state.tab==='overview'){
+    body = `
+    <div class="grid">
+      <div class="card"><div class="sub">Balance</div><div class="kpi">${money(acct.balance_cents)}</div><div class="sub">${esc(acct.account_alias||'—')}</div></div>
+      <div class="card"><div class="sub">Equity</div><div class="kpi">${money(acct.equity_cents)}</div><div class="sub">Floating: ${money(acct.floating_pnl_cents)}</div></div>
+      <div class="card"><div class="sub">Daily P/L & Intraday DD</div><div class="kpi">${money(acct.daily_pnl_cents)}</div><div class="sub">DD from HWM: ${bps(acct.daily_drawdown_bps)} / 40.00%</div></div>
+      <div class="card"><div class="sub">Open Risk & Margin</div><div class="kpi">${bps(acct.aggregate_open_risk_bps)}</div><div class="sub">Margin: ${bps(acct.margin_util_bps)} / 70.00% · ${ov.open_positions_count||0} open</div></div>
+    </div>
+    <div class="card"><h3>10-Instrument Universe (Single Selected Entry Instrument)</h3><table>
+      <thead><tr><th>Symbol</th><th>Broker</th><th>Session</th><th>Regime</th><th>Bid / Ask</th><th>Spread</th><th>Entry</th></tr></thead>
+      <tbody>${(ov.instruments||[]).map(i=>`<tr>
+        <td><strong>${esc(i.canonical_symbol)}</strong></td><td>${esc(i.broker_symbol)}</td>
+        <td><span class="pill ${i.session_open?'good':'warn'}">${i.session_open?'OPEN':'CLOSED'}</span></td>
+        <td>${esc(i.regime)}</td><td>${i.bid?`${i.bid} / ${i.ask}`:'—'}</td><td>${i.spread_points}</td>
+        <td>${ea.selected_instrument===i.instrument_index?'<span class="pill info">ACTIVE ENTRY</span>':`<button class="btn" ${canCmd?'':'disabled'} onclick="sendCmd('SET_INSTRUMENT',${i.instrument_index})">Select</button>`}</td>
+      </tr>`).join('')}</tbody></table></div>`;
+  } else if(state.tab==='trading'){
+    body = `
+    <div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><h3>Open Positions (${state.trading.positions.length})</h3><button class="btn" onclick="downloadCsv('/api/v1/export/trades.csv')">Export Trades CSV</button></div>
+    <table><thead><tr><th>Ticket</th><th>Symbol</th><th>Side</th><th>Origin</th><th>Lots</th><th>Entry / Current</th><th>SL / TP</th><th>Strategy</th><th>P/L</th><th>Source</th></tr></thead>
+    <tbody>${state.trading.positions.map(p=>`<tr><td>#${p.ticket}</td><td><strong>${esc(p.symbol)}</strong></td><td>${esc(p.direction)}</td><td><span class="pill ${p.is_manual?'warn':'info'}">${p.is_manual?'MANUAL':'EA'}</span></td><td>${p.volume_lots}</td><td>${p.entry_price} / ${p.current_price}</td><td>${p.sl_price||'—'} / ${p.tp_price||'—'}</td><td>${esc(p.strategy_name)}</td><td>${money(p.unrealized_pnl_cents)}</td><td>${esc(p.source_tag)}</td></tr>`).join('') || '<tr><td colspan="10" class="sub">No open positions.</td></tr>'}</tbody></table></div>
+    <div class="card"><h3>Closed Trade History (${state.trading.trade_history.length})</h3>
+    <table><thead><tr><th>Ticket</th><th>Symbol</th><th>Side</th><th>Lots</th><th>Entry / Exit</th><th>Realized P/L</th><th>Fees</th><th>Reason</th><th>Source</th></tr></thead>
+    <tbody>${state.trading.trade_history.map(t=>`<tr><td>#${t.ticket}</td><td>${esc(t.symbol)}</td><td>${esc(t.direction)}</td><td>${t.volume_lots}</td><td>${t.entry_price} / ${t.exit_price}</td><td>${money(t.realized_pnl_cents)}</td><td>${money(t.fees_cents)}</td><td>${esc(t.exit_reason)}</td><td>${esc(t.source_tag)}</td></tr>`).join('') || '<tr><td colspan="9" class="sub">No closed trades.</td></tr>'}</tbody></table></div>`;
+  } else if(state.tab==='risk'){
+    const lim = state.risk.limits||{};
+    body = `<div class="card"><h3>Authoritative Risk Invariants</h3>
+      <span class="pill good">Overall Drawdown Shutdown: DISABLED (Monitored Only · overall_shutdown = false)</span>
+      <ul class="sub" style="line-height:1.9;margin-top:12px">
+        <li>Max Single-Trade Loss: <strong>${bps(lim.max_single_trade_risk_bps||1000)}</strong></li>
+        <li>Max Aggregate Open Risk: <strong>${bps(lim.max_aggregate_open_risk_bps||4000)}</strong> (Current: ${bps(acct.aggregate_open_risk_bps)})</li>
+        <li>Max Margin Utilisation: <strong>${bps(lim.max_margin_utilization_bps||7000)}</strong> (Current: ${bps(acct.margin_util_bps)})</li>
+        <li>Daily Drawdown Shutdown from Intraday HWM: <strong>${bps(lim.daily_drawdown_shutdown_bps||4000)}</strong> (Current: ${bps(acct.daily_drawdown_bps)})</li>
+        <li>Daily Profit Target: <strong>${bps(lim.daily_profit_target_bps||150000)}</strong> · Default Simultaneous Positions: <strong>${lim.default_max_simultaneous_positions||5}</strong></li>
+      </ul></div>`;
+  } else if(state.tab==='controls'){
+    body = `
+    <div class="card"><h3>Safe Audited Operator Controls</h3>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+        <button class="btn" ${canCmd?'':'disabled'} onclick="sendCmd('SET_OFF')">OFF</button>
+        <button class="btn" ${canCmd?'':'disabled'} onclick="sendCmd('SET_MONITOR')">Monitor Only</button>
+        <button class="btn primary" ${canCmd?'':'disabled'} onclick="sendCmd('SET_PAPER_SIM')">Paper Sim</button>
+        <button class="btn warn" ${canCmd?'':'disabled'} onclick="sendCmd('SET_DEMO_CONTROLLED')">Demo Controlled</button>
+        <button class="btn" disabled>Live Auto (LOCKED)</button>
+        <button class="btn danger" ${canCmd?'':'disabled'} onclick="sendCmd('EMERGENCY_STOP',0,'Issue Emergency Stop (blocks new entries, keeps protective stops active)?')">Emergency Stop</button>
+        <button class="btn" ${canCmd?'':'disabled'} onclick="sendCmd('CLEAR_EMERGENCY')">Clear Emergency</button>
+        <button class="btn" onclick="downloadCsv('/api/v1/export/audit.csv')">Export Audit CSV</button>
+      </div>
+      <div class="sub">OFF & PAPER_SIM block new entries without flattening open positions. Restarting the EA never auto-authorises active trading.</div>
+    </div>
+    <div class="card"><h3>Command Lifecycle (ACCEPTED → DELIVERED → CONFIRMED)</h3>
+      <table><thead><tr><th>ID</th><th>Device</th><th>Kind</th><th>Arg</th><th>Status</th></tr></thead>
+      <tbody>${(state.commands.commands||[]).slice(0,20).map(c=>`<tr><td>#${c.command_id}</td><td>${esc(c.device_id)}</td><td><strong>${esc(c.kind_name)}</strong></td><td>${c.arg_int}</td><td><span class="pill ${c.status==='CONFIRMED'?'good':'info'}">${esc(c.status)}</span></td></tr>`).join('')}</tbody></table>
+    </div>
+    <div class="card"><h3>Recent Audit Events (${state.audit.length})</h3>
+      <table><thead><tr><th>Actor</th><th>Action</th><th>Target</th><th>Outcome</th></tr></thead>
+      <tbody>${state.audit.slice(0,20).map(a=>`<tr><td>${esc(a.actor_type)}:${esc(a.actor_id)}</td><td><strong>${esc(a.action)}</strong></td><td>${esc(a.target)}</td><td>${esc(a.outcome)}</td></tr>`).join('')}</tbody></table>
+    </div>`;
+  }
+
+  root.innerHTML = `
+  <div class="banner">
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+      <span class="pill warn">DEMO-ONLY · LIVE LOCKED</span>
+      <span class="pill ${sim?'sim':'info'}">SOURCE: ${esc(ov.source_tag||'UNCONNECTED')}</span>
+      <span class="pill ${conn?'good':'danger'}">EA: ${esc(ea.connection_status||'DISCONNECTED')} (${esc(ea.runtime_mode_name||'OFF')})</span>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center">
+      <span>${esc(state.user?.username)} (${esc(state.user?.role)})</span>
+      <button class="btn" onclick="refresh()">Refresh</button>
+      <button class="btn" onclick="api('/api/v1/auth/logout',{method:'POST'}).finally(()=>{state.token='';sessionStorage.removeItem('tickframe_session_token');render();})">Sign Out</button>
+    </div>
+  </div>
+  <div class="wrap">
+    ${!conn?'<div class="alert"><strong>EA Disconnected:</strong> New automated entries are disabled; local MT5 position protection remains active.</div>':''}
+    ${state.err?`<div class="alert">${esc(state.err)}</div>`:''}
+    ${state.msg?`<div class="okbox">${esc(state.msg)}</div>`:''}
+    <div class="tabs">
+      ${[['overview','Overview'],['trading','Trading Activity'],['risk','Risk Dashboard'],['controls','Controls & Audit']].map(([id,lbl])=>
+        `<button class="btn ${state.tab===id?'active':''}" onclick="state.tab='${id}';render();">${lbl}</button>`
+      ).join('')}
+    </div>
+    ${body}
+  </div>`;
+}
+
+render();
+if(state.token) refresh();
+setInterval(()=>{ if(state.token) refresh(); }, 2500);
+</script>
+</body>
+</html>

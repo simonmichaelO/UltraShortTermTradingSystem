@@ -16,6 +16,10 @@ from app.platform.service import ApiError, TickframePlatformService
 ACK_RE = re.compile(r"^/api/v1/bridge/commands/(\d+)/ack$")
 ALERT_ACK_RE = re.compile(r"^/api/v1/alerts/(\d+)/ack$")
 INST_RE = re.compile(r"^/api/v1/instruments/(\d+)$")
+STRAT_RE = re.compile(r"^/api/v1/strategies/(\d+)$")
+USER_ACTIVE_RE = re.compile(r"^/api/v1/users/(\d+)/active$")
+DEV_ROTATE_RE = re.compile(r"^/api/v1/ea/devices/([^/]+)/rotate$")
+DEV_REVOKE_RE = re.compile(r"^/api/v1/ea/devices/([^/]+)/revoke$")
 
 
 def _extract_bearer(headers: Any) -> str | None:
@@ -66,6 +70,20 @@ def dispatch_request(
         if method == "GET" and path == "/api/v1/auth/me":
             user = service.authenticate_session(_extract_bearer(headers))
             return 200, {"user": user}
+        if method == "POST" and path == "/api/v1/auth/2fa/setup":
+            user = service.authenticate_session(_extract_bearer(headers))
+            return 200, service.setup_totp(user)
+        if method == "POST" and path == "/api/v1/auth/2fa/enable":
+            user = service.authenticate_session(_extract_bearer(headers))
+            return 200, service.enable_totp(user, str(payload.get("totp_code", "")))
+        if method == "POST" and path == "/api/v1/auth/2fa/disable":
+            user = service.authenticate_session(_extract_bearer(headers))
+            return 200, service.disable_totp(user, str(payload.get("password", "")))
+        if method == "POST" and path == "/api/v1/auth/password":
+            user = service.authenticate_session(_extract_bearer(headers))
+            return 200, service.change_password(
+                user, str(payload.get("current_password", "")), str(payload.get("new_password", ""))
+            )
 
         # Bridge Protocol v1 endpoints (Device Token Auth)
         if path.startswith("/api/v1/bridge/"):
@@ -134,6 +152,35 @@ def dispatch_request(
                 str(payload.get("broker_symbol", "")),
                 bool(payload.get("enabled", True)),
             )
+        m_strat = STRAT_RE.match(path)
+        if method == "PUT" and m_strat:
+            return 200, service.toggle_strategy(user, int(m_strat.group(1)), bool(payload.get("enabled", True)))
+        if method == "GET" and path == "/api/v1/users":
+            return 200, service.list_users(user)
+        if method == "POST" and path == "/api/v1/users":
+            if user["role"] != "OWNER":
+                raise ApiError(403, "FORBIDDEN", "Only OWNER may create users.")
+            return 201, service.create_user(
+                str(payload.get("username", "")),
+                str(payload.get("password", "")),
+                str(payload.get("role", "VIEWER")).upper(),
+                bool(payload.get("enable_totp", False)),
+            )
+        m_uact = USER_ACTIVE_RE.match(path)
+        if method == "PUT" and m_uact:
+            return 200, service.set_user_active(user, int(m_uact.group(1)), bool(payload.get("active", True)))
+        m_rot = DEV_ROTATE_RE.match(path)
+        if method == "POST" and m_rot:
+            return 200, service.rotate_device_token(user, m_rot.group(1))
+        m_rev = DEV_REVOKE_RE.match(path)
+        if method == "POST" and m_rev:
+            return 200, service.revoke_device(user, m_rev.group(1))
+        if method == "GET" and path == "/api/v1/metrics":
+            return 200, service.get_metrics()
+        if method == "GET" and path == "/api/v1/export/trades.csv":
+            return 200, {"filename": "tickframe-trades.csv", "content_type": "text/csv", "csv": service.export_trades_csv()}
+        if method == "GET" and path == "/api/v1/export/audit.csv":
+            return 200, {"filename": "tickframe-audit.csv", "content_type": "text/csv", "csv": service.export_audit_csv()}
         raise ApiError(404, "NOT_FOUND", f"No route for {method} {path}")
     except ApiError as err:
         return err.status_code, {"error": err.code, "message": err.message}

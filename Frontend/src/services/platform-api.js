@@ -82,6 +82,27 @@ export const platformApi = {
       method: 'PUT',
       body: { broker_symbol, enabled },
     }),
+  toggleStrategy: (strategyId, enabled, opts) =>
+    apiRequest(`/api/v1/strategies/${strategyId}`, {
+      ...opts,
+      method: 'PUT',
+      body: { enabled },
+    }),
+  setupTotp: (opts) => apiRequest('/api/v1/auth/2fa/setup', { ...opts, method: 'POST' }),
+  enableTotp: (totp_code, opts) => apiRequest('/api/v1/auth/2fa/enable', { ...opts, method: 'POST', body: { totp_code } }),
+  disableTotp: (password, opts) => apiRequest('/api/v1/auth/2fa/disable', { ...opts, method: 'POST', body: { password } }),
+  changePassword: (current_password, new_password, opts) =>
+    apiRequest('/api/v1/auth/password', { ...opts, method: 'POST', body: { current_password, new_password } }),
+  listUsers: (opts) => apiRequest('/api/v1/users', opts),
+  createUser: (username, password, role = 'VIEWER', enable_totp = false, opts) =>
+    apiRequest('/api/v1/users', { ...opts, method: 'POST', body: { username, password, role, enable_totp } }),
+  setUserActive: (userId, active, opts) =>
+    apiRequest(`/api/v1/users/${userId}/active`, { ...opts, method: 'PUT', body: { active } }),
+  rotateDevice: (deviceId, opts) => apiRequest(`/api/v1/ea/devices/${encodeURIComponent(deviceId)}/rotate`, { ...opts, method: 'POST' }),
+  revokeDevice: (deviceId, opts) => apiRequest(`/api/v1/ea/devices/${encodeURIComponent(deviceId)}/revoke`, { ...opts, method: 'POST' }),
+  metrics: (opts) => apiRequest('/api/v1/metrics', opts),
+  exportTradesCsv: (opts) => apiRequest('/api/v1/export/trades.csv', opts),
+  exportAuditCsv: (opts) => apiRequest('/api/v1/export/audit.csv', opts),
 };
 
 export function formatMoneyCents(cents) {
