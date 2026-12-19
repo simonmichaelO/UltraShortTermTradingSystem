@@ -111,10 +111,12 @@ class TickframePlatformService:
             ).fetchone()
             if not user or not verify_password(user["password_hash"], password):
                 self._audit(conn, "USER", username.strip(), "LOGIN", "session", "DENIED", {"reason": "bad_credentials"})
+                conn.commit()
                 raise ApiError(401, "INVALID_CREDENTIALS", "Invalid username or password.")
             if user["totp_enabled"]:
                 if not totp_code or not verify_totp(user["totp_secret"], totp_code):
                     self._audit(conn, "USER", user["username"], "LOGIN", "session", "DENIED", {"reason": "bad_totp"})
+                    conn.commit()
                     raise ApiError(401, "TOTP_REQUIRED", "Valid 6-digit 2FA code required.")
             raw_token = generate_token(32)
             expires_at = now + self.session_ttl_seconds
@@ -171,6 +173,7 @@ class TickframePlatformService:
                 raise ApiError(400, "TOTP_NOT_INITIALIZED", "Run /api/v1/auth/2fa/setup first.")
             if not verify_totp(row["totp_secret"], code):
                 self._audit(conn, "USER", user["username"], "ENABLE_TOTP", user["username"], "DENIED")
+                conn.commit()
                 raise ApiError(400, "INVALID_TOTP", "Invalid 6-digit verification code.")
             conn.execute("UPDATE users SET totp_enabled = 1 WHERE user_id = ?", (user["user_id"],))
             self._audit(conn, "USER", user["username"], "ENABLE_TOTP", user["username"], "OK")
