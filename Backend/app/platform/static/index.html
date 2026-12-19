@@ -41,8 +41,11 @@ td{padding:8px;border-bottom:1px solid rgba(37,51,73,.55);font-variant-numeric:t
 <body>
 <div id="root"></div>
 <script>
+function readStoredTok(){ try{ return sessionStorage.getItem('tickframe_session_token') || ''; }catch{ return ''; } }
+function saveStoredTok(t){ try{ if(t) sessionStorage.setItem('tickframe_session_token', t); else sessionStorage.removeItem('tickframe_session_token'); }catch{} }
+
 const state = {
-  token: sessionStorage.getItem('tickframe_session_token') || '',
+  token: readStoredTok(),
   tab: 'overview',
   user: null,
   overview: null,
@@ -64,7 +67,10 @@ function esc(s){return String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&l
 
 async function api(path, opts={}){
   const headers={'Accept':'application/json'};
-  if(state.token && opts.noAuth!==true) headers['Authorization']='Bearer '+state.token;
+  if(state.token && opts.noAuth!==true){
+    headers['Authorization']='Bearer '+state.token;
+    headers['X-Tickframe-Session']=state.token;
+  }
   let body;
   if(opts.body!==undefined){headers['Content-Type']='application/json'; body=JSON.stringify(opts.body);}
   const r = await fetch(path,{method:opts.method||'GET',headers,body,cache:'no-store'});
@@ -86,7 +92,7 @@ async function refresh(){
     state.err='';
     render();
   }catch(e){
-    if(e.status===401){state.token=''; sessionStorage.removeItem('tickframe_session_token'); render(); return;}
+    if(e.status===401){state.token=''; saveStoredTok(''); state.err='Session expired or rejected. Please sign in again.'; render(); return;}
     state.err=e.message; render();
   }
 }
@@ -135,7 +141,7 @@ function render(){
       const fd = new FormData(ev.target);
       try{
         const res = await api('/api/v1/auth/login',{method:'POST',noAuth:true,body:{username:fd.get('u'),password:fd.get('p'),totp_code:fd.get('t')||undefined}});
-        state.token=res.token; sessionStorage.setItem('tickframe_session_token',res.token); state.err='';
+        state.token=res.token; saveStoredTok(res.token); state.err='';
         await refresh();
       }catch(e){state.err=e.message; render();}
     };
@@ -218,7 +224,7 @@ function render(){
     <div style="display:flex;gap:8px;align-items:center">
       <span>${esc(state.user?.username)} (${esc(state.user?.role)})</span>
       <button class="btn" onclick="refresh()">Refresh</button>
-      <button class="btn" onclick="api('/api/v1/auth/logout',{method:'POST'}).finally(()=>{state.token='';sessionStorage.removeItem('tickframe_session_token');render();})">Sign Out</button>
+      <button class="btn" onclick="api('/api/v1/auth/logout',{method:'POST'}).finally(()=>{state.token='';saveStoredTok('');render();})">Sign Out</button>
     </div>
   </div>
   <div class="wrap">

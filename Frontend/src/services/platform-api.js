@@ -27,7 +27,10 @@ export function setStoredToken(token) {
 export async function apiRequest(path, { method = 'GET', body, token, fetchImpl = fetch } = {}) {
   const headers = { Accept: 'application/json' };
   const authToken = token !== undefined ? token : getStoredToken();
-  if (authToken) headers.Authorization = `Bearer ${authToken}`;
+  if (authToken) {
+    headers.Authorization = `Bearer ${authToken}`;
+    headers['X-Tickframe-Session'] = authToken;
+  }
   let payload;
   if (body !== undefined) {
     headers['Content-Type'] = 'application/json';

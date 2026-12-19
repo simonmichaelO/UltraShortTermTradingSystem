@@ -23,9 +23,14 @@ DEV_REVOKE_RE = re.compile(r"^/api/v1/ea/devices/([^/]+)/revoke$")
 
 
 def _extract_bearer(headers: Any) -> str | None:
-    auth = headers.get("Authorization") or headers.get("authorization") or ""
-    if auth.startswith("Bearer "):
-        return auth[7:].strip()
+    if not headers:
+        return None
+    for k, v in headers.items():
+        lk = str(k).lower()
+        if lk == "authorization" and isinstance(v, str) and v.startswith("Bearer "):
+            return v[7:].strip()
+        if lk == "x-tickframe-session" and isinstance(v, str) and v.strip():
+            return v.strip()
     return None
 
 
@@ -205,7 +210,7 @@ def create_http_server(
             self.send_header("Content-Type", "application/json; charset=utf-8")
             self.send_header("Cache-Control", "no-store")
             self.send_header("Access-Control-Allow-Origin", "*")
-            self.send_header("Access-Control-Allow-Headers", "Authorization, Content-Type, X-Tickframe-Device-Id, X-Tickframe-Device-Token, X-Tickframe-Protocol, X-Tickframe-Message-Id")
+            self.send_header("Access-Control-Allow-Headers", "Authorization, Content-Type, X-Tickframe-Session, X-Tickframe-Device-Id, X-Tickframe-Device-Token, X-Tickframe-Protocol, X-Tickframe-Message-Id")
             self.send_header("Access-Control-Allow-Methods", "GET, POST, PUT, OPTIONS")
             self.send_header("Content-Length", str(len(raw)))
             self.end_headers()
@@ -214,7 +219,7 @@ def create_http_server(
         def do_OPTIONS(self) -> None:
             self.send_response(204)
             self.send_header("Access-Control-Allow-Origin", "*")
-            self.send_header("Access-Control-Allow-Headers", "Authorization, Content-Type, X-Tickframe-Device-Id, X-Tickframe-Device-Token, X-Tickframe-Protocol, X-Tickframe-Message-Id")
+            self.send_header("Access-Control-Allow-Headers", "Authorization, Content-Type, X-Tickframe-Session, X-Tickframe-Device-Id, X-Tickframe-Device-Token, X-Tickframe-Protocol, X-Tickframe-Message-Id")
             self.send_header("Access-Control-Allow-Methods", "GET, POST, PUT, OPTIONS")
             self.end_headers()
 
