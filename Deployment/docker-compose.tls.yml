@@ -1,0 +1,25 @@
+# TLS overlay for remote DEMO deployment:
+#   docker compose -f Deployment/docker-compose.yml -f Deployment/docker-compose.tls.yml up --build -d
+services:
+  caddy:
+    image: caddy:2.8-alpine
+    env_file:
+      - path: .env
+        required: false
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      backend:
+        condition: service_healthy
+      frontend:
+        condition: service_started
+    restart: unless-stopped
+
+volumes:
+  caddy_data:
+  caddy_config:

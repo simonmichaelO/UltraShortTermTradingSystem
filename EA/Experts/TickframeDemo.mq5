@@ -34,7 +34,7 @@ input string InpSym8                    = "BTCUSD";
 input string InpSym9                    = "ETHUSD";
 
 //--- Backend Communication Bridge Settings (Protocol v1; never commit real secrets)
-input string InpBridgeBaseUrl           = "http://127.0.0.1:8000";
+input string InpBridgeBaseUrl           = "http://127.0.0.1:8080";
 input string InpDeviceId                = "mt5-demo-ea-01";
 input string InpDeviceToken             = "";         // Supplied at runtime only; never stored in Git
 input long   InpMagicNumber             = 20261219;
@@ -43,9 +43,11 @@ input long   InpMagicNumber             = 20261219;
 bool   g_demo_verified      = false;
 bool   g_hedging_verified   = false;
 int    g_runtime_mode       = USTS_S2_RT_MODE_OFF;
+bool   g_emergency_latched  = false;
 bool   g_bridge_connected   = false;
 long   g_last_heartbeat_msc = 0;
 long   g_command_seq        = 0;
+long   g_last_deal_time     = 0;
 string g_symbols[10];
 long   g_daily_day_id       = 0;
 long   g_daily_start_cents  = 0;
@@ -288,11 +290,22 @@ void SendBridgeHeartbeat()
    PostBridgeJson("/api/v1/bridge/heartbeat", body, g_bridge.next_message_id - 1, resp);
   }
 
+int SymbolIndexOf(const string sym)
+  {
+   for(int k = 0; k < 10; k++) if(g_symbols[k] == sym) return(k);
+   return(0);
+  }
+
 void SendBridgeTelemetry()
   {
-   long now_ms = (long)GetTickCount64();
    if(!g_bridge.connected) return;
    long mid = UstsS2BridgeNextMessageId(g_bridge);
+   long eq = EquityCentsNow();
+   long bal = (long)MathFloor(AccountInfoDouble(ACCOUNT_BALANCE) * 100.0);
+   long margin = (long)MathFloor(AccountInfoDouble(ACCOUNT_MARGIN) * 100.0);
+   int dd_bps = (g_daily_peak_cents > 0 && eq < g_daily_peak_cents)
+                ? UstsS2DsRatioBps(g_daily_peak_cents - eq, g_daily_peak_cents) : 0;
+
    string syms = "[";
    for(int i = 0; i < 10; i++)
      {
@@ -308,11 +321,102 @@ void SendBridgeTelemetry()
               + ",\"session_open\":" + (tradable ? "true" : "false") + "}";
      }
    syms += "]";
+
+   // Serialize all open positions (EA and manual explicitly separated)
+   string pos_json = "[";
+   int total_pos = PositionsTotal();
+   int added_pos = 0;
+   for(int i = 0; i < total_pos; i++)
+     {
+      ulong ticket = PositionGetTicket(i);
+      if(ticket == 0 || !PositionSelectByTicket(ticket)) continue;
+      string sym = PositionGetString(POSITION_SYMBOL);
+      int idx = SymbolIndexOf(sym);
+      long ptype = PositionGetInteger(POSITION_TYPE);
+      string side = (ptype == POSITION_TYPE_BUY ? "BUY" : "SELL");
+      bool is_man = (PositionGetInteger(POSITION_MAGIC) != InpMagicNumber);
+      double vol = PositionGetDouble(POSITION_VOLUME);
+      double op  = PositionGetDouble(POSITION_PRICE_OPEN);
+      double cp  = PositionGetDouble(POSITION_PRICE_CURRENT);
+      double sl  = PositionGetDouble(POSITION_SL);
+      double tp  = PositionGetDouble(POSITION_TP);
+      long pnl_c = (long)MathRound((PositionGetDouble(POSITION_PROFIT) + PositionGetDouble(POSITION_SWAP)) * 100.0);
+      long ot    = PositionGetInteger(POSITION_TIME);
+      if(added_pos > 0) pos_json += ",";
+      pos_json += "{\"ticket\":" + IntegerToString((long)ticket)
+                  + ",\"instrument_index\":" + IntegerToString(idx)
+                  + ",\"symbol\":\"" + sym + "\",\"direction\":\"" + side + "\""
+                  + ",\"is_manual\":" + (is_man ? "true" : "false")
+                  + ",\"volume_lots\":" + DoubleToString(vol, 2)
+                  + ",\"entry_price\":" + DoubleToString(op, 5)
+                  + ",\"current_price\":" + DoubleToString(cp, 5)
+                  + ",\"sl_price\":" + DoubleToString(sl, 5)
+                  + ",\"tp_price\":" + DoubleToString(tp, 5)
+                  + ",\"unrealized_pnl_cents\":" + IntegerToString(pnl_c)
+                  + ",\"strategy_name\":\"" + (is_man ? "Manual Position" : "Tickframe EA") + "\""
+                  + ",\"opened_at\":" + IntegerToString(ot) + "}";
+      added_pos++;
+     }
+   pos_json += "]";
+
+   // Serialize newly closed deals since last sync
+   string closed_json = "[";
+   datetime now_t = TimeCurrent();
+   if(g_last_deal_time == 0) g_last_deal_time = (long)now_t - 3600;
+   if(HistorySelect((datetime)g_last_deal_time, now_t))
+     {
+      int dtotal = HistoryDealsTotal();
+      int added_deals = 0;
+      long max_dt = g_last_deal_time;
+      for(int i = 0; i < dtotal && added_deals < 20; i++)
+        {
+         ulong dticket = HistoryDealGetTicket(i);
+         if(dticket == 0) continue;
+         long entry = HistoryDealGetInteger(dticket, DEAL_ENTRY);
+         if(entry != DEAL_ENTRY_OUT && entry != DEAL_ENTRY_INOUT) continue;
+         long dtime = HistoryDealGetInteger(dticket, DEAL_TIME);
+         if(dtime <= g_last_deal_time) continue;
+         if(dtime > max_dt) max_dt = dtime;
+         string dsym = HistoryDealGetString(dticket, DEAL_SYMBOL);
+         long dtype = HistoryDealGetInteger(dticket, DEAL_TYPE);
+         string dside = (dtype == DEAL_TYPE_BUY ? "SELL" : "BUY");
+         bool is_man = (HistoryDealGetInteger(dticket, DEAL_MAGIC) != InpMagicNumber);
+         double dvol = HistoryDealGetDouble(dticket, DEAL_VOLUME);
+         double dprc = HistoryDealGetDouble(dticket, DEAL_PRICE);
+         long dpnl = (long)MathRound((HistoryDealGetDouble(dticket, DEAL_PROFIT) + HistoryDealGetDouble(dticket, DEAL_SWAP)) * 100.0);
+         long dfee = (long)MathRound(MathAbs(HistoryDealGetDouble(dticket, DEAL_COMMISSION)) * 100.0);
+         if(added_deals > 0) closed_json += ",";
+         closed_json += "{\"ticket\":" + IntegerToString((long)dticket)
+                        + ",\"instrument_index\":" + IntegerToString(SymbolIndexOf(dsym))
+                        + ",\"symbol\":\"" + dsym + "\",\"direction\":\"" + dside + "\""
+                        + ",\"is_manual\":" + (is_man ? "true" : "false")
+                        + ",\"volume_lots\":" + DoubleToString(dvol, 2)
+                        + ",\"entry_price\":" + DoubleToString(dprc, 5)
+                        + ",\"exit_price\":" + DoubleToString(dprc, 5)
+                        + ",\"realized_pnl_cents\":" + IntegerToString(dpnl)
+                        + ",\"fees_cents\":" + IntegerToString(dfee)
+                        + ",\"strategy_name\":\"" + (is_man ? "Manual Position" : "Tickframe EA") + "\""
+                        + ",\"exit_reason\":\"MT5_DEMO_DEAL\""
+                        + ",\"opened_at\":" + IntegerToString(dtime)
+                        + ",\"closed_at\":" + IntegerToString(dtime) + "}";
+         added_deals++;
+        }
+      g_last_deal_time = max_dt;
+     }
+   closed_json += "]";
+
    string body = "{\"protocol_version\":1,\"message_id\":" + IntegerToString(mid)
                  + ",\"device_id\":\"" + InpDeviceId + "\",\"source\":\"MT5_DEMO\""
+                 + ",\"balance_cents\":" + IntegerToString(bal)
+                 + ",\"equity_cents\":" + IntegerToString(eq)
+                 + ",\"margin_cents\":" + IntegerToString(margin)
+                 + ",\"daily_dd_bps\":" + IntegerToString(dd_bps)
+                 + ",\"overall_dd_bps\":" + IntegerToString(g_overall_dd.drawdown_bps)
                  + ",\"selected_instrument\":" + IntegerToString(g_selected_inst)
                  + ",\"runtime_mode\":" + IntegerToString(g_runtime_mode)
-                 + ",\"overall_shutdown\":false,\"symbols\":" + syms + "}";
+                 + ",\"overall_shutdown\":false,\"symbols\":" + syms
+                 + ",\"positions\":" + pos_json
+                 + ",\"closed_trades\":" + closed_json + "}";
    string resp = "";
    PostBridgeJson("/api/v1/bridge/telemetry", body, mid, resp);
   }
@@ -326,35 +430,49 @@ void PollBridgeCommands()
                  + ",\"device_id\":\"" + InpDeviceId + "\"}";
    string resp = "";
    if(!PostBridgeJson("/api/v1/bridge/commands/poll", body, mid, resp)) return;
-   // Simple safe parser for Protocol v1 command response lines: CMD|id|kind|arg_int
-   int pos = StringFind(resp, "CMD|");
-   if(pos < 0) return;
-   string sub = StringSubstr(resp, pos);
-   string parts[];
-   if(StringSplit(sub, '|', parts) < 4) return;
-   UstsS2BridgeCommandWire cw;
-   UstsS2InitBridgeCommandWire(cw);
-   cw.valid = true; cw.protocol_version = 1;
-   cw.command_id = StringToInteger(parts[1]);
-   cw.kind       = (int)StringToInteger(parts[2]);
-   cw.arg_int    = (int)StringToInteger(parts[3]);
-   int rc = UstsS2BridgeValidateCommand(g_bridge, cw);
-   int ack_status = USTS_S2_BRIDGE_ACK_REJECTED;
-   if(rc == USTS_S2_CMD_OK)
+   // Extract "wire":"..." section and process each CMD|id|kind|arg_int line safely
+   int wpos = StringFind(resp, "\"wire\"");
+   if(wpos < 0) return;
+   int cpos = StringFind(resp, "CMD|", wpos);
+   while(cpos >= 0)
      {
-      if(cw.kind == USTS_S2_CMD_SET_OFF) { g_runtime_mode = USTS_S2_RT_MODE_OFF; ack_status = USTS_S2_BRIDGE_ACK_CONFIRMED; }
-      else if(cw.kind == USTS_S2_CMD_SET_MONITOR) { g_runtime_mode = USTS_S2_RT_MODE_MONITOR; ack_status = USTS_S2_BRIDGE_ACK_CONFIRMED; }
-      else if(cw.kind == USTS_S2_CMD_SET_ADVISORY) { g_runtime_mode = USTS_S2_RT_MODE_PAPER_SIM; ack_status = USTS_S2_BRIDGE_ACK_CONFIRMED; }
-      else if(cw.kind == USTS_S2_CMD_EMERGENCY_STOP) { g_runtime_mode = USTS_S2_RT_MODE_OFF; ack_status = USTS_S2_BRIDGE_ACK_CONFIRMED; }
-      else if(cw.kind == USTS_S2_CMD_SET_INSTRUMENT && cw.arg_int >= 0 && cw.arg_int < 10)
-        { g_selected_inst = cw.arg_int; ack_status = USTS_S2_BRIDGE_ACK_CONFIRMED; }
-     }
-   string ack_json = "";
-   if(UstsS2BuildBridgeAckJson(g_bridge, cw.command_id, ack_status, g_runtime_mode, rc, now_ms, ack_json))
-     {
-      string ack_resp = "";
-      PostBridgeJson("/api/v1/bridge/commands/" + IntegerToString(cw.command_id) + "/ack",
-                     ack_json, g_bridge.next_message_id - 1, ack_resp);
+      int end_q = StringFind(resp, "\"", cpos);
+      int end_n = StringFind(resp, "\\n", cpos);
+      int stop_at = end_q;
+      if(end_n >= 0 && (stop_at < 0 || end_n < stop_at)) stop_at = end_n;
+      string cmd_line = (stop_at > cpos ? StringSubstr(resp, cpos, stop_at - cpos) : StringSubstr(resp, cpos));
+      string parts[];
+      if(StringSplit(cmd_line, '|', parts) >= 4)
+        {
+         UstsS2BridgeCommandWire cw;
+         UstsS2InitBridgeCommandWire(cw);
+         cw.valid = true; cw.protocol_version = 1;
+         cw.command_id = StringToInteger(parts[1]);
+         cw.kind       = (int)StringToInteger(parts[2]);
+         cw.arg_int    = (int)StringToInteger(parts[3]);
+         int rc = UstsS2BridgeValidateCommand(g_bridge, cw);
+         int ack_status = USTS_S2_BRIDGE_ACK_REJECTED;
+         if(rc == USTS_S2_CMD_OK)
+           {
+            if(cw.kind == 1) { g_runtime_mode = USTS_S2_RT_MODE_OFF; ack_status = USTS_S2_BRIDGE_ACK_CONFIRMED; }
+            else if(cw.kind == 2) { g_runtime_mode = USTS_S2_RT_MODE_MONITOR; ack_status = USTS_S2_BRIDGE_ACK_CONFIRMED; }
+            else if(cw.kind == 3) { g_runtime_mode = USTS_S2_RT_MODE_PAPER_SIM; ack_status = USTS_S2_BRIDGE_ACK_CONFIRMED; }
+            else if(cw.kind == 6 && cw.arg_int >= 0 && cw.arg_int < 10)
+              { g_selected_inst = cw.arg_int; ack_status = USTS_S2_BRIDGE_ACK_CONFIRMED; }
+            else if(cw.kind == 7) { g_emergency_latched = true; g_runtime_mode = USTS_S2_RT_MODE_OFF; ack_status = USTS_S2_BRIDGE_ACK_CONFIRMED; }
+            else if(cw.kind == 8) { g_emergency_latched = false; g_runtime_mode = USTS_S2_RT_MODE_PAPER_SIM; ack_status = USTS_S2_BRIDGE_ACK_CONFIRMED; }
+            else if(cw.kind == 9 && !g_emergency_latched && g_demo_verified)
+              { g_runtime_mode = USTS_S2_RT_MODE_DEMO_CONTROLLED; ack_status = USTS_S2_BRIDGE_ACK_CONFIRMED; }
+           }
+         string ack_json = "";
+         if(UstsS2BuildBridgeAckJson(g_bridge, cw.command_id, ack_status, g_runtime_mode, rc, now_ms, ack_json))
+           {
+            string ack_resp = "";
+            PostBridgeJson("/api/v1/bridge/commands/" + IntegerToString(cw.command_id) + "/ack",
+                           ack_json, g_bridge.next_message_id - 1, ack_resp);
+           }
+        }
+      cpos = (stop_at >= 0 ? StringFind(resp, "CMD|", stop_at + 1) : -1);
      }
   }
 

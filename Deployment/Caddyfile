@@ -1,0 +1,22 @@
+# Tickframe Remote HTTPS/TLS Reverse Proxy (Caddy 2)
+# Set TICKFRAME_DOMAIN in Deployment/.env (e.g. demo.tickframe.example.com)
+# Never expose unencrypted HTTP over public networks.
+
+{$TICKFRAME_DOMAIN:localhost} {
+    encode zstd gzip
+
+    header {
+        Strict-Transport-Security "max-age=31536000; includeSubDomains"
+        X-Content-Type-Options "nosniff"
+        X-Frame-Options "DENY"
+        Referrer-Policy "no-referrer"
+    }
+
+    handle /api/* {
+        reverse_proxy backend:8080
+    }
+
+    handle {
+        reverse_proxy frontend:80
+    }
+}

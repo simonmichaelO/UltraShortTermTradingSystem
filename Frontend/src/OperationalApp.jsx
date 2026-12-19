@@ -4,6 +4,8 @@ import {
   AlertTriangle,
   Bell,
   Cpu,
+  Download,
+  KeyRound,
   LayoutDashboard,
   Lock,
   LogOut,
@@ -27,6 +29,7 @@ const TABS = [
   { id: 'risk', label: 'Risk Dashboard', icon: ShieldAlert },
   { id: 'ea', label: 'EA & Alerts', icon: Cpu },
   { id: 'controls', label: 'Controls & Audit', icon: Sliders },
+  { id: 'security', label: 'Security & Users', icon: KeyRound },
 ];
 
 function Gauge({ label, valueBps, limitBps, color = '#38bdf8', subtitle }) {
@@ -66,17 +69,23 @@ export default function OperationalApp() {
   const [alerts, setAlerts] = useState([]);
   const [commands, setCommands] = useState({ commands: [], acks: [] });
   const [auditEvents, setAuditEvents] = useState([]);
+  const [metrics, setMetrics] = useState(null);
+  const [usersList, setUsersList] = useState([]);
 
-  // Confirmation modal for EMERGENCY_STOP & mode transitions
+  // Confirmation modal for EMERGENCY_STOP & security forms
   const [pendingAction, setPendingAction] = useState(null);
   const [confirmWord, setConfirmWord] = useState('');
   const [newDeviceForm, setNewDeviceForm] = useState({ device_id: '', label: '', environment: 'DEMO' });
   const [createdDeviceToken, setCreatedDeviceToken] = useState(null);
+  const [totpSetup, setTotpSetup] = useState(null);
+  const [totpVerifyCode, setTotpVerifyCode] = useState('');
+  const [pwForm, setPwForm] = useState({ current_password: '', new_password: '' });
+  const [newUserForm, setNewUserForm] = useState({ username: '', password: '', role: 'OPERATOR' });
 
   const loadAll = useCallback(async () => {
     if (!token) return;
     try {
-      const [meRes, ov, tr, st, rk, eas, al, cmds, aud] = await Promise.all([
+      const [meRes, ov, tr, st, rk, eas, al, cmds, aud, met] = await Promise.all([
         platformApi.me({ token }),
         platformApi.overview({ token }),
         platformApi.trading({ token }),
@@ -86,6 +95,7 @@ export default function OperationalApp() {
         platformApi.alerts({ token }),
         platformApi.commands({ token }),
         platformApi.audit({ token }),
+        platformApi.metrics({ token }),
       ]);
       setUser(meRes.user);
       setOverview(ov);
@@ -96,6 +106,11 @@ export default function OperationalApp() {
       setAlerts(al.alerts || []);
       setCommands(cmds);
       setAuditEvents(aud.audit_events || []);
+      setMetrics(met);
+      if (meRes.user?.role === 'OWNER') {
+        const uRes = await platformApi.listUsers({ token }).catch(() => ({ users: [] }));
+        setUsersList(uRes.users || []);
+      }
       setErrorMsg('');
     } catch (err) {
       if (err.status === 401) {
@@ -165,6 +180,21 @@ export default function OperationalApp() {
       await loadAll();
     } catch (err) {
       setErrorMsg(err.message || 'Command failed.');
+    }
+  }
+
+  async function handleExportCsv(kind) {
+    try {
+      const res = kind === 'trades'
+        ? await platformApi.exportTradesCsv({ token })
+        : await platformApi.exportAuditCsv({ token });
+      const blob = new Blob([res.csv], { type: 'text/csv;charset=utf-8' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = res.filename || `tickframe-${kind}.csv`;
+      a.click();
+    } catch (err) {
+      setErrorMsg(err.message || 'CSV export failed.');
     }
   }
 
@@ -391,7 +421,12 @@ export default function OperationalApp() {
             <div>
               <div className="tf-header">
                 <h2>Trading Activity</h2>
-                <span className={`tf-pill ${isSimulated ? 'sim' : 'info'}`}>{overview?.source_tag || 'DEMO'}</span>
+                <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+                  <button className="tf-btn" onClick={() => handleExportCsv('trades')}>
+                    <Download size={13} /> Export Trades CSV
+                  </button>
+                  <span className={`tf-pill ${isSimulated ? 'sim' : 'info'}`}>{overview?.source_tag || 'DEMO'}</span>
+                </div>
               </div>
               <div className="tf-card">
                 <h3>Open Positions ({trading.positions.length}) — EA & Manual Separated</h3>
@@ -494,7 +529,16 @@ export default function OperationalApp() {
                   <div className="tf-card" key={st.id}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
                       <strong>{st.name}</strong>
-                      <span className={`tf-pill ${st.status === 'QUALIFIED' ? 'good' : 'info'}`}>{st.status || 'IDLE'}</span>
+                      <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
+                        <span className={`tf-pill ${st.status === 'QUALIFIED' ? 'good' : 'info'}`}>{st.status || 'IDLE'}</span>
+                        <button
+                          className="tf-btn"
+                          disabled={!canCommand}
+                          onClick={() => platformApi.toggleStrategy(st.id, !st.enabled, { token }).then(loadAll)}
+                        >
+                          {st.enabled ? 'Disable' : 'Enable'}
+                        </button>
+                      </div>
                     </div>
                     <div className="tf-kpi-sub" style={{ marginBottom: 8 }}>
                       Regime Fit: {(st.regime_fit || []).join(', ')}
@@ -590,7 +634,7 @@ export default function OperationalApp() {
                 <div className="tf-table-wrap">
                   <table className="tf-table">
                     <thead>
-                      <tr><th>Device ID</th><th>Label</th><th>Env</th><th>Status</th><th>Mode</th><th>Selected Inst</th><th>Last Error</th></tr>
+                      <tr><th>Device ID</th><th>Label</th><th>Env</th><th>Status</th><th>Mode</th><th>Selected Inst</th><th>Last Error</th><th>Actions</th></tr>
                     </thead>
                     <tbody>
                       {eaInstances.map((inst) => (
@@ -606,6 +650,24 @@ export default function OperationalApp() {
                           <td>{inst.runtime_mode_name}</td>
                           <td>{inst.selected_instrument}</td>
                           <td style={{ color: 'var(--muted)' }}>{inst.last_error || '—'}</td>
+                          <td style={{ display: 'flex', gap: 6 }}>
+                            {user?.role === 'OWNER' && (
+                              <>
+                                <button
+                                  className="tf-btn"
+                                  onClick={() => platformApi.rotateDevice(inst.device_id, { token }).then((r) => { setCreatedDeviceToken(r); loadAll(); })}
+                                >
+                                  Rotate Token
+                                </button>
+                                <button
+                                  className="tf-btn danger"
+                                  onClick={() => platformApi.revokeDevice(inst.device_id, { token }).then(loadAll)}
+                                >
+                                  Revoke
+                                </button>
+                              </>
+                            )}
+                          </td>
                         </tr>
                       ))}
                     </tbody>
@@ -729,7 +791,12 @@ export default function OperationalApp() {
               </div>
 
               <div className="tf-card">
-                <h3>Immutable Audit Trail ({auditEvents.length})</h3>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
+                  <h3 style={{ margin: 0 }}>Immutable Audit Trail ({auditEvents.length})</h3>
+                  <button className="tf-btn" onClick={() => handleExportCsv('audit')}>
+                    <Download size={13} /> Export Audit CSV
+                  </button>
+                </div>
                 <div className="tf-table-wrap">
                   <table className="tf-table">
                     <thead><tr><th>Actor</th><th>Action</th><th>Target</th><th>Outcome</th></tr></thead>
@@ -746,6 +813,119 @@ export default function OperationalApp() {
                   </table>
                 </div>
               </div>
+            </div>
+          )}
+
+          {tab === 'security' && (
+            <div>
+              <div className="tf-header">
+                <h2>Security, 2FA & System Metrics</h2>
+                <span className="tf-pill good">Argon2id · RFC 6238 TOTP · RBAC</span>
+              </div>
+              <div className="tf-grid-2">
+                <div className="tf-card">
+                  <h3>Two-Factor Authentication (TOTP 2FA)</h3>
+                  <p className="tf-kpi-sub">Status: <strong>{user?.totp_enabled ? 'ENABLED' : 'NOT ENABLED'}</strong></p>
+                  {!user?.totp_enabled ? (
+                    <div>
+                      <button
+                        className="tf-btn primary"
+                        onClick={() => platformApi.setupTotp({ token }).then(setTotpSetup).catch((e) => setErrorMsg(e.message))}
+                      >
+                        Initialize TOTP Secret
+                      </button>
+                      {totpSetup && (
+                        <div style={{ marginTop: 12 }}>
+                          <div className="tf-kpi-sub">Secret: <code>{totpSetup.totp_secret}</code></div>
+                          <div className="tf-kpi-sub" style={{ wordBreak: 'break-all' }}>URI: <code>{totpSetup.otpauth_uri}</code></div>
+                          <div style={{ display: 'flex', gap: 8, marginTop: 8 }}>
+                            <input className="tf-input" placeholder="Enter 6-digit code" value={totpVerifyCode} onChange={(e) => setTotpVerifyCode(e.target.value)} />
+                            <button
+                              className="tf-btn primary"
+                              onClick={() => platformApi.enableTotp(totpVerifyCode, { token }).then(() => { setTotpSetup(null); setTotpVerifyCode(''); setStatusMsg('2FA enabled.'); loadAll(); }).catch((e) => setErrorMsg(e.message))}
+                            >
+                              Verify & Enable
+                            </button>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  ) : (
+                    <p className="tf-kpi-sub">2FA is active on your account.</p>
+                  )}
+                </div>
+
+                <div className="tf-card">
+                  <h3>Change Password (Revokes Active Sessions)</h3>
+                  <form
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      platformApi.changePassword(pwForm.current_password, pwForm.new_password, { token })
+                        .then(() => { setPwForm({ current_password: '', new_password: '' }); setStoredToken(''); setToken(''); })
+                        .catch((err) => setErrorMsg(err.message));
+                    }}
+                  >
+                    <input className="tf-input" type="password" placeholder="Current password" value={pwForm.current_password} onChange={(e) => setPwForm({ ...pwForm, current_password: e.target.value })} required style={{ marginBottom: 8 }} />
+                    <input className="tf-input" type="password" placeholder="New password (min 10 chars)" value={pwForm.new_password} onChange={(e) => setPwForm({ ...pwForm, new_password: e.target.value })} required style={{ marginBottom: 10 }} />
+                    <button className="tf-btn warn" type="submit">Rotate Password</button>
+                  </form>
+                </div>
+              </div>
+
+              {user?.role === 'OWNER' && (
+                <div className="tf-card">
+                  <h3>Operator & Viewer Accounts ({usersList.length})</h3>
+                  <form
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      platformApi.createUser(newUserForm.username, newUserForm.password, newUserForm.role, false, { token })
+                        .then(() => { setNewUserForm({ username: '', password: '', role: 'OPERATOR' }); setStatusMsg('User created.'); loadAll(); })
+                        .catch((err) => setErrorMsg(err.message));
+                    }}
+                    style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 14 }}
+                  >
+                    <input className="tf-input" style={{ flex: 1, minWidth: 140 }} placeholder="Username" value={newUserForm.username} onChange={(e) => setNewUserForm({ ...newUserForm, username: e.target.value })} required />
+                    <input className="tf-input" style={{ flex: 1, minWidth: 160 }} type="password" placeholder="Password (10+ chars)" value={newUserForm.password} onChange={(e) => setNewUserForm({ ...newUserForm, password: e.target.value })} required />
+                    <select className="tf-input" style={{ width: 140 }} value={newUserForm.role} onChange={(e) => setNewUserForm({ ...newUserForm, role: e.target.value })}>
+                      <option value="OPERATOR">OPERATOR</option>
+                      <option value="VIEWER">VIEWER</option>
+                      <option value="OWNER">OWNER</option>
+                    </select>
+                    <button className="tf-btn primary" type="submit">Create User</button>
+                  </form>
+                  <div className="tf-table-wrap">
+                    <table className="tf-table">
+                      <thead><tr><th>Username</th><th>Role</th><th>2FA</th><th>Status</th><th>Action</th></tr></thead>
+                      <tbody>
+                        {usersList.map((u) => (
+                          <tr key={u.user_id}>
+                            <td><strong>{u.username}</strong></td>
+                            <td>{u.role}</td>
+                            <td>{u.totp_enabled ? 'ON' : 'OFF'}</td>
+                            <td><span className={`tf-pill ${u.active ? 'good' : 'danger'}`}>{u.active ? 'ACTIVE' : 'DISABLED'}</span></td>
+                            <td>
+                              {u.user_id !== user.user_id && (
+                                <button className="tf-btn" onClick={() => platformApi.setUserActive(u.user_id, !u.active, { token }).then(loadAll)}>
+                                  {u.active ? 'Deactivate' : 'Reactivate'}
+                                </button>
+                              )}
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              )}
+
+              {metrics && (
+                <div className="tf-card">
+                  <h3>Live Backend Metrics</h3>
+                  <div className="tf-kpi-sub">
+                    Connected EAs: <strong>{metrics.connected_eas}/{metrics.total_eas}</strong> · Telemetry Rows: <strong>{metrics.telemetry_records}</strong> · Pending/Confirmed Commands: <strong>{metrics.pending_commands}/{metrics.confirmed_commands}</strong> · Closed Trades: <strong>{metrics.closed_trades}</strong> · Live Locked: <strong>{String(metrics.live_trading_locked)}</strong>
+                  </div>
+                </div>
+              )}
             </div>
           )}
         </main>
