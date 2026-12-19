@@ -2,7 +2,7 @@
 #property version   "1.0.0"
 #property description "Tickframe Operational Demo-Only EA -- DEMO accounts only; hard-blocks real accounts."
 
-#include <USTS\Integration\UstsOperationalRuntime.mqh>
+#include <USTS\Integration\UstsBridgeProtocol.mqh>
 
 //--- Authoritative Demo-Only Safety & Mode Controls
 input bool   InpRequireHedging          = true;       // Require Retail Hedging account mode
@@ -56,6 +56,8 @@ UstsS2PmConfig           g_pm_cfg;
 UstsS2DynamicSizerConfig g_sizer_cfg;
 UstsS2OverallDdState     g_overall_dd;
 UstsS2AlertQueue         g_alerts;
+UstsS2BridgeClientState  g_bridge;
+int                      g_selected_inst = 0;
 
 string ResolveBrokerSymbol(const string base_name)
   {
@@ -240,15 +242,17 @@ void RunLocalPositionProtection()
      }
   }
 
-bool PostBridgeJson(const string path, const string payload, string &response_out)
+bool PostBridgeJson(const string path, const string payload, const long msg_id, string &response_out)
   {
    response_out = "";
    if(StringLen(InpBridgeBaseUrl) < 8 || StringLen(InpDeviceToken) < 8) return(false);
+   long now_ms = (long)GetTickCount64();
    string url = InpBridgeBaseUrl + path;
    string headers = "Content-Type: application/json\r\n"
                     "X-Tickframe-Device-Id: " + InpDeviceId + "\r\n"
                     "X-Tickframe-Device-Token: " + InpDeviceToken + "\r\n"
-                    "X-Tickframe-Protocol: 1\r\n";
+                    "X-Tickframe-Protocol: 1\r\n"
+                    "X-Tickframe-Message-Id: " + IntegerToString(msg_id) + "\r\n";
    uchar post[], result[];
    string res_headers = "";
    StringToCharArray(payload, post, 0, WHOLE_ARRAY, CP_UTF8);
@@ -257,33 +261,101 @@ bool PostBridgeJson(const string path, const string payload, string &response_ou
    if(status >= 200 && status < 300)
      {
       response_out = CharArrayToString(result, 0, WHOLE_ARRAY, CP_UTF8);
+      UstsS2BridgeRecordSuccess(g_bridge, now_ms);
       g_bridge_connected = true;
-      g_last_heartbeat_msc = (long)GetTickCount64();
+      g_last_heartbeat_msc = now_ms;
       return(true);
      }
-   g_bridge_connected = false;
+   UstsS2BridgeRecordFailure(g_bridge, now_ms);
+   g_bridge_connected = UstsS2BridgeIsHealthy(g_bridge, now_ms);
    return(false);
   }
 
 void SendBridgeHeartbeat()
   {
+   long now_ms = (long)GetTickCount64();
+   if(!UstsS2BridgeShouldAttempt(g_bridge, now_ms)) return;
    long eq = EquityCentsNow();
    long bal = (long)MathFloor(AccountInfoDouble(ACCOUNT_BALANCE) * 100.0);
    long margin = (long)MathFloor(AccountInfoDouble(ACCOUNT_MARGIN) * 100.0);
-   string body = "{\"protocol_version\":1,\"device_id\":\"" + InpDeviceId + "\","
-                 "\"account_mode\":\"DEMO\",\"hedging\":" + (g_hedging_verified ? "true" : "false") + ","
-                 "\"runtime_mode\":" + IntegerToString(g_runtime_mode) + ","
-                 "\"selected_instrument\":" + IntegerToString(InpSelectedEntryInstrument) + ","
-                 "\"balance_cents\":" + IntegerToString(bal) + ","
-                 "\"equity_cents\":" + IntegerToString(eq) + ","
-                 "\"margin_cents\":" + IntegerToString(margin) + ","
-                 "\"daily_peak_cents\":" + IntegerToString(g_daily_peak_cents) + ","
-                 "\"daily_dd_latched\":" + (g_daily_dd_latched ? "true" : "false") + ","
-                 "\"overall_dd_bps\":" + IntegerToString(g_overall_dd.drawdown_bps) + ","
-                 "\"overall_shutdown\":false,"
-                 "\"open_positions\":" + IntegerToString(PositionsTotal()) + "}";
+   string body = "";
+   if(!UstsS2BuildBridgeHeartbeatJson(g_bridge, g_hedging_verified, g_runtime_mode,
+                                      g_selected_inst, bal, eq, margin,
+                                      g_daily_peak_cents, g_daily_dd_latched,
+                                      g_overall_dd.drawdown_bps, PositionsTotal(), now_ms, body))
+      return;
    string resp = "";
-   PostBridgeJson("/api/v1/bridge/heartbeat", body, resp);
+   PostBridgeJson("/api/v1/bridge/heartbeat", body, g_bridge.next_message_id - 1, resp);
+  }
+
+void SendBridgeTelemetry()
+  {
+   long now_ms = (long)GetTickCount64();
+   if(!g_bridge.connected) return;
+   long mid = UstsS2BridgeNextMessageId(g_bridge);
+   string syms = "[";
+   for(int i = 0; i < 10; i++)
+     {
+      long sp = SymbolInfoInteger(g_symbols[i], SYMBOL_SPREAD);
+      double bid = SymbolInfoDouble(g_symbols[i], SYMBOL_BID);
+      double ask = SymbolInfoDouble(g_symbols[i], SYMBOL_ASK);
+      bool tradable = (SymbolInfoInteger(g_symbols[i], SYMBOL_TRADE_MODE) != SYMBOL_TRADE_MODE_DISABLED);
+      if(i > 0) syms += ",";
+      syms += "{\"index\":" + IntegerToString(i) + ",\"symbol\":\"" + g_symbols[i]
+              + "\",\"spread_points\":" + IntegerToString(sp)
+              + ",\"bid\":" + DoubleToString(bid, 5)
+              + ",\"ask\":" + DoubleToString(ask, 5)
+              + ",\"session_open\":" + (tradable ? "true" : "false") + "}";
+     }
+   syms += "]";
+   string body = "{\"protocol_version\":1,\"message_id\":" + IntegerToString(mid)
+                 + ",\"device_id\":\"" + InpDeviceId + "\",\"source\":\"MT5_DEMO\""
+                 + ",\"selected_instrument\":" + IntegerToString(g_selected_inst)
+                 + ",\"runtime_mode\":" + IntegerToString(g_runtime_mode)
+                 + ",\"overall_shutdown\":false,\"symbols\":" + syms + "}";
+   string resp = "";
+   PostBridgeJson("/api/v1/bridge/telemetry", body, mid, resp);
+  }
+
+void PollBridgeCommands()
+  {
+   long now_ms = (long)GetTickCount64();
+   if(!g_bridge.connected) return;
+   long mid = UstsS2BridgeNextMessageId(g_bridge);
+   string body = "{\"protocol_version\":1,\"message_id\":" + IntegerToString(mid)
+                 + ",\"device_id\":\"" + InpDeviceId + "\"}";
+   string resp = "";
+   if(!PostBridgeJson("/api/v1/bridge/commands/poll", body, mid, resp)) return;
+   // Simple safe parser for Protocol v1 command response lines: CMD|id|kind|arg_int
+   int pos = StringFind(resp, "CMD|");
+   if(pos < 0) return;
+   string sub = StringSubstr(resp, pos);
+   string parts[];
+   if(StringSplit(sub, '|', parts) < 4) return;
+   UstsS2BridgeCommandWire cw;
+   UstsS2InitBridgeCommandWire(cw);
+   cw.valid = true; cw.protocol_version = 1;
+   cw.command_id = StringToInteger(parts[1]);
+   cw.kind       = (int)StringToInteger(parts[2]);
+   cw.arg_int    = (int)StringToInteger(parts[3]);
+   int rc = UstsS2BridgeValidateCommand(g_bridge, cw);
+   int ack_status = USTS_S2_BRIDGE_ACK_REJECTED;
+   if(rc == USTS_S2_CMD_OK)
+     {
+      if(cw.kind == USTS_S2_CMD_SET_OFF) { g_runtime_mode = USTS_S2_RT_MODE_OFF; ack_status = USTS_S2_BRIDGE_ACK_CONFIRMED; }
+      else if(cw.kind == USTS_S2_CMD_SET_MONITOR) { g_runtime_mode = USTS_S2_RT_MODE_MONITOR; ack_status = USTS_S2_BRIDGE_ACK_CONFIRMED; }
+      else if(cw.kind == USTS_S2_CMD_SET_ADVISORY) { g_runtime_mode = USTS_S2_RT_MODE_PAPER_SIM; ack_status = USTS_S2_BRIDGE_ACK_CONFIRMED; }
+      else if(cw.kind == USTS_S2_CMD_EMERGENCY_STOP) { g_runtime_mode = USTS_S2_RT_MODE_OFF; ack_status = USTS_S2_BRIDGE_ACK_CONFIRMED; }
+      else if(cw.kind == USTS_S2_CMD_SET_INSTRUMENT && cw.arg_int >= 0 && cw.arg_int < 10)
+        { g_selected_inst = cw.arg_int; ack_status = USTS_S2_BRIDGE_ACK_CONFIRMED; }
+     }
+   string ack_json = "";
+   if(UstsS2BuildBridgeAckJson(g_bridge, cw.command_id, ack_status, g_runtime_mode, rc, now_ms, ack_json))
+     {
+      string ack_resp = "";
+      PostBridgeJson("/api/v1/bridge/commands/" + IntegerToString(cw.command_id) + "/ack",
+                     ack_json, g_bridge.next_message_id - 1, ack_resp);
+     }
   }
 
 int OnInit()
@@ -342,6 +414,8 @@ int OnInit()
 
    UstsS2InitOverallDdState(g_overall_dd);
    UstsS2InitAlertQueue(g_alerts);
+   g_selected_inst = (InpSelectedEntryInstrument >= 0 && InpSelectedEntryInstrument < 10 ? InpSelectedEntryInstrument : 0);
+   UstsS2ConfigureBridgeClient(g_bridge, InpDeviceId, "mt5-demo-alias", "MT5_DEMO", InpBridgeTimeoutMs);
    LoadDailyCheckpoint();
    UpdateDailySafetyState();
 
@@ -374,8 +448,10 @@ void OnTimer()
    UpdateDailySafetyState();
    RunLocalPositionProtection();
    SendBridgeHeartbeat();
+   SendBridgeTelemetry();
+   PollBridgeCommands();
    long now_ms = (long)GetTickCount64();
-   if(!g_bridge_connected || (now_ms - g_last_heartbeat_msc) > InpBridgeTimeoutMs)
+   if(!UstsS2BridgeIsHealthy(g_bridge, now_ms))
      {
       // Communication lost: automatically disable new entries while keeping local protection active.
       if(g_runtime_mode == USTS_S2_RT_MODE_DEMO_CONTROLLED)
