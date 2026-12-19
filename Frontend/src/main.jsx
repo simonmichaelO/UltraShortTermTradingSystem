@@ -1,10 +1,10 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
-import App from './App.jsx';
-import './styles.css';
+import OperationalApp from './OperationalApp.jsx';
+import './operational.css';
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
-    <App />
+    <OperationalApp />
   </StrictMode>,
 );

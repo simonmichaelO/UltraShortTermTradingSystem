@@ -1,10 +1,20 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 
-// The exposed Arena preview serves only synthetic, local UI state. Do not use
-// the Vite development server as the production trading-control interface.
 export default defineConfig({
   plugins: [react()],
-  server: { allowedHosts: ['.e2b.app'] },
-  preview: { allowedHosts: ['.e2b.app'] },
+  server: {
+    host: '0.0.0.0',
+    allowedHosts: ['.e2b.app'],
+    proxy: {
+      '/api': {
+        target: process.env.VITE_BACKEND_URL || 'http://127.0.0.1:8080',
+        changeOrigin: true,
+      },
+    },
+  },
+  preview: {
+    host: '0.0.0.0',
+    allowedHosts: ['.e2b.app'],
+  },
 });
