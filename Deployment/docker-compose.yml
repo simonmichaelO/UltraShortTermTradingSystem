@@ -1,0 +1,35 @@
+services:
+  backend:
+    build:
+      context: ..
+      dockerfile: Deployment/Dockerfile.backend
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      TICKFRAME_ENVIRONMENT: DEMO_ONLY
+      TICKFRAME_DB_PATH: /data/tickframe_platform.db
+    volumes:
+      - tickframe_db:/data
+    ports:
+      - "127.0.0.1:8080:8080"
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python3", "/app/Tools/ops_db_tool.py", "health", "--url", "http://127.0.0.1:8080/api/v1/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+
+  frontend:
+    build:
+      context: ..
+      dockerfile: Deployment/Dockerfile.frontend
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:8088:80"
+    restart: unless-stopped
+
+volumes:
+  tickframe_db:
