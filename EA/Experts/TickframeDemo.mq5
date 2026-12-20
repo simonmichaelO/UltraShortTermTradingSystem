@@ -1,5 +1,5 @@
 #property strict
-#property version   "1.0.0"
+#property version   "1.00"
 #property description "Tickframe Operational Demo-Only EA -- DEMO accounts only; hard-blocks real accounts."
 
 #include <USTS\Integration\UstsBridgeProtocol.mqh>
